@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Ôn tập trắc nghiệm</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f5f7;--card:#ffffffd9;--tx:#1d1d1f;--sub:#6e6e73;--line:#0000001a;--ac:#0071e3;--chip:#0000000d;--sh:0 1px 2px #0000000d,0 10px 30px #00000014;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1ed9;--tx:#f5f5f7;--sub:#a1a1a6;--line:#ffffff1f;--ac:#2997ff;--chip:#ffffff1a;--sh:0 1px 2px #0008,0 10px 30px #0008}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px)}
+.bg i:nth-child(1){background:#5ac8fa;top:-26vmax;left:-16vmax;opacity:.38}
+.bg i:nth-child(2){background:#bf5af2;top:-12vmax;right:-28vmax;opacity:.28}
+.bg i:nth-child(3){background:#ff9f0a;bottom:-40vmax;left:18vmax;opacity:.18}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.hero{padding-top:44px;padding-bottom:18px}
+.eyebrow{margin:0 0 6px;font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--ac)}
+h1{margin:0;font-size:clamp(34px,7vw,52px);line-height:1.05;letter-spacing:-.02em}
+.lead{margin:10px 0 0;max-width:540px;color:var(--sub);font-size:17px}
+.stats{margin:14px 0 0;color:var(--sub);font-size:14px;min-height:20px}
+.bar{position:sticky;top:0;z-index:5;padding:10px 0 8px;background:linear-gradient(var(--bg),var(--bg)) padding-box;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
+.search{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:14px;background:var(--chip)}
+.search svg{flex:none;width:18px;height:18px;color:var(--sub)}
+.search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--tx);font:inherit;font-size:16px}
+.search input::placeholder{color:var(--sub)}
+.chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;cursor:pointer;height:34px;padding:0 14px;border-radius:17px;background:var(--chip);color:var(--tx);font:inherit;font-size:14px;font-weight:600;transition:background .2s,color .2s}
+.chip small{margin-left:5px;font-weight:500;opacity:.6}
+.chip[aria-pressed=true]{background:var(--ac);color:#fff}
+main{padding-top:18px;padding-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{position:relative;display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);color:inherit;text-decoration:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .25s ease,box-shadow .25s ease;animation:up .5s both;animation-delay:calc(var(--i)*45ms)}
+.card:active{transform:scale(.98)}
+@media (hover:hover){.card:hover{transform:translateY(-3px)}}
+.ic{flex:none;width:54px;height:54px;border-radius:15px;display:grid;place-items:center;font-size:27px;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 6px 16px color-mix(in srgb,var(--g2) 45%,transparent)}
+.tx{flex:1;min-width:0}
+.tt{font-weight:650;font-size:16.5px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mt{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--sub);font-size:13px}
+.go{flex:none;width:18px;height:18px;color:var(--sub);opacity:.7}
+.new{padding:1px 7px;border-radius:8px;background:#ff453a;color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;align-self:center}
+.empty,.msg{text-align:center;color:var(--sub);padding:48px 0}
+.foot{padding-top:6px;padding-bottom:36px;text-align:center;color:var(--sub);font-size:13px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.card{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+
+<header class="wrap hero">
+  <p class="eyebrow">Ôn tập</p>
+  <h1>Trắc nghiệm</h1>
+  <p class="lead">Chọn đề, làm bài, chấm điểm tự động. Đề mới được cập nhật ngay trên trang này.</p>
+  <p class="stats" id="stats"></p>
+</header>
+
+<div class="bar"><div class="wrap">
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Tìm đề hoặc môn học…" autocomplete="off" aria-label="Tìm đề">
+  </label>
+  <div class="chips" id="chips" role="group" aria-label="Lọc theo môn"></div>
+</div></div>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <p class="msg" id="msg">Đang tải danh sách đề…</p>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+
+<script>
+/* Danh sách thật nằm ở quizzes.json (tự tạo mỗi khi bạn đưa file lên GitHub).
+   FALLBACK chỉ dùng khi mở thử file này trực tiếp trên máy (file://). */
+var FALLBACK=[
+ {file:"lich-su-11.html",title:"Lịch sử 11 · Ôn tập cuối kì I",n:63,subject:"Lịch sử",updated:"2026-12-21T00:00:00Z"},
+ {file:"tieng-anh-11.html",title:"English 11A2,6 · Global Success – Ôn tập cuối kì I",n:64,subject:"Tiếng Anh",updated:"2026-12-21T00:00:00Z"},
+ {file:"dia-li-11.html",title:"Địa lí 11 · Ôn tập cuối kì I",n:82,subject:"Địa lí",updated:"2026-12-21T00:00:00Z"}];
+var STYLE={"Lịch sử":["📜","#ff9f0a","#ff453a"],"Địa lí":["🌏","#30d158","#0a84ff"],"Tiếng Anh":["🔤","#bf5af2","#5e5ce6"],
+ "Công nghệ":["⚙️","#64d2ff","#0a84ff"],"Toán":["📐","#ff375f","#bf5af2"],"Vật lí":["⚛️","#5e5ce6","#0a84ff"],
+ "Hóa học":["🧪","#30d158","#64d2ff"],"Sinh học":["🧬","#34c759","#a2e255"],"Tin học":["💻","#64d2ff","#5e5ce6"],
+ "Ngữ văn":["📖","#ff9f0a","#ff375f"],"Giáo dục":["⚖️","#ffd60a","#ff9f0a"],"Khác":["📚","#8e8e93","#636366"]};
+var all=[],sub="Tất cả",query="";
+var $=function(id){return document.getElementById(id)};
+function plain(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d")}
+function fmt(iso){var d=new Date(iso);return isNaN(d)?"":d.toLocaleDateString("vi-VN")}
+function isNew(iso){var d=new Date(iso);return !isNaN(d)&&(Date.now()-d)<7*864e5}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function renderChips(){
+  var box=$("chips");box.textContent="";var count={};
+  all.forEach(function(q){count[q.subject]=(count[q.subject]||0)+1});
+  ["Tất cả"].concat(Object.keys(count)).forEach(function(name){
+    var b=el("button","chip",name);b.type="button";b.setAttribute("aria-pressed",name===sub);
+    b.appendChild(el("small",null,name==="Tất cả"?all.length:count[name]));
+    b.onclick=function(){sub=name;renderChips();renderGrid()};box.appendChild(b);
+  });
+}
+function renderGrid(){
+  var g=$("grid");g.textContent="";var k=plain(query.trim());var shown=0;
+  all.forEach(function(q){
+    if(sub!=="Tất cả"&&q.subject!==sub)return;
+    if(k&&plain(q.title+" "+q.subject).indexOf(k)<0)return;
+    var st=STYLE[q.subject]||STYLE["Khác"];
+    var a=el("a","card");a.href=q.file;a.style.setProperty("--i",shown++);a.style.setProperty("--g1",st[1]);a.style.setProperty("--g2",st[2]);
+    a.appendChild(el("div","ic",st[0]));
+    var t=el("div","tx");t.appendChild(el("div","tt",q.title));
+    var m=el("div","mt");m.appendChild(el("span",null,q.n+" câu"));
+    if(fmt(q.updated))m.appendChild(el("span",null,"Cập nhật "+fmt(q.updated)));
+    if(isNew(q.updated))m.appendChild(el("span","new","MỚI"));
+    t.appendChild(m);a.appendChild(t);
+    a.insertAdjacentHTML("beforeend",'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>');
+    g.appendChild(a);
+  });
+  $("msg").hidden=shown>0;if(!shown)$("msg").textContent=all.length?"Không tìm thấy đề nào.":"Chưa có đề nào.";
+}
+function start(list){
+  all=list;
+  var cau=list.reduce(function(s,q){return s+q.n},0);
+  $("stats").textContent=list.length+" đề · "+cau+" câu hỏi";
+  var last=list.map(function(q){return q.updated}).sort().pop();
+  if(last&&fmt(last))$("foot").textContent="Cập nhật lần cuối: "+fmt(last);
+  renderChips();renderGrid();
+}
+$("q").addEventListener("input",function(e){query=e.target.value;renderGrid()});
+fetch("quizzes.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(start)
+ .catch(function(){if(location.protocol==="file:")start(FALLBACK);else{$("msg").textContent="Không tải được danh sách đề. Hãy thử tải lại trang."}});
+</script>
+</body>
+</html>

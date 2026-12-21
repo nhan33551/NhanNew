@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7">
+<title>Địa lí 11 · Ôn tập cuối kì I</title>
+<style>
+:root{
+  --blue:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;--purple:#af52de;--teal:#30b0c7;--gray:#8e8e93;
+  --blue-t:rgba(0,122,255,.12);--green-t:rgba(52,199,89,.14);--red-t:rgba(255,59,48,.12);--orange-t:rgba(255,149,0,.15);--gray-t:rgba(142,142,147,.15);
+  --bg:#f2f2f7;--card:#fff;--text:#000;--sub:#6c6c70;--sep:rgba(60,60,67,.16);--fill:rgba(118,118,128,.12);
+  --glass:rgba(242,242,247,.78);--sheet:#f2f2f7;
+  --sh1:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(30,40,80,.07);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#98989f;--sep:rgba(84,84,88,.55);--fill:rgba(118,118,128,.24);--glass:rgba(28,28,30,.78);--sheet:#1c1c1e;
+    --blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--purple:#bf5af2;
+    --sh1:0 0 0 .5px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",system-ui,sans-serif;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(620px 420px at 88% -6%,rgba(0,122,255,.17),transparent 70%),radial-gradient(520px 400px at -8% 12%,rgba(175,82,222,.13),transparent 70%),radial-gradient(500px 380px at 50% 105%,rgba(52,199,89,.09),transparent 70%)}
+.hidden{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+b{font-weight:600}
+svg{display:block;flex:none}
+
+/* ---------- Chuyển động ---------- */
+#start:not(.hidden),#exam:not(.hidden){animation:fadeUp .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes slN{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes slP{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1.05)}}
+@keyframes blink{50%{opacity:.4}}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--r));opacity:.9}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---------- Thành phần chung ---------- */
+.sec-h{margin:24px 16px 8px;font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.3px}
+.group{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--sh1)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:50px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;border-radius:15px;color:#fff;font-size:17px;font-weight:600;transition:transform .15s,opacity .15s;
+  background:linear-gradient(180deg,#3d9bff,var(--blue));box-shadow:0 10px 20px -6px rgba(0,122,255,.55),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.soft{background:var(--blue-t);color:var(--blue);box-shadow:none}
+.btn.danger{background:var(--red-t);color:var(--red);box-shadow:none}
+.btn.sm{height:44px;font-size:16px;border-radius:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
+.p-ok{background:var(--green-t);color:var(--green)}.p-no{background:var(--red-t);color:var(--red)}
+.p-part{background:var(--orange-t);color:var(--orange)}.p-blank{background:var(--gray-t);color:var(--gray)}
+.p-blue{background:var(--blue-t);color:var(--blue)}
+.ico{flex:none;width:30px;height:30px;border-radius:8px;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.ico.b{background:linear-gradient(180deg,#4aa3ff,var(--blue))}.ico.p{background:linear-gradient(180deg,#c47cf0,var(--purple))}
+.ico.o{background:linear-gradient(180deg,#ffb340,var(--orange))}.ico.g{background:linear-gradient(180deg,#5fd97c,var(--green))}
+.ico.t{background:linear-gradient(180deg,#58c8dc,var(--teal))}.ico.r{background:linear-gradient(180deg,#ff6b60,var(--red))}
+.info{flex:1;min-width:0}
+.info small{display:block;color:var(--sub);font-size:13px;line-height:1.35}
+
+/* ---------- Trang đầu ---------- */
+.wrap{max-width:640px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom))}
+.hero{text-align:center;padding:calc(34px + env(safe-area-inset-top)) 0 4px}
+.appicon{position:relative;width:96px;height:96px;margin:0 auto;border-radius:25px;display:grid;place-items:center;color:#fff;overflow:hidden;animation:floaty 5s ease-in-out infinite;
+  background:linear-gradient(145deg,#5ac8fa,#007aff 55%,#5856d6);box-shadow:0 18px 34px -10px rgba(0,122,255,.65),inset 0 1px 1px rgba(255,255,255,.55)}
+.appicon::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0))}
+.appicon svg{position:relative;z-index:1;filter:drop-shadow(0 3px 4px rgba(0,0,40,.3))}
+.hero h1{margin:20px 0 6px;font-size:31px;line-height:1.15;font-weight:700;letter-spacing:.2px}
+.hero p{margin:0;color:var(--sub);font-size:15px}
+.metas{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.metas span{display:inline-flex;align-items:center;gap:6px;background:var(--card);padding:7px 13px;border-radius:99px;font-size:14px;font-weight:500;box-shadow:var(--sh1)}
+.metas svg{color:var(--blue)}
+.field{flex:1;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--text);padding:0;min-width:0}
+.field::placeholder{color:var(--gray)}
+.sw{position:relative;flex:none;width:51px;height:31px}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;z-index:2;cursor:pointer;width:100%;height:100%}
+.sw i{position:absolute;inset:0;border-radius:16px;background:var(--fill);transition:background .3s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.sw input:checked+i{background:var(--green)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--sh1)}
+.tile .ico{width:28px;height:28px;border-radius:50%;margin-bottom:8px}
+.tile b{display:block;font-size:24px;font-weight:700;line-height:1.1}
+.tile small{color:var(--sub);font-size:12px}
+.tiles.c .tile{text-align:center}.tiles.c .ico{margin:0 auto 8px}
+.hist-top{display:flex;justify-content:space-between;align-items:center}
+.hist-top button{margin:24px 16px 8px 0;color:var(--red);font-size:15px;display:flex;align-items:center;gap:4px}
+.h-score{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -3px rgba(0,0,0,.3)}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.empty{padding:26px 16px;text-align:center;color:var(--sub);font-size:15px}
+.empty svg{margin:0 auto 8px;color:var(--gray);opacity:.7}
+
+/* ---------- Thanh điều hướng ---------- */
+.nb{position:sticky;top:0;z-index:30;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);padding-top:env(safe-area-inset-top)}
+.nb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;background:var(--sep)}
+.nb-in{max-width:1000px;margin:auto;height:50px;padding:0 16px;display:flex;align-items:center;gap:8px}
+.nb h2{margin:0;font-size:17px;font-weight:600;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbtn{width:76px;display:flex;align-items:center;gap:3px;color:var(--blue);font-size:17px}
+.clock{width:76px;display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--blue)}
+.clock.warn{color:var(--red);animation:blink 1s infinite}
+.bar{height:3px;background:var(--fill)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:0 3px 3px 0;transition:width .45s cubic-bezier(.3,.7,.3,1)}
+
+/* ---------- Làm bài ---------- */
+.layout{max-width:1000px;margin:14px auto 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start}
+.layout>main{min-width:0}
+aside .group{padding:16px;position:sticky;top:78px}
+aside h3{margin:0 0 12px;font-size:17px;font-weight:600}
+aside .btn{margin-top:10px}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;justify-items:center}
+.nav.big{grid-template-columns:repeat(6,1fr);margin:12px 0}
+.nav button{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-size:15px;font-weight:500;transition:transform .2s,background .25s}
+.nav button:active{transform:scale(.88)}
+.nav button.done{background:var(--blue);color:#fff}
+.nav button.s-ok{background:var(--green);color:#fff}.nav button.s-no{background:var(--red);color:#fff}
+.nav button.s-part{background:var(--orange);color:#fff}
+.nav button.s-blank{background:transparent;color:var(--gray);box-shadow:inset 0 0 0 1.5px var(--gray)}
+.nav button.cur{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--blue)}
+.nav button.flag::after{content:"";position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 4px;font-size:13px;color:var(--sub)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lc);margin-right:6px}
+
+.q{margin-bottom:22px;scroll-margin-top:80px;border-radius:16px;animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*50ms)}
+.q.nx{animation:slN .4s cubic-bezier(.2,.8,.2,1) both}.q.pv{animation:slP .4s cubic-bezier(.2,.8,.2,1) both}
+.q.locked{padding:12px 12px 14px;border-radius:20px}
+.q.s-ok{background:var(--green-t);box-shadow:0 0 0 2px var(--green),0 10px 24px -8px rgba(52,199,89,.4)}
+.q.s-no{background:var(--red-t);box-shadow:0 0 0 2px var(--red),0 10px 24px -8px rgba(255,59,48,.35)}
+.q.s-part{background:var(--orange-t);box-shadow:0 0 0 2px var(--orange),0 10px 24px -8px rgba(255,149,0,.35)}
+.q.s-blank{background:var(--gray-t);box-shadow:0 0 0 2px var(--gray-t)}
+.q-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 4px 8px}
+.q-no{font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.3px}
+.q-no .of{opacity:.6;text-transform:none}
+.flagb{margin-left:auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--gray);background:var(--fill);transition:.25s}
+.flagb.on{color:var(--orange);background:var(--orange-t)}.flagb.on svg{fill:currentColor}
+.flagb:active{transform:scale(.88)}
+.q.locked .flagb{display:none}
+.q h4{margin:0 4px 10px;font-size:19px;line-height:1.3;font-weight:600}
+.q h4 b{color:var(--red)}
+.hint{margin:-4px 4px 10px;font-size:13px;color:var(--sub)}
+.opt{cursor:pointer;transition:background .15s}
+.opt:active{background:var(--fill)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.lt{flex:none;width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--sub);display:grid;place-items:center;font-size:13px;font-weight:600;transition:.2s}
+.tx{flex:1;font-size:17px}
+.ck{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--sep);display:grid;place-items:center;color:#fff;transition:background .2s}
+.ck svg{opacity:0;transform:scale(.4);transition:.25s}
+.opt.sel{background:var(--blue-t)}
+.opt.sel .ck{background:var(--blue);box-shadow:none;animation:pop .35s ease-out both}
+.opt.sel .ck svg{opacity:1;transform:none}
+.opt.sel .lt{background:var(--blue);color:#fff}
+.q.locked .opt{pointer-events:none}
+.opt.right{background:var(--green-t)}.opt.right .ck{background:var(--green);box-shadow:none}.opt.right .ck svg{opacity:1;transform:none}.opt.right .lt{background:var(--green);color:#fff}
+.opt.bad{background:var(--red-t)}.opt.bad .ck{background:var(--red);box-shadow:none}.opt.bad .ck svg{opacity:1;transform:none}.opt.bad .lt{background:var(--red);color:#fff}
+.opt.miss{background:var(--green-t)}.opt.miss .ck{box-shadow:inset 0 0 0 1.5px var(--green);color:var(--green)}.opt.miss .ck svg{opacity:1;transform:none}.opt.miss .lt{background:var(--green);color:#fff}
+.tf{flex-wrap:wrap}
+.tf .tx{min-width:180px;font-size:16px}
+.tx b.l{color:var(--blue);margin-right:6px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.seg button{min-width:64px;padding:7px 14px;border-radius:8px;font-size:14px;font-weight:500;transition:.25s}
+.seg button.on{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+@media(prefers-color-scheme:dark){.seg button.on{background:#636366}}
+.q.locked .seg{pointer-events:none}
+.tf.right{background:var(--green-t)}.tf.bad{background:var(--red-t)}
+.tf-ans{width:100%;font-size:13px;font-weight:500;margin-top:2px}
+.note{display:flex;gap:10px;margin:10px 4px 0;padding:12px 14px;background:var(--card);border-radius:14px;font-size:14px;color:var(--sub);box-shadow:var(--sh1)}
+.note svg{color:var(--orange);margin-top:1px}
+.pager{display:flex;gap:10px;margin:4px 0 12px}
+.pager .btn{flex:1;height:50px}
+
+/* ---------- Kết quả ---------- */
+.result{position:relative;overflow:hidden;background:var(--card);border-radius:22px;padding:24px 16px 18px;text-align:center;margin-bottom:24px;box-shadow:var(--sh1);animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.result::before{content:"";position:absolute;inset:0 0 auto 0;height:170px;background:linear-gradient(180deg,var(--tint),transparent)}
+.result>*{position:relative}
+.ring{--v:0;--c:var(--blue);width:156px;height:156px;border-radius:50%;margin:12px auto 10px;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--fill) 0);box-shadow:0 14px 30px -12px var(--c)}
+.ring div{width:128px;height:128px;border-radius:50%;background:var(--card);display:grid;place-items:center;align-content:center;font-size:40px;font-weight:700;color:var(--c);letter-spacing:-.5px;line-height:1}
+.ring small{display:block;font-size:14px;color:var(--sub);font-weight:500;margin-top:2px}
+.verdict{font-size:20px;font-weight:700;margin-bottom:2px}
+.time{color:var(--sub);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:12px 4px;border-radius:14px;font-size:13px;font-weight:500}
+.stat b{display:block;font-size:26px;font-weight:700;line-height:1.2}
+.stat.ok{background:var(--green-t);color:var(--green)}.stat.no{background:var(--red-t);color:var(--red)}
+.stat.part{background:var(--orange-t);color:var(--orange)}.stat.blank{background:var(--gray-t);color:var(--gray)}
+.filters{display:flex;overflow-x:auto;scrollbar-width:none;padding:2px}
+.filters::-webkit-scrollbar{display:none}
+.filters .seg{margin:0 auto}
+.filters .seg button{white-space:nowrap;min-width:0;padding:7px 11px;font-size:13.5px}
+@media(max-width:420px){.filters .seg button{padding:7px 8px;font-size:13px}}
+.ractions{display:grid;gap:10px;margin-top:16px}
+
+/* ---------- Bottom sheet ---------- */
+.sbg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .35s}
+.sbg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;z-index:100;width:min(560px,100%);max-height:90vh;overflow:auto;transform:translate(-50%,108%);background:var(--sheet);border-radius:24px 24px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));transition:transform .5s cubic-bezier(.32,.72,0,1);box-shadow:0 -12px 40px rgba(0,0,0,.22)}
+.sheet.open{transform:translate(-50%,0)}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--sep);margin:6px auto 14px}
+.sheet h3{margin:0 0 4px;font-size:21px;font-weight:700;text-align:center}
+.sheet .sm{margin:0 0 14px;text-align:center;color:var(--sub);font-size:15px}
+.sheet .tiles{margin-bottom:6px}
+
+/* ---------- Thanh dưới (điện thoại) + pháo giấy ---------- */
+.dock{display:none}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
+.confetti i{position:absolute;top:-24px;border-radius:2px;animation:fall linear forwards}
+@media(max-width:800px){
+  .layout{grid-template-columns:minmax(0,1fr);padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  aside{display:none}
+  .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:12px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
+  .dock::before{content:"";position:absolute;left:0;right:0;top:0;height:.5px;background:var(--sep)}
+  .dock .gbtn{flex:none;width:46px;height:46px;border-radius:50%;background:var(--fill);display:grid;place-items:center;transition:transform .15s}
+  .dock .gbtn:active{transform:scale(.9)}
+  .dock .cnt{flex:1;font-size:15px;color:var(--sub);white-space:nowrap}
+  .dock .cnt b{color:var(--text)}
+  .dock .btn{width:auto;flex:none;height:46px;padding:0 22px}
+}
+.pick{cursor:pointer;transition:background .15s}
+.pick:active{background:var(--fill)}
+.pk{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--sep);display:grid;place-items:center;color:#fff;transition:.2s}
+.pick.on .pk{background:var(--blue);box-shadow:none}
+.pass{margin:0 0 12px;background:var(--card);border-radius:16px;box-shadow:var(--sh1);overflow:hidden}
+.pass summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;color:var(--blue)}
+.pass summary::-webkit-details-marker{display:none}
+.pass summary span{flex:1;min-width:0}
+.pass summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .25s}
+.pass[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.pbody{padding:0 16px 14px;font-size:15.5px;line-height:1.65}
+.pbody b{color:var(--blue)}
+.pbody p,.ctx p{margin:0 0 8px}
+.pbody p:last-child,.ctx p:last-child{margin:0}
+body:not(.one):not(.rev) .q .pass:not(.gf){display:none}
+.ctx{background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:15.5px;line-height:1.55;box-shadow:var(--sh1)}
+.ctx b{color:var(--blue)}
+.sech{margin:28px 4px 12px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,var(--blue-t),rgba(175,82,222,.13));box-shadow:inset 0 0 0 .5px var(--sep)}
+.sech:first-child{margin-top:4px}
+.sech b{display:block;font-size:17px}
+.sech small{display:block;color:var(--sub);font-size:13.5px;margin-top:2px;line-height:1.4}
+body.one .sech,body.filtered .sech{display:none}
+.fillbox .row{padding:5px 16px}
+.fillin{font-size:17px;height:46px}
+.fillin.ta{height:auto;min-height:92px;padding:10px 12px;resize:none;line-height:1.45}
+.fillin:disabled{opacity:1;-webkit-text-fill-color:var(--text)}
+.fmark{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.fmark.ok{background:var(--green)}.fmark.no{background:var(--red)}
+.fillbox.right{background:var(--green-t)}.fillbox.bad{background:var(--red-t)}
+.fillans{padding:0 16px 12px;font-size:14px;color:var(--sub)}
+.fillans b{color:var(--text)}
+body.one .pbody b.cur{background:var(--orange-t);color:var(--orange);border-radius:6px;padding:0 5px}
+.spk{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:8px 14px;border-radius:99px;background:var(--blue-t);color:var(--blue);font-weight:600;font-size:14px}
+.spk.on{background:var(--red-t);color:var(--red)}
+.secs{display:grid;gap:9px;margin:2px 0 16px;text-align:left}
+.srow{display:grid;grid-template-columns:104px 1fr 46px;align-items:center;gap:10px;font-size:13.5px}
+.srow .sbar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden}
+.srow .sbar i{display:block;height:100%;border-radius:4px}
+.srow b{text-align:right}
+
+/* ---- v3: lịch sử xem lại + danh sách câu chưa đúng ---- */
+.hrow.can{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hrow.can:active{background:var(--fill)}
+.hrow .chev{flex:none;margin-left:auto;color:var(--gray);display:grid;place-items:center}
+.wrongs{margin:18px 0 4px;text-align:left}
+.wrongs>b{display:block;font-size:13.5px;font-weight:600;color:var(--sub);margin-bottom:8px}
+.wrongs .chips{display:flex;flex-wrap:wrap;gap:8px}
+.wrongs button{min-width:42px;height:36px;padding:0 13px;border-radius:99px;font-size:14.5px;font-weight:700;-webkit-tap-highlight-color:transparent}
+.wrongs button.no{background:var(--red-t);color:var(--red)}
+.wrongs button.part{background:var(--orange-t);color:var(--orange)}
+.wrongs button.blank{background:var(--gray-t);color:var(--gray)}
+.wrongs button:active{transform:scale(.94)}
+
+/* ---- v4: liquid glass (kính trong mờ) ---- */
+:root{
+  --gl:rgba(255,255,255,.58);--gl-b:rgba(255,255,255,.8);--gl-s:rgba(250,250,255,.78);
+  --gl-sh:0 10px 34px -8px rgba(40,50,120,.16),0 1px 2px rgba(0,0,0,.04);--gl-hi:rgba(255,255,255,.7);
+}
+@media(prefers-color-scheme:dark){
+  :root{--gl:rgba(60,60,66,.46);--gl-b:rgba(255,255,255,.14);--gl-s:rgba(38,38,42,.74);
+    --gl-sh:0 10px 34px -8px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.05);--gl-hi:rgba(255,255,255,.16)}
+}
+body::before{
+  background:
+    radial-gradient(560px 460px at 92% -4%,rgba(0,122,255,.34),transparent 70%),
+    radial-gradient(520px 440px at -10% 14%,rgba(175,82,222,.28),transparent 70%),
+    radial-gradient(460px 420px at 100% 58%,rgba(255,45,120,.16),transparent 70%),
+    radial-gradient(560px 460px at 20% 108%,rgba(48,200,200,.24),transparent 70%)}
+.group,.tile,.metas span,.note,.ctx,.pass,.result,.sech,.seg{
+  background:var(--gl);border:1px solid var(--gl-b);
+  box-shadow:var(--gl-sh),inset 0 1px 0 var(--gl-hi)}
+.group,.result{border-radius:22px}
+.tile{border-radius:20px}
+.ctx,.note,.pass{border-radius:18px}
+.seg{border-radius:14px}
+@supports((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  #start .group,#start .tile,#start .metas span,.result,aside .group,.pager .btn.soft,.nbtn,.clock{
+    -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+  .sheet{-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+}
+.sheet{background:var(--gl-s);border:1px solid var(--gl-b);border-bottom:0;box-shadow:0 -12px 40px rgba(0,0,0,.18),inset 0 1px 0 var(--gl-hi)}
+.nb{border-bottom:1px solid var(--gl-b)}
+.nb::after{display:none}
+.btn{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.35)}
+.btn::before{content:"";position:absolute;left:6%;right:6%;top:0;height:46%;border-radius:0 0 40px 40px;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0));pointer-events:none}
+.btn.soft,.btn.danger{border:1px solid var(--gl-b)}
+.btn.soft{background:var(--gl)}
+.btn.soft::before,.btn.danger::before{opacity:.5}
+.clock{width:auto;min-width:76px;padding:5px 12px;border-radius:99px;background:var(--gl);border:1px solid var(--gl-b);box-shadow:inset 0 1px 0 var(--gl-hi)}
+.seg button.on{background:rgba(255,255,255,.92);color:#000}
+@media(prefers-color-scheme:dark){.seg button.on{background:rgba(120,120,128,.7);color:#fff}}
+
+/* Câu Đúng/Sai: 1 hàng, chữ bên trái, nút Đúng/Sai bên phải; chọn Đúng = xanh, chọn Sai = đỏ */
+.tf{flex-wrap:wrap;align-items:center;gap:10px 12px}
+.tf .tx{flex:1 1 0;min-width:0}
+.tf .seg{flex:none;width:124px;padding:3px;margin:0}
+.tf .seg button{flex:1;min-width:0;min-height:40px;padding:0;font-size:15px;font-weight:600;border-radius:11px}
+.tf .seg button[id$="_1"].on{background:var(--green);color:#fff;box-shadow:0 6px 14px -5px var(--green)}
+.tf .seg button[id$="_0"].on{background:var(--red);color:#fff;box-shadow:0 6px 14px -5px var(--red)}
+.filters .seg{flex:none}
+.filters .seg button{min-height:0}
+
+/* Thanh dưới nổi trên điện thoại */
+@media(max-width:800px){
+  .layout{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+  .dock{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 10px 8px 8px;border-radius:30px;
+    background:var(--gl);border:1px solid var(--gl-b);box-shadow:0 14px 40px -10px rgba(20,30,90,.35),inset 0 1px 0 var(--gl-hi);
+    -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%)}
+  .dock::before{display:none}
+  .dock .gbtn{background:var(--gl);border:1px solid var(--gl-b)}
+}
+/* ===== v5: mượt hơn, nhẹ hơn (ít blur, ít layer, hiệu ứng bấm, biểu đồ điểm, công thức) ===== */
+html{scroll-behavior:auto}
+body{overscroll-behavior-y:contain}
+button,label,summary,.hrow,.tile{touch-action:manipulation}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeA{from{opacity:0}to{opacity:1}}
+@keyframes ltp{0%{transform:scale(.6)}100%{transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* Chỉ làm mờ 3 chỗ: thanh trên, thanh dưới (dock), còn lại dùng nền kính trong suốt thường -> không còn giật trên Android */
+#start .group,#start .tile,#start .metas span,.result,aside .group,.pager .btn.soft,.nbtn,.clock,.sheet,.sbg{-webkit-backdrop-filter:none;backdrop-filter:none}
+.sbg{background:rgba(0,0,0,.42)}
+.sheet{background:var(--sheet)}
+.nb{-webkit-backdrop-filter:saturate(170%) blur(16px);backdrop-filter:saturate(170%) blur(16px);transform:translateZ(0)}
+@media(max-width:800px){.dock{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);transform:translateZ(0)}}
+@media(min-width:801px){#start .group,#start .tile,#start .metas span,.result{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}}
+/* Không để 100+ câu cùng chạy animation; câu ngoài màn hình không tốn công vẽ */
+#exam:not(.hidden){animation:fadeIn .3s ease backwards}
+.q{animation:none;content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* Bấm có phản hồi (nảy nhẹ) */
+.opt{transition:background .15s,transform .28s cubic-bezier(.34,1.56,.64,1)}
+.opt:active{transform:scale(.985)}
+.seg button,.nav button,.flagb,.dock .gbtn,.wrongs button{transition:transform .2s cubic-bezier(.34,1.56,.64,1),background-color .25s,color .25s,box-shadow .25s,opacity .25s}
+.seg button:active,.nav button:active,.flagb:active,.dock .gbtn:active,.wrongs button:active{transform:scale(.92)}
+.btn:active{transform:scale(.97)}
+.hrow.can{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.hrow.can:active{transform:scale(.985)}
+.opt.sel .lt{animation:ltp .38s cubic-bezier(.34,1.56,.64,1)}
+/* Biểu đồ điểm các lần làm bài */
+.spark{margin-top:12px;padding:14px 14px 6px;border-radius:20px;background:var(--gl);border:1px solid var(--gl-b);box-shadow:var(--gl-sh),inset 0 1px 0 var(--gl-hi)}
+.sp-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 6px}
+.sp-h b{font-size:15px}.sp-h small{color:var(--sub);font-size:12.5px}
+.spark svg{display:block;width:100%;height:auto;overflow:visible}
+.sp-l{fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s .15s cubic-bezier(.3,.7,.3,1) forwards}
+.sp-a{opacity:0;animation:fadeA .8s .6s forwards}
+.sp-g{stroke:var(--sub);stroke-opacity:.5;stroke-dasharray:3 4;stroke-width:1}
+.sp-t{font-size:9px;fill:var(--sub);text-anchor:middle;font-weight:600}
+.sp-d{animation:fadeA .4s 1s backwards}
+/* Công thức gọn: x^2, v_0, \frac{a}{b}, \sqrt{x}, \pi ... */
+sup,sub{font-size:.72em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}
+.fr i{font-style:normal;padding:0 3px}.fr i:first-child{border-bottom:1.5px solid currentColor}
+.ov{border-top:1.5px solid currentColor;padding:0 2px}
+
+/* ===== v6: phạm vi ôn, đọc đề cương + tìm kiếm, cỡ chữ, hình trong câu ===== */
+#qs{zoom:var(--zm,1)}
+.cps{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.cp{min-width:48px;height:34px;padding:0 14px;border-radius:99px;font-size:14.5px;font-weight:600;background:var(--fill);color:var(--text);transition:transform .2s cubic-bezier(.34,1.56,.64,1),background-color .2s,color .2s}
+.cp.on{background:var(--blue);color:#fff}
+.cp:active{transform:scale(.93)}
+.sc .info small{display:block;margin-top:1px}
+.fsz{margin-top:9px}
+.fsz button{flex:1;min-width:0;padding:7px 2px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--sub);transition:.2s}
+.fsz button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.nbtn.aa{flex:none;width:40px;height:34px;justify-content:center;gap:0;padding:0;font-weight:700;font-size:15px;border-radius:99px}
+.qimgs{display:flex;flex-direction:column;gap:10px;margin:10px 0 4px}
+.qimg{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:12px;background:#fff;border:1px solid var(--sep);cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.93);display:grid;place-items:center;overflow:auto;animation:fadeIn .2s ease}
+.zoom.hidden{display:none}
+.zoom img{max-width:100%;max-height:100%;background:#fff;cursor:zoom-in}
+.zoom.big{display:block}
+.zoom.big img{max-width:none;max-height:none;width:240%;cursor:zoom-out}
+.zoom .zx{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;z-index:2}
+.studybar{display:none;position:sticky;top:var(--nbh,52px);z-index:20;padding:8px 0 10px;gap:8px;align-items:center}
+body.study .studybar{display:flex}
+.studybar .field{flex:1;height:44px;border-radius:14px;padding:0 14px;background:var(--card);box-shadow:var(--sh1);font-size:16px}
+.studybar small{flex:none;color:var(--sub);font-size:13px;min-width:62px;text-align:right}
+body.study #result{display:none}
+body.study .q-top>.pill[id^="res"]{display:none}
+body.study .tf-ans{display:none}
+/* v6b: đáp án là hình + hình dùng chung cho đoạn văn */
+.opt .tx .oi{position:relative;display:block}
+.oimg{display:block;max-width:100%;max-height:190px;margin:0;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--sep)}
+.oz{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;font-size:15px;line-height:1}
+.pbody .qimgs{margin:10px 0 2px}
+
+/* Bảng số liệu trong câu hỏi */
+.tw{overflow-x:auto;margin:0 0 12px;-webkit-overflow-scrolling:touch}
+.tbl{border-collapse:collapse;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden;min-width:100%}
+.tbl th,.tbl td{padding:6px 8px;border:1px solid var(--sep);text-align:center;white-space:nowrap}
+.tbl th{background:var(--fill);font-weight:600}
+.tbl td:first-child,.tbl th:first-child{text-align:left;white-space:normal;min-width:104px}
+.tcap{text-align:center;font-size:13px;font-weight:700;margin-bottom:6px;line-height:1.4}
+.tsrc{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- ============ TRANG ĐẦU ============ -->
+<section id="start">
+  <div class="wrap">
+    <div class="hero">
+      <div class="appicon" id="appicon"></div>
+      <h1 id="sTitle"></h1>
+      <p>Làm bài, chấm điểm tự động, lưu lịch sử</p>
+      <div class="metas" id="metas"></div>
+    </div>
+
+    <div id="examBox"><div class="sec-h">Chọn đề thi</div>
+    <div class="group" id="examList"></div></div>
+
+    <div id="resume"></div>
+
+    <div class="sec-h">Thí sinh</div>
+    <div class="group"><div class="row"><div class="ico b"><i data-i="user" data-s="17"></i></div><input id="name" class="field" placeholder="Nhập họ và tên" maxlength="40"></div></div>
+
+    <div id="secBox"><div class="sec-h">Chọn phần thi</div>
+    <div class="group" id="secList"></div></div>
+
+    <div id="scopeBox"><div class="sec-h">Phạm vi ôn</div>
+    <div class="group">
+      <div class="row sc"><div class="ico t"><i data-i="doc" data-s="17"></i></div><div class="info"><b>Số câu</b><small>Rút ngẫu nhiên, hợp để ôn nhanh.</small><div class="cps" id="nChips"></div></div></div>
+      <div class="row sc hidden" id="baiRow"><div class="ico p"><i data-i="list" data-s="17"></i></div><div class="info"><b>Theo bài</b><small>Chạm để bật / tắt từng bài.</small><div class="cps" id="baiChips"></div></div></div>
+    </div></div>
+
+    <div class="sec-h">Tùy chọn</div>
+    <div class="group">
+      <label class="row"><div class="ico t"><i data-i="layers" data-s="17"></i></div><div class="info"><b>Làm từng câu một</b><small>Mỗi lần hiện 1 câu, vuốt hoặc bấm để chuyển câu.</small></div><span class="sw"><input type="checkbox" id="optOne"><i></i></span></label>
+      <label class="row"><div class="ico p"><i data-i="shuffle" data-s="17"></i></div><div class="info"><b>Xáo trộn câu hỏi</b><small>Thứ tự câu hỏi thay đổi mỗi lần làm (kể cả câu Đúng/Sai).</small></div><span class="sw"><input type="checkbox" id="optQ"><i></i></span></label>
+      <label class="row"><div class="ico o"><i data-i="list" data-s="17"></i></div><div class="info"><b>Xáo trộn đáp án</b><small>Đổi vị trí đáp án A, B, C, D và các ý a, b, c, d của câu Đúng/Sai.</small></div><span class="sw"><input type="checkbox" id="optA"><i></i></span></label>
+      <div class="row sc"><div class="ico b" style="font-size:13px;font-weight:700">Aa</div><div class="info"><b>Cỡ chữ câu hỏi</b><div class="seg fsz" id="fsSeg"><button onclick="setFs(0)">Nhỏ</button><button onclick="setFs(1)">Vừa</button><button onclick="setFs(2)">Lớn</button><button onclick="setFs(3)">Rất lớn</button></div></div></div>
+      <label class="row"><div class="ico g"><i data-i="clock" data-s="17"></i></div><div class="info"><b>Giữ màn hình sáng</b><small>Không tự tắt màn hình khi đang làm bài.</small></div><span class="sw"><input type="checkbox" id="optWake"><i></i></span></label>
+    </div>
+    <button class="btn" style="margin-top:18px" onclick="startExam()"><i data-i="play" data-s="18"></i>Bắt đầu làm bài</button>
+    <button class="btn soft" style="margin-top:10px" onclick="studyMode()"><i data-i="doc" data-s="18"></i>Đọc đề cương (có đáp án)</button>
+
+    <div id="tilesBox"></div>
+    <div class="hist-top"><div class="sec-h">Lịch sử làm bài</div><button class="hidden" id="clearH" onclick="askClear()"><i data-i="trash" data-s="16"></i>Xóa</button></div>
+    <div class="group" id="hist"></div>
+
+    <div class="sec-h">Các dạng câu hỏi</div>
+    <div class="group">
+      <div class="row"><div class="ico b">1</div><div class="info"><b>Một đáp án</b><small>Chọn 1 đáp án đúng nhất, đúng được trọn điểm.</small></div></div>
+      <div class="row"><div class="ico p">N</div><div class="info"><b>Nhiều đáp án</b><small>Chọn tất cả đáp án đúng. Chọn thiếu (không chọn sai) được nửa điểm.</small></div></div>
+      <div class="row"><div class="ico o">Đ/S</div><div class="info"><b>Đúng / Sai</b><small>Mỗi câu có nhiều ý, đúng một số ý vẫn được điểm một phần.</small></div></div>
+      <div class="row"><div class="ico g">Aa</div><div class="info"><b>Điền từ</b><small>Phần tự luận: gõ lại nguyên văn phần còn lại. Không cần dấu câu, không phân biệt hoa thường, nhưng phải đúng dấu tiếng Việt.</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LÀM BÀI ============ -->
+<section id="exam" class="hidden">
+  <header class="nb">
+    <div class="nb-in">
+      <button class="nbtn" onclick="askQuit()"><i data-i="chevL" data-s="22"></i><span>Thoát</span></button>
+      <h2 id="eTitle"></h2>
+      <button class="nbtn aa" onclick="cycleFs()" aria-label="Đổi cỡ chữ">Aa</button>
+      <div class="clock" id="clock"><i data-i="clock" data-s="17"></i><span id="clockT">00:00</span></div>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+  </header>
+  <div class="layout">
+    <main>
+      <div class="result hidden" id="result"></div>
+      <div class="studybar" id="studyBar"><input id="studyQ" class="field" type="search" placeholder="Tìm câu hỏi, từ khóa…" autocomplete="off" oninput="studyFilter()"><small id="studyN"></small></div>
+      <div id="qs"></div>
+      <div class="pager hidden" id="pager">
+        <button class="btn soft" id="pPrev" onclick="goto(cur-1)"></button>
+        <button class="btn" id="pNext"></button>
+      </div>
+    </main>
+    <aside>
+      <div class="group">
+        <h3>Danh sách câu</h3>
+        <div class="nav" id="nav"></div>
+        <div class="legend" id="legend"></div>
+        <button class="btn" id="submitBtn" onclick="askSubmit()">Nộp bài</button>
+        <button class="btn soft hidden" id="homeBtn" onclick="goHome()">Về trang chủ</button>
+      </div>
+    </aside>
+  </div>
+  <div class="dock">
+    <button class="gbtn" onclick="openNav()" aria-label="Danh sách câu"><i data-i="grid" data-s="22"></i></button>
+    <div class="cnt" id="dCnt"></div>
+    <button class="btn" id="dSubmit" onclick="askSubmit()">Nộp bài</button>
+    <button class="btn soft hidden" id="dHome" onclick="goHome()">Trang chủ</button>
+  </div>
+</section>
+
+<div class="zoom hidden" id="zoom" onclick="if(event.target===this)zoomOff()"><button class="zx" onclick="zoomOff()" aria-label="Đóng">&times;</button><img id="zimg" alt="Hình minh họa" onclick="this.parentNode.classList.toggle('big')"></div>
+<div class="sbg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+
+<script>
+/* ================== CHỈNH ĐỀ Ở ĐÂY ==================
+   type "single": { type:"single", q:"...", a:[các đáp án], correct: số thứ tự đáp án đúng (0=A,1=B,...), note:"giải thích" }
+   type "multi" : { type:"multi",  q:"...", a:[...],         correct:[0,2], note:"..." }
+   type "tf"    : { type:"tf",     q:"...", items:[{t:"ý a", correct:true},{t:"ý b", correct:false},...], note:"..." }
+   Thêm ctx:"..." để hiện đoạn chữ trên đáp án (xuống dòng bằng \n, **chữ đậm**).
+   Thêm group:"g1" để dùng chung 1 đoạn văn khai báo ở groups:{g1:{title:"...",text:"..."}} của đề.
+   Mỗi đề nằm trong mảng EXAMS bên dưới, muốn thêm đề mới thì copy 1 khối {...} rồi sửa.
+   type "fill"  : { type:"fill", q:"...", ans:["đáp án","đáp án khác cũng được chấp nhận"], group:"l1", sec:"l" } (gõ từ vào ô trống)
+   sections:[{id,title,short,desc,min,on}] chia đề thành các phần có công tắc bật/tắt; mỗi câu ghi sec:"id".
+   Đoạn nghe: trong groups thêm audio:"..." để có nút Nghe (giọng đọc máy).
+   Trộn đáp án / trộn ý a-b-c-d của Đúng/Sai: tự động. Câu nào KHÔNG được trộn (vd. đáp án "Cả A và B", ý "như ý a") thì thêm lock:true.
+   note/giải thích KHÔNG được nhắc "đáp án A/B" hay "ý a/b" (vì vị trí bị trộn) — nêu nội dung đáp án thay vì chữ cái.
+======================================================= */
+const EXAMS = [
+{
+  title: "Địa lí 11 · Ôn tập cuối kì I",
+  minutes: 66,
+  shuffle: false,
+  sections: [{"id": "tn", "title": "Ôn tập cuối kì", "short": "Ôn tập cuối kì", "desc": "82 câu. Bài 9, Đông Nam Á, Tây Nam Á. Trả lời ngắn theo đáp án trong đề.", "min": 66, "on": true}],
+  questions: [
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Nhận biết · Câu 1. Trụ sở hiện nay của Liên minh châu Âu (EU) được đặt ở thành phố nào sau đây?", "a": ["Brúc-xen (Bỉ).", "Béc-lin (Đức).", "Pa-ri (Pháp).", "Mat-xcơ-va (Nga)."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Nhận biết · Câu 2. Liên minh châu Âu (EU) đứng đầu thế giới về tỉ trọng", "a": ["viện trợ phát triển thế giới.", "sản xuất ô tô trên thế giới.", "xuất khẩu của thế giới.", "tiêu thụ năng lượng thế giới."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Nhận biết · Câu 3. Phát biểu nào sau đây không đúng về đồng tiền chung châu Âu (đồng ơ-rô)?", "a": ["Có vị trí cao trong giao dịch quốc tế.", "Đồng tiền dự trữ chính thức quốc tế.", "Tác động đến tiền tệ các nước khác.", "Tất cả thành viên EU đã dùng chung."], "correct": 3, "note": "Không phải mọi nước EU đều dùng đồng ơ-rô."},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Nhận biết · Câu 4. Tên gọi Liên minh châu Âu (EU) có từ năm nào sau đây?", "a": ["1963.", "1973.", "1983.", "1993."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Nhận biết · Câu 5. Tổng số các nước thành viên của Liên minh châu Âu (EU) hiện nay (2020) là", "a": ["25.", "26.", "27.", "28."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Nhận biết · Câu 6. Đối với thị trường nội địa, các nước thuộc Liên minh châu Âu (EU) đã", "a": ["kí kết các hiệp định thương mại tự do.", "tăng thuế quan và kiểm soát biên giới.", "áp dụng cùng một mức thuế hàng hóa.", "dỡ bỏ các rào cản đối với thương mại."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Thông hiểu · Câu 1. Mục tiêu chủ yếu của Liên minh châu Âu (EU) là", "a": ["xây dựng EU thành khu vực tự do và liên kết chặt chẽ.", "ngăn chặn nguy cơ xung đột giữa các dân tộc, tôn giáo.", "cùng nhau hạn chế các dòng nhập cư trái phép xảy ra.", "bảo vệ an ninh, phòng chống nguy cơ biến đổi khí hậu."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Thông hiểu · Câu 2. Cơ quan đầu não đứng đầu EU hiện nay là", "a": ["Các ủy ban chính phủ.", "Hội đồng bộ trưởng.", "Quốc hội Châu Âu.", "Hội đồng Châu Âu."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Thông hiểu · Câu 3. Phát biểu nào sau đây đúng về Liên minh châu Âu (EU)?", "a": ["Tổng sản phẩm trong EU (GDP) lớn hơn Hoa Kỳ.", "Quy mô dân số lớn nhất so với các tổ chức khu vực.", "Số nước thành viên ít nhất so với các tổ chức khu vực.", "Là tổ chức khu vực kinh tế dùng đồng tiền chung."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Vận dụng · Câu 1. Ở EU, mĩ phẩm A sản xuất tại Ba Lan được buôn bán trên thị trường các nước thành viên, không chịu thuế nhập khẩu nhưng phải theo tiêu chuẩn chung của EU. Đó là biểu hiện của", "a": ["tự do di chuyển.", "tự do lưu thông tiền vốn.", "tự do lưu thông dịch vụ.", "tự do lưu thông hàng hóa."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Bài 9 · Vận dụng · Câu 2. Phát biểu nào sau đây đúng về thương mại của Liên minh châu Âu (EU)?", "a": ["Xuất khẩu, nhập khẩu hàng hóa và dịch vụ lớn nhất thế giới.", "Nhập khẩu chủ yếu máy bay, điện tử, dược phẩm, nông sản.", "Xuất khẩu chủ yếu mặt hàng dầu, khí đốt tự nhiên, uranium.", "Hầu hết buôn bán với các nước Đông Nam Á và ở châu Phi."], "correct": 0},
+    {"type": "tf", "sec": "tn", "q": "Bài 9 · Đúng/Sai · Câu 1. Đồng ơ-rô", "ctx": "Đồng ơ-rô được chính thức đưa vào lưu hành năm 1999, là kết quả nhất thể hoá EU. Việc dùng đồng ơ-rô nâng cao sức cạnh tranh của thị trường châu Âu, xoá rủi ro chuyển đổi tiền tệ, tạo thuận lợi cho sản xuất, kinh doanh.", "items": [{"t": "Đồng ơ-rô là một trong những đồng tiền có ảnh hưởng quan trọng đối với thế giới.", "correct": true}, {"t": "Đồng ơ-rô giúp nâng cao sức cạnh tranh của thị trường châu Âu.", "correct": true}, {"t": "Tất cả các thành viên của EU đều sử dụng đồng tiền chung ơ-rô.", "correct": false}, {"t": "Sự ra đời của đồng ơ-rô thúc đẩy phát triển kinh tế giữa các quốc gia, đồng thời tăng sự đoàn kết hoà bình trong khu vực châu Âu.", "correct": true}]},
+    {"type": "tf", "sec": "tn", "q": "Bài 9 · Đúng/Sai · Câu 2. Chỉ số kinh tế năm 2021 (tỉ USD)", "ctx": "Cho bảng số liệu sau:", "items": [{"t": "EU có GDP cao nhất thế giới.", "correct": false}, {"t": "EU có đầu tư ra nước ngoài cao nhất thế giới.", "correct": true}, {"t": "Tỉ trọng giá trị xuất khẩu hàng hóa và dịch vụ của EU lớn nhất thế giới.", "correct": true}, {"t": "GDP của EU gấp đôi GDP của Hoa Kỳ.", "correct": false}], "note": "GDP Hoa Kỳ lớn hơn EU. Đầu tư ra nước ngoài và xuất khẩu của EU lớn nhất trong bảng. 17 177 không gấp đôi 23 315.", "tbl": {"cap": "Một số chỉ số kinh tế theo giá hiện hành của các trung tâm kinh tế lớn trên thế giới năm 2021 (Đơn vị: tỉ USD)", "src": "Nguồn: Ngân hàng Thế giới, 2022", "head": ["Khu vực kinh tế", "EU", "Hoa Kỳ", "Trung Quốc", "Nhật Bản", "Thế giới"], "rows": [["GDP", "17 177,4", "23 315,1", "17 734,1", "4 940,9", "96 513,1"], ["Đầu tư ra nước ngoài", "687,1", "421,8", "128,0", "149,9", "2 120,2"], ["Trị giá xuất khẩu hàng hóa và dịch vụ", "8 670,6", "2 539,6", "3 553,5", "910,5", "27 876,8"]]}},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Bài 9 · Trả lời ngắn · Câu 1. Cán cân xuất nhập khẩu của EU năm 2021, xuất khẩu 8670,6 tỉ USD, nhập khẩu 8016,6 tỉ USD. Làm tròn đến hàng đơn vị của tỉ USD.", "hint": "Xuất − nhập", "ans": ["654", "654 tỉ", "654 tỷ"], "note": "8670,6 − 8016,6 = 654 tỉ USD."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Bài 9 · Trả lời ngắn · Câu 2. GDP bình quân đầu người của EU năm 2021: dân số 447,1 triệu người, GDP 17,2 nghìn tỉ USD. Làm tròn đến hàng đơn vị của nghìn USD/người.", "hint": "17 200 tỉ : 447,1 triệu", "ans": ["38", "38 nghìn", "38000"], "note": "17 200 : 447,1 ≈ 38,47 → 38 nghìn USD/người."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Bài 9 · Trả lời ngắn · Câu 3. GDP của EU (nghìn tỉ USD): 1957 là 1,1; 1995 là 8,3; 2007 là 14,7; 2013 là 15,3; 2021 là 17,2. Tốc độ tăng trưởng GDP năm 2021 (năm 1957 = 100%). Làm tròn đến hàng đơn vị của %.", "hint": "17,2 : 1,1 × 100", "ans": ["1564", "1564%", "1.564"], "note": "17,2 : 1,1 × 100 ≈ 1563,6% → 1564%.", "ctx": "Cho bảng số liệu sau:", "tbl": {"cap": "GDP của EU giai đoạn 1957 – 2021 (Đơn vị: nghìn tỉ USD)", "head": ["Năm", "1957", "1995", "2007", "2013", "2021"], "rows": [["GDP", "1,1", "8,3", "14,7", "15,3", "17,2"]]}},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Bài 9 · Trả lời ngắn · Câu 4. Năm 2021, tổng giá trị xuất nhập khẩu của EU là 16 687,2 tỉ USD, cán cân xuất nhập khẩu là 654 tỉ USD. Giá trị xuất khẩu (làm tròn đến hàng đơn vị của tỉ USD).", "hint": "(tổng + cán cân) : 2", "ans": ["8671", "8670.6", "8670,6", "8671 tỉ"], "note": "(16 687,2 + 654) : 2 = 8670,6 → 8671 tỉ USD.", "ctx": "Cho bảng số liệu sau:", "tbl": {"cap": "Tổng giá trị xuất nhập khẩu và cán cân xuất nhập khẩu hàng hóa và dịch vụ của EU, giai đoạn 2010 – 2021 (Đơn vị: tỉ USD)", "head": ["Năm", "2010", "2015", "2021"], "rows": [["Tổng giá trị xuất nhập khẩu", "11 498", "12 015", "16 687,2"], ["Cán cân xuất nhập khẩu", "232", "749", "654"]]}},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 1. Đông Nam Á nằm ở vị trí cầu nối giữa các lục địa nào sau đây?", "a": ["Á – Âu và Phi.", "Á – Âu và Ô-xtrây-li-a.", "Á – Âu và Nam Mĩ.", "Á – Âu và Bắc Mĩ."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 2. Một trong những lợi thế của hầu hết các nước Đông Nam Á là", "a": ["phát triển thủy điện.", "phát triển lâm nghiệp.", "phát triển kinh tế biển.", "phát triển chăn nuôi."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 3. Khu vực Đông Nam Á tiếp giáp hai đại dương là", "a": ["Ấn Độ Dương và Đại Tây Dương.", "Thái Bình Dương và Ấn Độ Dương.", "Đại Tây Dương và Bắc Băng Dương.", "Thái Bình Dương và Bắc Băng Dương."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 4. Khu vực Đông Nam Á nằm ở", "a": ["phía đông nam châu Á.", "giáp với Đại Tây Dương.", "giáp lục địa Ô-xtrây-li-a.", "phía bắc nước Nhật Bản."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 5. Hầu hết lãnh thổ của khu vực Đông Nam Á nằm trong vùng", "a": ["khu vực xích đạo.", "nội chí tuyến.", "ngoại chí tuyến.", "bán cầu Bắc."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 6. Đông Nam Á có", "a": ["số dân đông, mật độ dân số cao.", "mật độ dân số cao, nhập cư đông.", "nhập cư ít, cơ cấu dân số già.", "xuất cư nhiều, tuổi thọ rất thấp."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 7. Ngành chiếm tỉ trọng lớn về giá trị sản xuất trong cơ cấu nông nghiệp ở nhiều nước Đông Nam Á là", "a": ["trồng trọt.", "chăn nuôi.", "dịch vụ.", "thủy sản."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 8. Các nước ở Đông Nam Á xuất khẩu gạo nhiều nhất là", "a": ["Việt Nam, In-đô-nê-xi-a.", "In-đô-nê-xi-a, Thái Lan.", "Thái Lan, Việt Nam.", "Việt Nam, Cam-pu-chia."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 9. Phát biểu nào sau đây không đúng với tự nhiên Đông Nam Á hải đảo?", "a": ["Nhiều dãy núi hướng tây bắc – đông nam.", "Nhiều đồi, núi và núi lửa; ít đồng bằng.", "Đồng bằng với đất từ dung nham núi lửa.", "Có khí hậu cận xích đạo và xích đạo."], "correct": 0, "note": "Hướng tây bắc – đông nam là đặc điểm núi của phần lục địa."},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 10. Hoạt động dịch vụ nào đóng vai trò then chốt đối với tất cả các nước khu vực Đông Nam Á?", "a": ["Giao thông vận tải.", "Tài chính ngân hàng.", "Ngoại thương.", "Du lịch."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 11. Do vị trí kề sát vành đai lửa Thái Bình Dương, ở Đông Nam Á thường xảy ra", "a": ["bão.", "lũ lụt.", "hạn hán.", "động đất."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 12. Do nằm trong khu vực hoạt động nhiều của áp thấp nhiệt đới, ở Đông Nam Á thường xảy ra", "a": ["bão.", "động đất.", "núi lửa.", "sóng thần."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 13. Eo biển có vai trò quan trọng đối với hàng hải ở khu vực Đông Nam Á là", "a": ["Ba-xơ.", "Ma-gien-lăng.", "Ma-lắc-ca.", "Mô-dăm-bích."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 14. Nguồn tài nguyên khoáng sản quan trọng ở vùng thềm lục địa nhiều nước Đông Nam Á là", "a": ["dầu khí.", "bôxit.", "than đá.", "quặng sắt."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Nhận biết · Câu 15. Nền nông nghiệp Đông Nam Á có tính chất", "a": ["ôn đới.", "cận nhiệt đới.", "nhiệt đới.", "xích đạo."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Thông hiểu · Câu 1. Điều kiện nào sau đây quy định đặc điểm nông nghiệp Đông Nam Á là nền nông nghiệp nhiệt đới?", "a": ["Đất trồng phong phú.", "Mạng lưới sông ngòi dày đặc.", "Khí hậu nhiệt đới.", "Nhiều đồng bằng đất đai màu mỡ."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Thông hiểu · Câu 2. Dân số Đông Nam Á hiện nay có đặc điểm là", "a": ["quy mô lớn, tốc độ gia tăng dân số giảm.", "tỉ suất gia tăng tự nhiên ngày càng tăng.", "dân số đông, người già trong dân số nhiều.", "tỉ lệ người di cư đến hàng năm rất lớn."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Thông hiểu · Câu 3. Đông Nam Á có nhiều loại khoáng sản là do", "a": ["có diện tích rừng xích đạo lớn.", "có nhiều đảo, quần đảo và núi lửa.", "địa hình chủ yếu là đồi núi.", "nằm trong vành đai sinh khoáng."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Thông hiểu · Câu 4. Biện pháp chủ yếu nhất để các nước Đông Nam Á có tốc độ tăng trưởng kinh tế nhanh là", "a": ["đẩy nhanh quá trình công nghiệp hóa.", "mở rộng nhanh quá trình đô thị hóa.", "hạn chế nhiều tốc độ gia tăng dân số.", "tập trung đào tạo nghề cho lao động."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Thông hiểu · Câu 5. Đông Nam Á có nền văn hóa phong phú, đa dạng do nguyên nhân chủ yếu nào sau đây?", "a": ["Có dân số đông, nhiều quốc gia.", "Tiếp giáp giữa các đại dương lớn.", "Cầu nối giữa lục địa Á – Âu và Ô-xtrây-li-a.", "Là nơi giao thoa của nhiều nền văn hóa lớn."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Thông hiểu · Câu 6. Đông Nam Á biển đảo nằm trong các đới khí hậu nào sau đây?", "a": ["Nhiệt đới gió mùa và cận xích đạo.", "Nhiệt đới, cận xích đạo và xích đạo.", "Cận xích đạo và xích đạo.", "Cận nhiệt, nhiệt đới và cận xích đạo."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Thông hiểu · Câu 7. Cơ cấu kinh tế Đông Nam Á chuyển từ nông nghiệp sang công nghiệp và dịch vụ, chủ yếu do", "a": ["quá trình công nghiệp hóa.", "quá trình đô thị hóa.", "xu hướng toàn cầu hóa.", "xu hướng khu vực hóa."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Thông hiểu · Câu 8. Dân số Đông Nam Á hiện nay có đặc điểm là", "a": ["quy mô lớn, tốc độ gia tăng dân số giảm.", "tỉ suất gia tăng tự nhiên ngày càng tăng.", "dân số đông, người già trong dân số nhiều.", "tỉ lệ người di cư đến hàng năm rất lớn."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Vận dụng · Câu 1. Điểm khác nhau cơ bản của địa hình Đông Nam Á hải đảo với Đông Nam Á lục địa là", "a": ["có ít đồng bằng, nhiều đồi núi.", "có ít đồi núi, nhiều đồng bằng.", "có nhiều núi lửa đang hoạt động.", "nhiều đồng bằng phù sa màu mỡ."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Vận dụng · Câu 2. Nguyên nhân chính làm ngành khai thác hải sản ở các nước Đông Nam Á chưa phát huy được lợi thế là", "a": ["phương tiện khai thác thô sơ, chậm đổi mới.", "thời tiết diễn biến thất thường, nhiều thiên tai.", "chưa chú trọng phát triển ngành kinh tế biển.", "môi trường biển đang bị ô nhiễm nghiêm trọng."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Vận dụng · Câu 3. Nguyên nhân chủ yếu nhất làm diện tích rừng ở các nước Đông Nam Á có nguy cơ bị thu hẹp là", "a": ["khai thác không hợp lí và cháy rừng.", "cháy rừng và phát triển nhiều thủy điện.", "mở rộng đất trồng đồi núi và cháy rừng.", "kết quả của việc trồng rừng còn hạn chế."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Vận dụng · Câu 4. Cơ sở thuận lợi để các quốc gia Đông Nam Á có thể hợp tác cùng phát triển là", "a": ["Đông Nam Á là nơi giao thoa của các nền văn hóa lớn.", "các nước Đông Nam Á có sự tương đồng về nhiều giá trị văn hóa và tôn giáo.", "dân cư tập trung ở châu thổ các sông lớn, vùng ven biển và vùng đất đỏ badan.", "phong tục, tập quán và sinh hoạt văn hóa của người dân các nước rất gần nhau."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Đông Nam Á · Vận dụng · Câu 5. Tác động rõ rệt của biến đổi khí hậu ở một số đồng bằng châu thổ tại Đông Nam Á là", "a": ["xâm nhập mặn ngày càng sâu vào đồng bằng.", "nguồn nước ngọt từ sông ngòi ngày càng ít đi.", "mực nước ngầm hạ thấp, bề mặt đất bị sụt lún.", "nguồn nước ngọt bị ô nhiễm ở nhiều khu dân cư."], "correct": 0},
+    {"type": "tf", "sec": "tn", "q": "Đông Nam Á · Đúng/Sai · Câu 1. Dịch vụ", "ctx": "Dịch vụ Đông Nam Á thúc đẩy kinh tế, nâng cao đời sống và bảo vệ môi trường. Tốc độ phát triển khá nhanh, năm 2020 chiếm 49,7% GDP khu vực. Cơ cấu ngày càng đa dạng. Nhiều nước đầu tư hạ tầng, mở rộng quy mô, ứng dụng công nghệ.", "items": [{"t": "Cơ sở hạ tầng dịch vụ các nước Đông Nam Á phát triển top đầu thế giới.", "correct": false}, {"t": "Dịch vụ đóng vai trò then chốt đối với sự phát triển kinh tế của tất cả các quốc gia trong khu vực.", "correct": true}, {"t": "Đông Nam Á là một trong những điểm đến phổ biến của khách du lịch quốc tế.", "correct": true}, {"t": "Một số thành phố là trung tâm dịch vụ hàng đầu khu vực và thế giới: Xin-ga-po, Cu-a-la Lăm-pơ, Băng Cốc.", "correct": true}]},
+    {"type": "tf", "sec": "tn", "q": "Đông Nam Á · Đúng/Sai · Câu 2. Dân số 2000–2020", "ctx": "Cho bảng số liệu sau:", "items": [{"t": "Đông Nam Á có quy mô dân số đông, chiếm 15% dân số thế giới, tạo nguồn lao động dồi dào và thị trường rộng.", "correct": false}, {"t": "Tỉ lệ gia tăng dân số có xu hướng giảm nhưng quy mô dân số vẫn không ngừng tăng.", "correct": true}, {"t": "Đông Nam Á có cơ cấu dân số già, tỉ lệ người trên độ tuổi lao động tăng nhanh.", "correct": false}, {"t": "Đông Nam Á có mật độ dân số cao, dân cư tập trung đông ở vùng đồi trung du và ven biển.", "correct": false}], "note": "Năm 2020 dân số khu vực khoảng 8–9% thế giới, không phải 15%. Cơ cấu còn trẻ (65+ chỉ 7,1%). Dân tập trung ở đồng bằng châu thổ và ven biển, không phải đồi trung du.", "tbl": {"cap": "Quy mô, cơ cấu và tỉ lệ tăng tự nhiên của dân số khu vực Đông Nam Á giai đoạn 2000 – 2020", "head": ["Chỉ tiêu", "2000", "2010", "2020"], "rows": [["Quy mô dân số (triệu người)", "525,0", "596,8", "668,4"], ["Dưới 15 tuổi (%)", "31,8", "28,0", "25,2"], ["Từ 15 đến 64 tuổi (%)", "63,3", "66,0", "67,7"], ["Từ 65 tuổi trở lên (%)", "4,9", "6,0", "7,1"], ["Tỉ lệ tăng tự nhiên của dân số (%)", "1,6", "1,3", "1,1"], ["Diện tích (triệu km²)", "4,5", "4,5", "4,5"]]}},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Đông Nam Á · Trả lời ngắn · Câu 1. Năm 2020, xuất khẩu 1676,3 tỉ USD, nhập khẩu 1526,6 tỉ USD. Cán cân xuất nhập khẩu (làm tròn đến hàng đơn vị tỉ USD).", "hint": "Xuất − nhập", "ans": ["150", "149.7", "149,7"], "note": "1676,3 − 1526,6 = 149,7 → 150 tỉ USD."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Đông Nam Á · Trả lời ngắn · Câu 2. Bru-nây năm 2019: tỉ suất sinh 15,0‰, tỉ suất tử 4,0‰. Tỉ lệ gia tăng dân số tự nhiên (làm tròn đến một chữ số thập phân, đơn vị %).", "hint": "(sinh − tử) đổi ra %", "ans": ["1.1", "1,1", "11", "11‰"], "note": "15,0 − 4,0 = 11,0‰ = 1,1%."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Đông Nam Á · Trả lời ngắn · Câu 3. Năm 2020, tổng xuất nhập khẩu 3202,9 tỉ USD, cán cân 149,7 tỉ USD. Trị giá nhập khẩu (làm tròn đến hàng đơn vị tỉ USD).", "hint": "(tổng − cán cân) : 2", "ans": ["1527", "1526.6", "1526,6"], "note": "(3202,9 − 149,7) : 2 = 1526,6 → 1527 tỉ USD."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Đông Nam Á · Trả lời ngắn · Câu 4. Việt Nam năm 2020: tổng dân số 97 triệu, thành thị 37 triệu. Tỉ lệ dân thành thị (làm tròn đến một chữ số thập phân của %).", "hint": "37 : 97 × 100", "ans": ["38.1", "38,1", "38.1%"], "note": "37 : 97 × 100 ≈ 38,1%."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Đông Nam Á · Trả lời ngắn · Câu 5. Năm 2020 dân số Việt Nam 97,6 triệu người, diện tích 331,2 nghìn km². Mật độ dân số (người/km², làm tròn đến hàng đơn vị).", "hint": "dân số : diện tích", "ans": ["295", "294.7", "294,7"], "note": "97,6 triệu : 331,2 nghìn km² ≈ 294,7 → 295 người/km²."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Đông Nam Á · Trả lời ngắn · Câu 6. Năm 2020 dân thành thị Việt Nam 35,93 triệu, nông thôn 61,65 triệu. Tỉ lệ dân thành thị (một chữ số thập phân của %).", "hint": "thành thị : tổng × 100", "ans": ["36.8", "36,8"], "note": "35,93 : (35,93 + 61,65) × 100 ≈ 36,8%."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Đông Nam Á · Trả lời ngắn · Câu 7. Lào năm 2020: tỉ lệ sinh 23‰, tỉ lệ tử 7‰. Tỉ suất gia tăng tự nhiên (một chữ số thập phân của %).", "hint": "23 − 7 = 16‰", "ans": ["1.6", "1,6", "16", "16‰"], "note": "16‰ = 1,6%."},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 1. Phần lớn dân cư trong khu vực Tây Nam Á theo", "a": ["Phật giáo.", "Thiên Chúa giáo.", "Hồi giáo.", "Do Thái giáo."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 2. Địa hình của khu vực Tây Nam Á chủ yếu là", "a": ["núi, sơn nguyên và đồng bằng.", "cao nguyên, đồi thấp, đồng bằng.", "đồi thấp, sơn nguyên, đầm lầy.", "sơn nguyên, đầm lầy, đồng bằng."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 3. Khu vực Tây Nam Á có vị trí nằm ở ngã ba của ba châu lục", "a": ["châu Á – châu Âu – châu Phi.", "châu Âu – châu Phi – châu Mỹ.", "châu Phi – châu Á – châu Mỹ.", "châu Á – châu Âu – châu Đại Dương."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 4. Tây Nam Á có vị trí địa lí ở", "a": ["tây nam châu Á.", "giáp Đông Á và Tây Á.", "liền kề đất liền châu Phi.", "giáp Thái Bình Dương."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 5. Kênh Xuy-ê nối liền", "a": ["Địa Trung Hải với Thái Bình Dương.", "Biển Đỏ với Địa Trung Hải.", "Biển Đen với Ấn Độ Dương.", "Địa Trung Hải với biển Đông."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 6. Dầu khí của Tây Nam Á phân bố chủ yếu ở", "a": ["vùng vịnh Péc-xích.", "ven Địa Trung Hải.", "hai bên bờ Biển Đỏ.", "tại các hoang mạc."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 7. Tây Nam Á giáp châu Phi qua", "a": ["kênh đào Xuy-ê và Biển Đỏ.", "Biển Đỏ và Địa Trung Hải.", "Địa Trung Hải và Biển Đen.", "Biển Đen và kênh đào Xuy-ê."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 8. Tây Nam Á là nơi ra đời của", "a": ["Hồi giáo, Ấn Độ giáo, Do Thái.", "Phật giáo, Cơ đốc giáo, Do Thái.", "Hồi giáo, Ki-tô giáo, Do Thái.", "Phật giáo, Ấn Độ giáo, Do Thái."], "correct": 2},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 9. Cảnh quan điển hình ở Tây Nam Á là", "a": ["rừng thưa rụng lá và rừng rậm.", "hoang mạc và bán hoang mạc.", "đồng cỏ và các xavan cây bụi.", "cây bụi lá cứng và thảo nguyên."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Nhận biết · Câu 10. Loại khoáng sản có trữ lượng lớn và mang về nguồn thu cao ở Tây Nam Á là", "a": ["quặng sắt và crôm.", "dầu mỏ và khí đốt.", "antimon và đồng.", "apatit và than đá."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Thông hiểu · Câu 1. Tây Nam Á là khu vực có", "a": ["tỉ lệ dân thành thị cao.", "mật độ dân số rất cao.", "rất ít lao động nước ngoài.", "quy mô dân số già rất lớn."], "correct": 0},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Thông hiểu · Câu 2. Tây Nam Á là khu vực có", "a": ["tốc độ tăng dân số rất nhỏ.", "gia tăng tự nhiên rất cao.", "dân số già, lao động ít.", "tỉ lệ dân thành thị thấp."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Thông hiểu · Câu 3. Đặc điểm nổi bật về tự nhiên khu vực Tây Nam Á là", "a": ["khí hậu nhiệt đới, đất đai màu mỡ và nguồn nước dồi dào.", "có khí hậu khô nóng, nhiều núi, cao nguyên và hoang mạc.", "khí hậu thuận lợi cho sản xuất nông nghiệp, nhất là trồng trọt.", "phần lớn khu vực có khí hậu ôn đới lục địa, nhiều thảo nguyên."], "correct": 1},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Vận dụng · Câu 1. Ngành nông nghiệp khu vực Tây Nam Á kém phát triển, nguyên nhân chủ yếu là do", "a": ["lao động nông nghiệp ít, không đầu tư phát triển.", "ít sông lớn, không có nhiều đồng bằng rộng lớn.", "đất ít, chỉ tập trung phát triển công nghiệp dầu khí.", "khí hậu khắc nghiệt, diện tích đất canh tác nông nghiệp ít."], "correct": 3},
+    {"type": "single", "sec": "tn", "q": "Tây Nam Á · Vận dụng · Câu 2. Tình trạng đói nghèo vẫn xảy ra ở một số nơi Tây Nam Á do nguyên nhân chủ yếu nào sau đây?", "a": ["Thiếu hụt nguồn lao động.", "Chiến tranh, xung đột tôn giáo.", "Sự khắc nghiệt của tự nhiên.", "Thiên tai xảy ra thường xuyên."], "correct": 1},
+    {"type": "tf", "sec": "tn", "q": "Tây Nam Á · Đúng/Sai · Câu 1. Xã hội và văn hóa", "ctx": "Tây Nam Á là nơi khởi nguồn Do Thái giáo, Ki-tô giáo và Hồi giáo. Hồi giáo phổ biến trên toàn khu vực. Nơi đây có nhiều nền văn minh cổ đại và di sản UNESCO (Pê-tra, Shi-bam, Sa-ma-ra), nhiều lễ hội, phong tục.", "items": [{"t": "Khu vực Tây Nam Á có nhiều quốc gia có nền văn minh cổ đại.", "correct": true}, {"t": "Phần lớn dân cư Tây Nam Á theo đạo Do Thái.", "correct": false}, {"t": "Vườn treo Babylon là một trong bảy kì quan thế giới cổ đại.", "correct": true}, {"t": "Tây Nam Á là điểm nóng của thế giới, nguyên nhân chính là vị trí chiến lược và chiếm khoảng 50% trữ lượng dầu mỏ thế giới.", "correct": true}], "note": "Phần lớn dân cư theo Hồi giáo, không phải Do Thái giáo."},
+    {"type": "tf", "sec": "tn", "q": "Tây Nam Á · Đúng/Sai · Câu 2. GDP (tỉ USD)", "ctx": "Cho bảng số liệu sau:", "items": [{"t": "Quy mô GDP Tây Nam Á từ năm 2000 đến 2020 tăng liên tục.", "correct": false}, {"t": "Quy mô GDP Tây Nam Á từ năm 2000 đến 2020 giảm liên tục.", "correct": false}, {"t": "Quy mô GDP Tây Nam Á từ năm 2000 đến 2015 tăng liên tục.", "correct": true}, {"t": "Quy mô GDP Tây Nam Á từ năm 2005 đến 2015 tăng liên tục.", "correct": true}], "note": "GDP tăng đến 2015 rồi giảm năm 2020, nên không tăng hoặc giảm liên tục cả giai đoạn 2000–2020.", "tbl": {"cap": "Quy mô GDP theo giá hiện hành của khu vực Tây Nam Á và thế giới giai đoạn 2000 – 2020 (Đơn vị: tỉ USD)", "src": "Nguồn: Ngân hàng Thế giới, 2022", "head": ["Năm", "2000", "2005", "2010", "2015", "2020"], "rows": [["Tây Nam Á", "1 083,1", "1 613,4", "3 260,9", "3 417,9", "3 184,2"], ["Thế giới", "33 830,9", "47 779,7", "66 596,1", "75 179,2", "84 906,8"]]}},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tây Nam Á · Trả lời ngắn · Câu 1. Dân số đầu năm 2020 là 396,2 triệu, cuối năm 402,5 triệu. Tỉ lệ gia tăng dân số (một chữ số thập phân của %).", "hint": "(cuối − đầu) : đầu × 100", "ans": ["1.6", "1,6"], "note": "(402,5 − 396,2) : 396,2 × 100 ≈ 1,6%."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tây Nam Á · Trả lời ngắn · Câu 2. Năm 2020 GDP thế giới 84 906,8 tỉ USD, Tây Nam Á 3 184,2 tỉ USD. Tỉ trọng GDP khu vực so với thế giới (làm tròn đến hai chữ số thập phân của %).", "hint": "3184,2 : 84906,8 × 100", "ans": ["3.75", "3,75"], "note": "3 184,2 : 84 906,8 × 100 ≈ 3,75%."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tây Nam Á · Trả lời ngắn · Câu 3. GDP Tây Nam Á năm 2020 là 3 184,2 tỉ USD, dịch vụ chiếm 57,2%. Trị giá khu vực dịch vụ (làm tròn đến hàng đơn vị tỉ USD).", "hint": "3184,2 × 57,2%", "ans": ["1821", "1821.4", "1821,4"], "note": "3 184,2 × 0,572 ≈ 1 821,4 → 1 821 tỉ USD."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tây Nam Á · Trả lời ngắn · Câu 4. Dân số 2020 là 402,5 triệu, tỉ lệ thành thị 72%. Số dân nông thôn (làm tròn đến hàng đơn vị triệu người).", "hint": "402,5 × 28%", "ans": ["113", "112.7", "112,7"], "note": "402,5 × 0,28 = 112,7 → 113 triệu người."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tây Nam Á · Trả lời ngắn · Câu 6. GDP năm 2020: Tây Nam Á 3 184,2 tỉ USD, thế giới 84 906,8 tỉ USD. Tỉ trọng GDP khu vực (làm tròn đến một chữ số thập phân của %).", "hint": "3,75% làm tròn một chữ số", "ans": ["3.8", "3,8", "3.75", "3,75"], "note": "3 184,2 : 84 906,8 × 100 ≈ 3,75% → 3,8%.", "ctx": "Cho bảng số liệu sau:", "tbl": {"cap": "GDP theo giá hiện hành của khu vực Tây Nam Á và thế giới giai đoạn 2000 – 2020 (Đơn vị: tỉ USD)", "src": "Nguồn: Ngân hàng Thế giới 2022; năm 2020 không bao gồm Xi-ri", "head": ["Năm", "2000", "2010", "2019", "2020"], "rows": [["Tây Nam Á", "1 083,1", "3 260,9", "3 602,9", "3 184,2"], ["Thế giới", "33 830,9", "66 596,1", "87 652,9", "84 906,8"]]}},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tự luận · Câu 1. Chứng minh sự hợp tác, liên kết chặt chẽ của EU trong việc thiết lập một EU tự do.", "hint": "Bốn quyền tự do và thị trường chung", "ans": ["bốn quyền tự do: di chuyển, dịch vụ, hàng hóa, tiền vốn; thị trường chung"], "note": "Bốn quyền tự do: di chuyển, lưu thông dịch vụ, hàng hóa, tiền vốn. Công dân được sinh sống, làm việc trong EU. Trên cơ sở đó hình thành thị trường chung: hợp tác chặt, cạnh tranh bình đẳng, thủ tục minh bạch."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tự luận · Câu 2. Nhận xét một số chỉ số kinh tế của EU so với thế giới năm 2021. Đầu tư ra nước ngoài: EU 687,1 / thế giới 2 120,2 tỉ USD. Xuất khẩu: EU 8 670,6 / thế giới 27 876,8 tỉ USD.", "hint": "Chia EU cho thế giới rồi nhân 100", "ans": ["đầu tư ra nước ngoài khoảng 32% hoặc hơn 30%; xuất khẩu khoảng 31%"], "note": "Đầu tư ra nước ngoài 687,1 : 2 120,2 ≈ 32,4% thế giới. Xuất khẩu hàng hóa và dịch vụ 8 670,6 : 27 876,8 ≈ 31,1% thế giới. Đáp án đề cương ghi khoảng 23,3% là chưa khớp số liệu bảng; theo bảng là khoảng 32%.", "ctx": "Cho bảng số liệu sau:", "tbl": {"cap": "Một số chỉ số kinh tế theo giá hiện hành của các trung tâm kinh tế lớn trên thế giới năm 2021 (Đơn vị: tỉ USD)", "src": "Nguồn: Ngân hàng Thế giới, 2022", "head": ["Khu vực kinh tế", "EU", "Hoa Kỳ", "Trung Quốc", "Nhật Bản", "Thế giới"], "rows": [["Đầu tư ra nước ngoài", "687,1", "421,8", "128,0", "149,9", "2 120,2"], ["Trị giá xuất khẩu hàng hóa và dịch vụ", "8 670,6", "2 539,6", "3 553,5", "910,5", "27 876,8"]]}},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tự luận · Câu 3. Nêu những thuận lợi về điều kiện tự nhiên trong phát triển kinh tế của Đông Nam Á.", "hint": "Khí hậu, biển, khoáng sản, rừng", "ans": ["khí hậu nóng ẩm; giáp biển; khoáng sản dầu khí; rừng"], "note": "Khí hậu nóng ẩm, đất trồng phong phú, sông ngòi dày, thuận lợi nông nghiệp nhiệt đới. Hầu hết các nước giáp biển (trừ Lào) nên phát triển kinh tế biển và hàng hải. Nhiều khoáng sản, nhất là dầu khí thềm lục địa. Rừng xích đạo và nhiệt đới ẩm giàu."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tự luận · Câu 4. Vì sao cao su, cà phê, hồ tiêu được trồng nhiều ở Đông Nam Á?", "hint": "Khí hậu và đất", "ans": ["khí hậu nóng ẩm và đất feralit, đất đỏ badan"], "note": "Khí hậu nóng ẩm và đất feralit, đặc biệt đất đỏ badan, rất thích hợp với các cây này."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tự luận · Câu 5. Trình bày sự phát triển ngành trồng lúa nước của Đông Nam Á.", "hint": "Vùng trồng, sản lượng, xuất khẩu", "ans": ["lúa nước truyền thống; đồng bằng; In-đô-nê-xi-a; Thái Lan và Việt Nam xuất khẩu gạo"], "note": "Lúa nước là cây lương thực truyền thống, trồng nhiều ở các đồng bằng. Sản lượng tăng. In-đô-nê-xi-a đứng đầu về sản lượng. Thái Lan và Việt Nam đứng hàng đầu thế giới về xuất khẩu gạo. Các nước cơ bản giải quyết được lương thực."},
+    {"type": "fill", "sec": "tn", "loose": true, "q": "Tự luận · Câu 6. Trình bày đặc điểm xã hội nổi bật của khu vực Tây Nam Á.", "hint": "Tôn giáo, di sản, mức sống, xung đột", "ans": ["ba tôn giáo; Hồi giáo phổ biến; văn minh cổ; phân hóa mức sống; xung đột"], "note": "Khởi nguồn Do Thái giáo, Ki-tô giáo và Hồi giáo; Hồi giáo phổ biến. Có nền văn minh cổ và nhiều di sản UNESCO. Chất lượng cuộc sống nâng lên nhưng phân hóa. Còn xung đột sắc tộc, tôn giáo và sự can thiệp của cường quốc."}
+  ]
+}
+];
+
+/* ================== MÃ CHƯƠNG TRÌNH ================== */
+const $=id=>document.getElementById(id);
+const L="ABCDEFGH";
+const LABEL={single:"Một đáp án",multi:"Nhiều đáp án",tf:"Đúng / Sai",fill:"Điền từ"};
+const OPTS="tn_opts_v2";
+let EXAM=EXAMS[0],KEY="",SAVE="",TOTAL=0,examIdx=0;
+function setExam(i){examIdx=i;EXAM=EXAMS[i];KEY="tn_hist_v2:"+EXAM.title;SAVE="tn_save_v2:"+EXAM.title;TOTAL=EXAM.minutes*60;save("tn_exam",i);loadSecs()}
+
+/* ---- Icon (nét mảnh kiểu SF Symbols) ---- */
+const P={
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ bookmark:'<path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',
+ trophy:'<path d="M8 4h8v6a4 4 0 01-8 0V4zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/>',
+ chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+ history:'<path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.7M4 4v4h4"/><path d="M12 8v4l2.5 1.5"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>',
+ shuffle:'<path d="M3 7h3a4 4 0 013.2 1.6l5.6 6.8A4 4 0 0018 17h3M3 17h3a4 4 0 003.2-1.6M14.8 8.6A4 4 0 0118 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+ layers:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/>',
+ list:'<path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/>',
+ refresh:'<path d="M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
+ play:'<path d="M8 5l11 7-11 7V5z" fill="currentColor"/>',
+ doc:'<path d="M7 3h7l5 5v13H7V3zM14 3v5h5M10 13h6M10 17h6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ home:'<path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1v-9z"/>',
+ inbox:'<path d="M4 13l2-8h12l2 8v6H4v-6zM4 13h5l1 2h4l1-2h5"/>'
+};
+const ic=(n,s=20,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||""}</svg>`;
+function hydrate(r){(r||document).querySelectorAll("i[data-i]").forEach(e=>{e.outerHTML=ic(e.dataset.i,+e.dataset.s||20)})}
+
+/* ---- Tiện ích ---- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const fmtLong=s=>s<60?s+" giây":(s%60===0?Math.floor(s/60)+" phút":Math.floor(s/60)+" phút "+(s%60)+" giây");
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function del(k){try{localStorage.removeItem(k)}catch(e){}}
+const scoreColor=s=>s>=8?"var(--green)":s>=5?"var(--orange)":"var(--red)";
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const isDone=(t,a)=>t==="single"?a!==null:t==="multi"?a.length>0:t==="fill"?String(a==null?"":a).trim()!=="":a.some(v=>v!==null);
+
+/* ---- Trạng thái ---- */
+let Q=[],order=[],perms=[],ans=[],flags=[],gr=[],cur=0,one=false,limit=TOTAL,deadline=0,timer=null,submitted=false,student="",isRetry=false,sheetActs=[];
+let opts=Object.assign({one:innerWidth<800,shuffleQ:true,shuffleA:true},load(OPTS,{}));
+if(opts.v!==3){opts.shuffleQ=true;opts.shuffleA=true;opts.v=3;save(OPTS,opts)}
+let viewing=null;
+
+/* ================== TRANG ĐẦU ================== */
+function pickExam(i){if(i===examIdx)return;setExam(i);renderHome();hydrate($("start"))}
+function renderExamList(){
+  $("examBox").classList.toggle("hidden",EXAMS.length<2);
+  const cls=["b","p","o","g","t","r"];
+  $("examList").innerHTML=EXAMS.map((E,i)=>`<div class="row pick ${i===examIdx?"on":""}" onclick="pickExam(${i})"><div class="ico ${cls[i%6]}">${i+1}</div><div class="info"><b>${esc(E.title)}</b><small>${E.questions.length} câu · ${E.minutes} phút</small></div><span class="pk">${i===examIdx?ic("check",14,3):""}</span></div>`).join("");
+}
+let secOn={};
+function loadSecs(){
+  const d={};(EXAM.sections||[]).forEach(s=>d[s.id]=s.on!==false);
+  const sv=load("tn_secs:"+EXAM.title,null);
+  secOn=Object.assign(d,sv&&typeof sv==="object"?sv:{});
+  if(EXAM.sections&&!EXAM.sections.some(s=>secOn[s.id]))EXAM.sections.forEach(s=>secOn[s.id]=s.on!==false);
+}
+/* ---- Phạm vi ôn: theo bài + rút N câu ---- */
+let scope={n:0,off:{}};
+const BAI_RX=/^\s*((?:Bài|Unit|Chương|Chủ đề|Lesson)\s*\d+)/i;
+const baiOf=q=>{const m=BAI_RX.exec(q.q||"");return m?m[1].replace(/\s+/g," "):""};
+function baiList(){const r=[],seen={};EXAM.questions.forEach(q=>{const b=baiOf(q);if(b&&!seen[b]){seen[b]=1;r.push(b)}});return r.length>=2?r:[]}
+function loadScope(){const sv=load("tn_scope:"+EXAM.title,null);scope=Object.assign({n:0,off:{}},sv&&typeof sv==="object"?sv:{});if(!scope.off||typeof scope.off!=="object")scope.off={}}
+function selOrd(){
+  let o=EXAM.questions.map((q,i)=>i).filter(i=>!EXAM.sections||secOn[EXAM.questions[i].sec]);
+  if(baiList().length){const f=o.filter(i=>{const b=baiOf(EXAM.questions[i]);return !b||!scope.off[b]});if(f.length)o=f}
+  return o;
+}
+function pickN(ord,n){
+  if(!n||ord.length<=n)return ord;
+  const units=[],idx={};
+  ord.forEach(i=>{const q=EXAM.questions[i],k=q.group?q.sec+"|"+q.group:"#"+i;if(!(k in idx)){idx[k]=units.length;units.push([])}units[idx[k]].push(i)});
+  const pick=[];let c=0;
+  for(const k of shuffle(units.map((_,x)=>x))){const u=units[k];if(c+u.length<=n){pick.push(...u);c+=u.length;if(c===n)break}}
+  return pick.length?pick.sort((a,b)=>a-b):ord.slice(0,n);
+}
+function renderScope(){
+  const all=selOrd(),bl=baiList();
+  const ns=[0,10,20,30].filter(n=>n===0||n<all.length);
+  if(!ns.includes(scope.n))scope.n=0;
+  $("nChips").innerHTML=ns.map(n=>`<button class="cp ${scope.n===n?"on":""}" onclick="setN(${n})">${n?n+" câu":"Tất cả"}</button>`).join("");
+  $("baiRow").classList.toggle("hidden",!bl.length);
+  $("baiChips").innerHTML=bl.map((b,k)=>`<button class="cp ${scope.off[b]?"":"on"}" onclick="togBai(${k})">${esc(b)}</button>`).join("");
+  $("scopeBox").classList.toggle("hidden",ns.length<2&&!bl.length);
+}
+function setN(n){scope.n=n;save("tn_scope:"+EXAM.title,scope);renderScope();updateMetas();buzz()}
+function togBai(k){const bl=baiList(),b=bl[k];scope.off[b]=!scope.off[b];if(bl.every(x=>scope.off[x]))scope.off[b]=false;save("tn_scope:"+EXAM.title,scope);renderScope();updateMetas();buzz()}
+function limitFor(ord){
+  if(!EXAM.sections)return Math.max(60,Math.round(TOTAL*ord.length/EXAM.questions.length));
+  let m=0;
+  EXAM.sections.forEach(s=>{const all=EXAM.questions.filter(q=>q.sec===s.id).length,sel=ord.filter(i=>EXAM.questions[i].sec===s.id).length;if(all)m+=s.min*60*sel/all});
+  return Math.max(60,Math.round(m));
+}
+function updateMetas(){
+  const ord=selOrd(),n=scope.n&&ord.length>scope.n?scope.n:ord.length;
+  $("metas").innerHTML=`<span>${ic("doc",16)}${n} câu</span><span>${ic("clock",16)}${Math.max(1,Math.round(limitFor(ord)*n/ord.length/60))} phút</span><span>${ic("trophy",16)}Thang điểm 10</span>`;
+}
+function renderSecs(){
+  const has=!!(EXAM.sections&&EXAM.sections.length>1);
+  $("secBox").classList.toggle("hidden",!has);
+  if(has){
+    const cls=["b","p","o","g","t","r"];
+    $("secList").innerHTML=EXAM.sections.map((s,k)=>{const n=EXAM.questions.filter(q=>q.sec===s.id).length;
+      return `<label class="row"><div class="ico ${cls[k%6]}">${k+1}</div><div class="info"><b>${esc(s.title)}</b><small>${esc(s.desc)} · ${n} câu · ${s.min} phút</small></div><span class="sw"><input type="checkbox" ${secOn[s.id]?"checked":""} onchange="toggleSec('${s.id}',this)"><i></i></span></label>`}).join("");
+  }
+  renderScope();updateMetas();
+}
+function toggleSec(id,el){
+  secOn[id]=el.checked;
+  if(!EXAM.sections.some(s=>secOn[s.id])){secOn[id]=true;el.checked=true}
+  save("tn_secs:"+EXAM.title,secOn);renderScope();updateMetas();
+}
+function renderHome(){
+  renderExamList();
+  $("sTitle").textContent=EXAM.title;
+  $("appicon").innerHTML=ic("cap",50,1.7);
+  loadScope();renderSecs();
+  $("optOne").checked=opts.one;$("optQ").checked=opts.shuffleQ;$("optA").checked=opts.shuffleA;
+  renderResume();renderHist();applyUI();
+}
+["optOne","optQ","optA"].forEach(id=>$(id).addEventListener("change",()=>{
+  opts={one:$("optOne").checked,shuffleQ:$("optQ").checked,shuffleA:$("optA").checked,v:3};save(OPTS,opts)}));
+
+function renderResume(){
+  const s=load(SAVE,null),box=$("resume");
+  if(!s||s.title!==EXAM.title||!s.deadline||!Array.isArray(s.order)||!s.order.every(i=>EXAM.questions[i])){if(s)del(SAVE);box.innerHTML="";return}
+  const lf=Math.max(0,Math.round((s.deadline-Date.now())/1000));
+  const n=s.ans.filter((a,i)=>isDone(EXAM.questions[s.order[i]].type,a)).length;
+  box.innerHTML=`<div class="sec-h">Đang làm dở</div>
+   <div class="group"><div class="row"><div class="ico o">${ic("clock",17)}</div>
+     <div class="info"><b>${s.retry?"Làm lại câu chưa đúng":"Bài làm chưa nộp"}</b><small>Đã làm ${n}/${s.order.length} câu · ${lf>0?"còn "+fmt(lf):"đã hết giờ"}</small></div></div>
+   <div class="row" style="gap:10px"><button class="btn sm" onclick="resumeExam()">${lf>0?"Tiếp tục":"Xem kết quả"}</button><button class="btn sm danger" style="width:96px" onclick="del(SAVE);renderResume()">Bỏ</button></div></div>`;
+}
+
+function spark(h){
+  const a=h.slice(0,14).reverse(),n=a.length;if(n<2)return "";
+  const W=300,H=96,px=16,py=16,X=i=>px+(W-2*px)*i/(n-1),Y=v=>H-py-(H-2*py)*v/10;
+  const p=a.map((r,i)=>[+X(i).toFixed(1),+Y(r.score).toFixed(1)]);
+  let d="M"+p[0].join(",");
+  for(let i=1;i<n;i++){const cx=((p[i-1][0]+p[i][0])/2).toFixed(1);d+=` C${cx},${p[i-1][1]} ${cx},${p[i][1]} ${p[i][0]},${p[i][1]}`}
+  const g=Y(8).toFixed(1);
+  return `<div class="spark"><div class="sp-h"><b>Điểm các lần gần đây</b><small>${n} lần · vạch đứt = 8 điểm</small></div>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ điểm">
+    <defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--blue)" stop-opacity=".28"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs>
+    <line class="sp-g" x1="${px}" x2="${W-px}" y1="${g}" y2="${g}"/>
+    <path class="sp-a" d="${d} L${p[n-1][0]},${H-py} L${p[0][0]},${H-py}Z" fill="url(#spg)"/>
+    <path class="sp-l" pathLength="1" d="${d}"/>
+    ${a.map((r,i)=>`<g class="sp-d"><circle cx="${p[i][0]}" cy="${p[i][1]}" r="${i===n-1?4.5:3.4}" fill="${scoreColor(r.score)}" stroke="var(--bg)" stroke-width="1.5"/>${n<=10||i===n-1?`<text class="sp-t" x="${p[i][0]}" y="${p[i][1]-8}">${r.score}</text>`:""}</g>`).join("")}
+  </svg></div>`;
+}
+function renderHist(){
+  const h=load(KEY,[]);
+  $("clearH").classList.toggle("hidden",!h.length);
+  $("tilesBox").innerHTML=h.length?`<div class="tiles" style="margin-top:24px">
+    <div class="tile"><div class="ico b">${ic("history",15)}</div><b>${h.length}</b><small>Lần làm</small></div>
+    <div class="tile"><div class="ico o">${ic("trophy",15)}</div><b>${Math.max(...h.map(r=>r.score))}</b><small>Cao nhất</small></div>
+    <div class="tile"><div class="ico g">${ic("chart",15)}</div><b>${(Math.round(h.reduce((a,r)=>a+r.score,0)/h.length*10)/10)}</b><small>Trung bình</small></div></div>${spark(h)}`:"";
+  $("hist").innerHTML=h.length?h.map((r,k)=>`
+    <div class="row hrow${r.d?" can":""}"${r.d?` onclick="openHist(${k})"`:""}>
+      <div class="h-score" style="background:${scoreColor(r.score)}">${r.score}</div>
+      <div class="info"><b>${esc(r.name)}</b>${r.retry?' <span class="pill p-blue">Câu chưa đúng</span>':""}<small>${new Date(r.date).toLocaleString("vi-VN")}${r.d?" · chạm để xem lại từng câu":""}</small>
+        <div class="tags">
+          <span class="pill p-ok">Đúng ${r.ok}</span><span class="pill p-part">Một phần ${r.part}</span>
+          <span class="pill p-no">Sai ${r.no}</span><span class="pill p-blank">Trống ${r.blank}</span>
+          <span class="pill p-blue">${ic("clock",11,2.2)}${fmtLong(r.spent)}</span>
+        </div></div>
+      ${r.d?`<span class="chev">${ic("chevR",16)}</span>`:""}
+    </div>`).join(""):`<div class="empty">${ic("inbox",34,1.5)}Chưa có lần làm bài nào.<br>Làm xong, kết quả sẽ hiện ở đây.</div>`;
+}
+function askClear(){sheet('<h3>Xóa lịch sử?</h3><p class="sm">Toàn bộ các lần làm bài sẽ bị xóa khỏi máy này.</p>',[{label:"Xóa lịch sử",cls:"danger",fn:()=>{del(KEY);renderHist()}},{label:"Hủy",cls:"soft"}])}
+
+/* ---- Trộn: câu chung đoạn văn (group) đi liền nhau; câu có đáp án kiểu "Cả A và B" thì giữ nguyên ---- */
+const RX_OPT=/(tất cả|cả hai|cả ba|các)\s+(các\s+)?(đáp án|ý|phương án)\s+(trên|đều|còn lại|đúng|sai|khác)(?![\p{L}])|(tất cả|cả hai|cả ba)\s+(các\s+)?(đáp án|ý|phương án)(?![\p{L}])(?!\s+kiến)|đáp án\s+[A-D](?![\p{L}])|cả\s+[A-D](?![\p{L}])|\b(both|all|none)\s+of\s+the\s+(above|options|answers)\b|\bboth\s+[A-D]\b|không\s+có\s+(đáp án|ý|phương án)\s+nào|(đáp án|ý|phương án)\s+(trên|còn lại)(?![\p{L}])/iu;
+const RX_PAIR=/(^|[^\p{L}])[A-D]\s*(và|,|&|and)\s*[A-D](?![\p{L}])/u;
+const RX_TF=/(ý|nhận định|phát biểu|mệnh đề)\s+[a-d](?![\p{L}])|\([a-d]\)|(ý|nhận định|phát biểu|câu)\s+(trên|trước|sau)(?![\p{L}])|các\s+(ý|nhận định|phát biểu)\s+(trên|còn lại)|cả\s+(hai|ba|bốn)\s+(ý|nhận định|phát biểu)/iu;
+function lockedQ(q){
+  if(q.lock===true)return true;
+  if(q.type==="single"||q.type==="multi")return q.a.some(t=>RX_OPT.test(t)||RX_PAIR.test(t));
+  if(q.type==="tf")return q.items.some(it=>RX_TF.test(it.t));
+  return false;
+}
+function shuffleQs(ord){
+  const units=[];
+  ord.forEach(i=>{const q=EXAM.questions[i],last=units[units.length-1],lq=last&&EXAM.questions[last[0]];
+    if(q.group&&lq&&lq.group===q.group&&lq.sec===q.sec)last.push(i);else units.push([i])});
+  return shuffle(units).flat();
+}
+function sigOf(){
+  let h=5381;
+  const s=EXAM.questions.map(q=>q.q+"|"+(q.a?q.a.join("|"):q.items?q.items.map(i=>i.t+(i.correct?1:0)).join("|"):(q.ans||[]).join("|"))+"|"+(q.correct==null?"":q.correct)).join("\n");
+  for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;
+  return EXAM.questions.length+":"+(h>>>0).toString(36);
+}
+
+/* ================== BẮT ĐẦU / TIẾP TỤC ================== */
+function build(order,perms){
+  return order.map((oi,k)=>{
+    const o=EXAM.questions[oi],q={...o,idx:oi},p=perms[k];
+    if(p){
+      if(o.type==="tf")q.items=p.map(x=>o.items[x]);
+      else{
+        q.a=p.map(x=>o.a[x]);
+        q.correct=o.type==="single"?p.indexOf(o.correct):o.correct.map(c=>p.indexOf(c)).sort((a,b)=>a-b);
+      }
+    }
+    return q;
+  });
+}
+function startExam(only,retry){
+  student=$("name").value.trim()||student||"Thí sinh";
+  save("tn_name",student);
+  let ord=only||pickN(selOrd(),scope.n);
+  if(opts.shuffleQ)ord=EXAM.sections?EXAM.sections.flatMap(s=>shuffleQs(ord.filter(i=>EXAM.questions[i].sec===s.id))):shuffleQs(ord);
+  const pm=ord.map(oi=>{const q=EXAM.questions[oi];
+    if(!opts.shuffleA||q.type==="fill"||lockedQ(q))return null;
+    return shuffle((q.type==="tf"?q.items:q.a).map((_,j)=>j))});
+  const lim=limitFor(ord);
+  begin({order:ord,perms:pm,limit:lim,deadline:Date.now()+lim*1000,one:opts.one,retry:!!retry});
+}
+function resumeExam(){
+  const s=load(SAVE,null);if(!s)return;
+  student=s.student||student;$("name").value=student;begin(s);
+}
+function begin(st){
+  clearInterval(timer);closeSheet();document.body.classList.remove("study");
+  order=st.order;perms=st.perms;limit=st.limit;deadline=st.deadline;one=!!st.one;isRetry=!!st.retry;viewing=st.view||null;
+  Q=build(order,perms);
+  ans=st.ans||Q.map(q=>q.type==="single"?null:q.type==="multi"?[]:q.type==="fill"?"":q.items.map(()=>null));
+  flags=st.flags||Q.map(()=>false);
+  cur=Math.min(st.cur||0,Q.length-1);submitted=false;gr=[];
+  $("start").classList.add("hidden");$("exam").classList.remove("hidden");
+  $("result").classList.add("hidden");
+  ["submitBtn","dSubmit"].forEach(id=>$(id).classList.remove("hidden"));
+  ["homeBtn","dHome"].forEach(id=>$(id).classList.add("hidden"));
+  $("eTitle").textContent=viewing?"Xem lại bài làm":isRetry?"Làm lại câu chưa đúng":EXAM.title;
+  $("clock").style.visibility="visible";
+  render();applySaved();applyMode();refreshNav();refreshLegend();updateProg();hydrate($("exam"));
+  if(!viewing){tick();timer=setInterval(tick,400);persist();wakeOn()}
+  scrollTo(0,0);
+}
+function tick(){
+  if(submitted)return;
+  const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  $("clockT").textContent=fmt(left);$("clock").classList.toggle("warn",left<=60);
+  if(left<=0)submit(true);
+}
+function persist(){if(submitted)return;save(SAVE,{title:EXAM.title,order,perms,ans,flags,cur,deadline,limit,one,retry:isRetry,student})}
+function goHome(discard){
+  clearInterval(timer);stopSpeak();wakeOff();if(!submitted&&discard!==true)persist();
+  closeSheet();$("exam").classList.add("hidden");$("start").classList.remove("hidden");
+  document.body.classList.remove("one","rev","study");
+  renderHome();hydrate($("start"));scrollTo(0,0);
+}
+function askQuit(){
+  if(submitted){goHome();return}
+  sheet('<h3>Thoát bài làm?</h3><p class="sm">Nếu lưu lại, bạn có thể làm tiếp nhưng đồng hồ vẫn chạy.</p>',[
+    {label:"Lưu và thoát",fn:()=>goHome()},
+    {label:"Hủy bài làm",cls:"danger",fn:()=>{del(SAVE);goHome(true)}},
+    {label:"Tiếp tục làm",cls:"soft"}]);
+}
+
+/* ================== VẼ CÂU HỎI ================== */
+function navHTML(){return Q.map((_,i)=>`<button data-i="${i}" onclick="goto(${i})">${i+1}</button>`).join("")}
+const GR={alpha:"α",beta:"β",gamma:"γ",delta:"δ",Delta:"Δ",theta:"θ",lambda:"λ",mu:"μ",pi:"π",rho:"ρ",sigma:"σ",tau:"τ",phi:"φ",varphi:"φ",omega:"ω",Omega:"Ω",epsilon:"ε",eta:"η",cdot:"·",times:"×",approx:"≈",leq:"≤",geq:"≥",neq:"≠",pm:"±",rightarrow:"→",circ:"°",infty:"∞"};
+const fx=s=>s.replace(/\\([A-Za-z]+)(?![A-Za-z])/g,(m,g)=>GR[g]||m)
+  .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>')
+  .replace(/\\sqrt\{([^{}]+)\}/g,'√<span class="ov">$1</span>')
+  .replace(/\^\{([^{}]+)\}|\^([-+−]?\d+)/g,(m,a,b)=>"<sup>"+(a||b)+"</sup>")
+  .replace(/_\{([^{}]+)\}|(?<=[A-Za-zα-ωΑ-Ω)])_(\d+|[a-z](?![A-Za-z_]))/g,(m,a,b)=>"<sub>"+(a||b)+"</sub>");
+const rich=t=>fx(esc(t)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").split("\n").map(l=>"<p>"+l+"</p>").join("");
+const tblH=t=>{const cap=t.cap?`<div class="tcap">${fx(esc(t.cap))}</div>`:"";const h=t.head?`<tr>${t.head.map(c=>`<th>${fx(esc(c))}</th>`).join("")}</tr>`:"";const b=(t.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${fx(esc(c))}</td>`).join("")}</tr>`).join("");const src=t.src?`<div class="tsrc">${fx(esc(t.src))}</div>`:"";return `<div class="tw">${cap}<table class="tbl">${h}${b}</table>${src}</div>`};
+function render(){
+  const seen={};let lastSec="";
+  $("qs").innerHTML=Q.map((q,i)=>{
+    let body="",hint="";
+    if(q.type==="single"||q.type==="multi"){
+      const m=q.type==="multi";
+      if(m)hint="Chọn tất cả đáp án đúng";
+      body=q.a.map((t,j)=>`
+        <label class="row opt" id="o${i}_${j}">
+          <input type="${m?"checkbox":"radio"}" name="q${i}" onchange="${m?`togMulti(${i},${j},this.checked)`:`pickOne(${i},${j})`}">
+          <span class="lt">${L[j]}</span><span class="tx">${optHTML(t)}</span><span class="ck">${ic("check",15,3)}</span>
+        </label>`).join("");
+    }else if(q.type==="fill"){
+      hint=q.hint||"Gõ từ hoặc cụm từ còn thiếu vào ô trống";
+      body=`<div class="fillbox" id="fb${i}"><div class="row">${q.loose?`<textarea class="field fillin ta" id="f${i}" rows="3" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Gõ phần còn lại…" oninput="setFill(${i},this.value)"></textarea>`:`<input class="field fillin" id="f${i}" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Gõ đáp án…" oninput="setFill(${i},this.value)" onkeydown="fillKey(event,${i})">`}<span class="fmark" id="fm${i}"></span></div><div class="fillans hidden" id="fa${i}"></div></div>`;
+    }else{
+      hint="Chọn Đúng hoặc Sai cho từng ý";
+      body=q.items.map((it,k)=>`
+        <div class="row tf" id="t${i}_${k}">
+          <div class="tx"><b class="l">${"abcdefgh"[k]})</b>${fx(esc(it.t))}<div class="tf-ans" id="ta${i}_${k}"></div></div>
+          <div class="seg">
+            <button id="tb${i}_${k}_1" onclick="setTF(${i},${k},true)">Đúng</button>
+            <button id="tb${i}_${k}_0" onclick="setTF(${i},${k},false)">Sai</button>
+          </div>
+        </div>`).join("");
+    }
+    const sc=EXAM.sections&&EXAM.sections.find(x=>x.id===q.sec);
+    const banner=sc&&q.sec!==lastSec?`<div class="sech"><b>${esc(sc.title)}</b><small>${esc(sc.desc)}</small></div>`:"";
+    if(sc)lastSec=q.sec;
+    return banner+`<div class="q" id="q${i}" data-s="" style="--d:${Math.min(i,8)}">
+      <div class="q-top"><span class="q-no">Câu ${i+1}<span class="of"> / ${Q.length}</span></span><span class="pill p-blue">${esc(sc?sc.short:LABEL[q.type])}</span><span class="pill hidden" id="res${i}"></span>
+        <button class="flagb" id="fl${i}" onclick="flagQ(${i})" aria-label="Đánh dấu xem lại">${ic("bookmark",18)}</button></div>
+      ${passHTML(q,seen)}<h4>${fx(esc(q.q)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</h4>${q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:""}${q.tbl?tblH(q.tbl):""}${imgsHTML(q)}${hint?`<div class="hint">${hint}</div>`:""}<div class="group">${body}</div><div id="note${i}"></div></div>`;
+  }).join("");
+  $("nav").innerHTML=navHTML();
+}
+function passHTML(q,seen){
+  const g=q.group&&EXAM.groups&&EXAM.groups[q.group];if(!g)return"";
+  const key=(q.sec||"")+"|"+q.group,first=!seen[key];seen[key]=1;
+  let html=rich(g.text);
+  if(q.blank)html=html.replace("<b>("+q.blank+")</b>",'<b class="cur">('+q.blank+')</b>');
+  const spk=g.audio?`<button class="spk" onclick="speak('${q.group}',this)">${ic("play",14)} Nghe (giọng đọc máy)</button>`:"";
+  return `<details class="pass${first?" gf":""}"${first?" open":""}><summary>${ic("doc",17)}<span>${esc(g.title||"Đoạn văn")}</span></summary><div class="pbody">${spk}${html}${imgsHTML(g)}</div></details>`;
+}
+function applySaved(){
+  Q.forEach((q,i)=>{
+    if(q.type==="single"&&ans[i]!==null){const el=$("o"+i+"_"+ans[i]);el.classList.add("sel");el.querySelector("input").checked=true}
+    else if(q.type==="multi")ans[i].forEach(j=>{const el=$("o"+i+"_"+j);el.classList.add("sel");el.querySelector("input").checked=true});
+    else if(q.type==="fill")$("f"+i).value=ans[i]||"";
+    else if(q.type==="tf")ans[i].forEach((v,k)=>{if(v!==null)$("tb"+i+"_"+k+"_"+(v?1:0)).classList.add("on")});
+    $("fl"+i).classList.toggle("on",!!flags[i]);
+  });
+}
+function applyMode(){
+  document.body.classList.toggle("one",one&&!submitted);document.body.classList.toggle("rev",submitted);
+  if(one&&!submitted)document.querySelectorAll(".pass").forEach(d=>d.open=true);
+  Q.forEach((_,i)=>$("q"+i).classList.toggle("hidden",one&&i!==cur));
+  updatePager();
+}
+function updatePager(){
+  const p=$("pager"),show=one&&!submitted;
+  p.classList.toggle("hidden",!show);if(!show)return;
+  const last=cur===Q.length-1;
+  $("pPrev").disabled=cur===0;
+  $("pPrev").innerHTML=ic("chevL",18)+"Câu trước";
+  $("pNext").innerHTML=last?"Nộp bài":"Câu sau"+ic("chevR",18);
+  $("pNext").onclick=last?askSubmit:()=>goto(cur+1);
+}
+
+/* ---- Chuyển câu ---- */
+function goto(i){
+  closeSheet();stopSpeak();
+  if(i<0||i>=Q.length)return;
+  if(one&&!submitted){
+    const prev=cur;cur=i;
+    Q.forEach((_,k)=>{const e=$("q"+k);e.classList.add("hidden");e.classList.remove("nx","pv")});
+    const c=$("q"+i);c.classList.remove("hidden");if(i!==prev)c.classList.add(i>prev?"nx":"pv");
+    updatePager();refreshNav();persist();scrollTo({top:0,behavior:"instant"});
+    const f=$("f"+i);if(f&&!f.disabled)setTimeout(()=>f.focus({preventScroll:true}),380);
+  }else{
+    cur=i;const e=$("q"+i);
+    if(e.classList.contains("hidden"))filt("all");
+    setTimeout(()=>e.scrollIntoView({behavior:Math.abs(e.getBoundingClientRect().top)<2400?"smooth":"instant",block:"start"}),60);
+    refreshNav();
+  }
+}
+function refreshNav(){
+  document.querySelectorAll(".nav button").forEach(b=>{
+    const i=+b.dataset.i;let c="";
+    if(submitted)c="s-"+gr[i].s;else if(isDone(Q[i].type,ans[i]))c="done";
+    if(!submitted&&one&&i===cur)c+=" cur";
+    if(flags[i])c+=" flag";
+    b.className=c;
+  });
+}
+function refreshLegend(){
+  $("legend").innerHTML=submitted
+   ?'<span style="--lc:var(--green)">Đúng</span><span style="--lc:var(--orange)">Một phần</span><span style="--lc:var(--red)">Sai</span><span style="--lc:var(--gray)">Trống</span>'
+   :'<span style="--lc:var(--blue)">Đã làm</span><span style="--lc:var(--fill)">Chưa làm</span><span style="--lc:var(--orange)">Đánh dấu</span>';
+}
+
+/* ---- Chọn đáp án ---- */
+function pickOne(i,j){
+  ans[i]=j;buzz();
+  Q[i].a.forEach((_,k)=>$("o"+i+"_"+k).classList.toggle("sel",k===j));
+  touch(i);
+}
+function togMulti(i,j,on){
+  const s=new Set(ans[i]);on?s.add(j):s.delete(j);ans[i]=[...s].sort();buzz();
+  $("o"+i+"_"+j).classList.toggle("sel",on);
+  touch(i);
+}
+function setTF(i,k,v){
+  ans[i][k]=v;buzz();
+  $("tb"+i+"_"+k+"_1").classList.toggle("on",v===true);
+  $("tb"+i+"_"+k+"_0").classList.toggle("on",v===false);
+  touch(i);
+}
+function setFill(i,v){ans[i]=v;touch(i)}
+function fillKey(e,i){
+  if(e.key!=="Enter")return;
+  e.preventDefault();
+  if(one){i<Q.length-1?goto(i+1):askSubmit();return}
+  const n=$("f"+(i+1));if(n&&!n.disabled){n.focus();n.scrollIntoView({block:"center",behavior:"smooth"})}else e.target.blur();
+}
+function flagQ(i){flags[i]=!flags[i];$("fl"+i).classList.toggle("on",flags[i]);buzz();refreshNav();persist()}
+function answered(i){return isDone(Q[i].type,ans[i])}
+function touch(i){refreshNav();updateProg();persist()}
+function updateProg(){
+  const n=Q.filter((_,i)=>answered(i)).length;
+  $("prog").style.width=(n/Q.length*100)+"%";
+  $("submitBtn").textContent="Nộp bài ("+n+"/"+Q.length+")";
+  $("dCnt").innerHTML="Đã làm <b>"+n+"/"+Q.length+"</b>";
+}
+
+/* ================== BOTTOM SHEET ================== */
+function sheet(html,btns){
+  sheetActs=btns||[];
+  $("sheetBody").innerHTML=html+sheetActs.map((b,k)=>`<button class="btn ${b.cls||""}" style="margin-top:10px" onclick="sheetAct(${k})">${b.label}</button>`).join("");
+  $("sheetBg").classList.add("open");$("sheet").classList.add("open");
+}
+function sheetAct(k){const f=sheetActs[k]&&sheetActs[k].fn;closeSheet();if(f)f()}
+function closeSheet(){$("sheetBg").classList.remove("open");$("sheet").classList.remove("open")}
+function openNav(){
+  sheet('<h3>Danh sách câu</h3><div class="nav big">'+navHTML()+'</div><div class="legend" style="justify-content:center;margin-bottom:6px">'+$("legend").innerHTML+'</div>',[]);
+  refreshNav();
+}
+function askSubmit(){
+  if(submitted)return;
+  const n=Q.filter((_,i)=>answered(i)).length,b=Q.length-n,f=flags.filter(Boolean).length;
+  sheet(`<h3>Nộp bài?</h3><p class="sm">Sau khi nộp, bạn sẽ không sửa được đáp án.</p>
+    <div class="tiles c">
+      <div class="tile"><div class="ico b">${ic("check",15,2.6)}</div><b>${n}</b><small>Đã làm</small></div>
+      <div class="tile"><div class="ico ${b?"r":"g"}">${ic("list",15)}</div><b>${b}</b><small>Chưa làm</small></div>
+      <div class="tile"><div class="ico o">${ic("bookmark",15)}</div><b>${f}</b><small>Đánh dấu</small></div>
+    </div>`,[{label:"Nộp bài",fn:()=>submit(false)},{label:"Xem lại bài",cls:"soft"}]);
+}
+
+/* ================== CHẤM ĐIỂM ================== */
+const normL=s=>String(s==null?"":s).normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+function norm(s){return String(s==null?"":s).normalize("NFC").toLowerCase().replace(/[–—−]/g,"-").replace(/\s*-\s*/g,"-").replace(/[’‘]/g,"'").replace(/\s+/g," ").trim().replace(/[.,!?;:]+$/,"").trim()}
+function grade(i){
+  const q=Q[i],a=ans[i];
+  if(!answered(i))return {s:"blank",p:0};
+  if(q.type==="fill"){const nf=q.loose?normL:norm,x=nf(a);return q.ans.some(t=>nf(t)===x)?{s:"ok",p:1}:{s:"no",p:0}}
+  if(q.type==="single")return a===q.correct?{s:"ok",p:1}:{s:"no",p:0};
+  if(q.type==="multi"){
+    if(a.some(x=>!q.correct.includes(x)))return {s:"no",p:0};
+    if(a.length===q.correct.length)return {s:"ok",p:1};
+    return {s:"part",p:0.5,info:a.length+"/"+q.correct.length+" đáp án"};
+  }
+  const n=q.items.length,k=q.items.filter((it,x)=>a[x]===it.correct).length;
+  const p=n===4?[0,0.1,0.25,0.5,1][k]:k/n;
+  return {s:k===n?"ok":k===0?"no":"part",p,info:k+"/"+n+" ý"};
+}
+
+function submit(auto){
+  if(submitted)return;
+  submitted=true;clearInterval(timer);closeSheet();stopSpeak();wakeOff();if(!viewing)del(SAVE);
+  const leftNow=auto?0:Math.max(0,Math.round((deadline-Date.now())/1000));
+  const spent=viewing?viewing.spent:Math.max(0,limit-leftNow);
+  const cnt={ok:0,part:0,no:0,blank:0};let pts=0;
+
+  Q.forEach((q,i)=>{
+    const g=grade(i);gr[i]=g;cnt[g.s]++;pts+=g.p;
+    const card=$("q"+i);card.classList.remove("hidden","nx","pv");card.classList.add("locked","s-"+g.s);card.dataset.s=g.s;
+    const r=$("res"+i);
+    r.textContent={ok:"Đúng",no:"Sai",part:"Đúng một phần ("+g.info+")",blank:"Bỏ trống"}[g.s]+(g.s!=="blank"?" · "+(+g.p.toFixed(2))+" điểm":"");
+    r.className="pill p-"+g.s;
+
+    const markBad=el=>{el.classList.add("bad");el.querySelector(".ck").innerHTML=ic("x",14,3)};
+    if(q.type==="single"){
+      q.a.forEach((_,j)=>{const el=$("o"+i+"_"+j);
+        if(j===q.correct)el.classList.add(ans[i]===j?"right":"miss");else if(ans[i]===j)markBad(el)});
+    }else if(q.type==="multi"){
+      q.a.forEach((_,j)=>{const el=$("o"+i+"_"+j),isC=q.correct.includes(j),pk=ans[i].includes(j);
+        if(isC)el.classList.add(pk?"right":"miss");else if(pk)markBad(el)});
+    }else if(q.type==="fill"){
+      const fb=$("fb"+i),inp=$("f"+i),fa=$("fa"+i),mk=$("fm"+i),ok=g.s==="ok";
+      inp.disabled=true;
+      if(g.s!=="blank")fb.classList.add(ok?"right":"bad");
+      mk.innerHTML=g.s==="blank"?"":ic(ok?"check":"x",15,3);mk.className="fmark "+(ok?"ok":"no");
+      fa.classList.remove("hidden");fa.innerHTML=(g.s==="blank"?"Bạn chưa điền":ok?"Chính xác":"Chưa đúng")+" · Đáp án: <b>"+esc(q.ans[0])+"</b>";
+    }else{
+      q.items.forEach((it,k)=>{
+        const el=$("t"+i+"_"+k),v=ans[i][k],info=$("ta"+i+"_"+k),right=v===it.correct;
+        if(v!==null)el.classList.add(right?"right":"bad");
+        info.style.color=v===null?"var(--gray)":right?"var(--green)":"var(--red)";
+        info.textContent=(v===null?"Chưa chọn":right?"Chính xác":"Chưa đúng")+" · Đáp án: "+(it.correct?"Đúng":"Sai");
+      });
+    }
+    if(q.note)$("note"+i).innerHTML='<div class="note">'+ic("bulb",18)+'<span>'+fx(esc(q.note))+'</span></div>';
+  });
+
+  const score=Math.round(pts/Q.length*1000)/100;
+  if(!viewing){
+    const h=load(KEY,[]);
+    h.unshift({name:student,date:Date.now(),score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,spent,retry:isRetry,
+      d:{sig:sigOf(),order,perms,ans,limit}});
+    saveHist(h);
+  }
+
+  const verdict=score>=9?"Xuất sắc!":score>=8?"Rất tốt!":score>=6.5?"Khá tốt":score>=5?"Đạt, cố thêm chút nữa nhé":"Cần ôn lại thêm";
+  const tint=score>=8?"var(--green-t)":score>=5?"var(--orange-t)":"var(--red-t)";
+  const notOk=cnt.part+cnt.no+cnt.blank;
+  let secHTML="";
+  if(EXAM.sections){
+    const m={};Q.forEach((q,i)=>{const r=m[q.sec]=m[q.sec]||{n:0,p:0,ok:0};r.n++;r.p+=gr[i].p;if(gr[i].s==="ok")r.ok++});
+    secHTML='<div class="secs">'+EXAM.sections.filter(x=>m[x.id]).map(x=>{const r=m[x.id],pc=Math.round(r.p/r.n*100);
+      return `<div class="srow"><span>${esc(x.short)}</span><div class="sbar"><i style="width:${pc}%;background:${pc>=80?"var(--green)":pc>=50?"var(--orange)":"var(--red)"}"></i></div><b>${r.ok}/${r.n}</b></div>`}).join("")+'</div>';
+  }
+  const R=$("result");R.classList.remove("hidden");R.style.setProperty("--tint",tint);
+  R.innerHTML=`
+    <div class="time">${viewing?"Xem lại · "+new Date(viewing.date).toLocaleString("vi-VN")+" · ":auto?"Hết giờ · ":""}Kết quả của <b style="color:var(--text)">${esc(student)}</b></div>
+    <div class="ring" id="ring" style="--c:${scoreColor(score)}"><div><span id="scoreN">0</span><small>/ 10</small></div></div>
+    <div class="verdict" style="color:${scoreColor(score)}">${verdict}</div>
+    <div class="time">Thời gian làm bài: <b style="color:var(--text)">${fmtLong(spent)}</b> / ${fmtLong(limit)}</div>
+    <div class="stats">
+      <div class="stat ok"><b>${cnt.ok}</b>Câu đúng</div>
+      <div class="stat part"><b>${cnt.part}</b>Một phần</div>
+      <div class="stat no"><b>${cnt.no}</b>Câu sai</div>
+      <div class="stat blank"><b>${cnt.blank}</b>Bỏ trống</div>
+    </div>
+    ${secHTML}
+    ${notOk?`<div class="wrongs"><b>Câu chưa đúng · chạm để xem</b><div class="chips">${Q.map((_,i)=>gr[i].s!=="ok"?`<button class="${gr[i].s}" onclick="goto(${i})">${i+1}</button>`:"").join("")}</div></div>`:""}
+    <div class="filters"><div class="seg" id="seg">
+      <button class="on" data-f="all" onclick="filt('all')">Tất cả</button>
+      <button data-f="ok" onclick="filt('ok')">Đúng ${cnt.ok}</button>
+      <button data-f="part" onclick="filt('part')">Phần ${cnt.part}</button>
+      <button data-f="no" onclick="filt('no')">Sai ${cnt.no}</button>
+      <button data-f="blank" onclick="filt('blank')">Trống ${cnt.blank}</button>
+    </div></div>
+    <div class="ractions">
+      ${notOk?`<button class="btn" onclick="retryWrong()">${ic("refresh",18)}Làm lại ${notOk} câu chưa đúng</button>`:""}
+      <button class="btn soft" onclick="startExam()">${ic("play",16)}Làm lại cả đề</button>
+    </div>`;
+  animateScore(score);
+  if(score>=8&&!viewing)confetti();
+
+  $("clock").style.visibility="hidden";
+  $("prog").style.width="100%";
+  ["submitBtn","dSubmit"].forEach(id=>$(id).classList.add("hidden"));
+  ["homeBtn","dHome"].forEach(id=>$(id).classList.remove("hidden"));
+  $("dCnt").innerHTML="Điểm <b>"+score+"/10</b>";
+  document.body.classList.remove("one");document.body.classList.add("rev");
+  document.querySelectorAll(".pass").forEach(d=>d.open=d.classList.contains("gf"));
+  updatePager();refreshNav();refreshLegend();
+  scrollTo({top:0,behavior:"smooth"});
+}
+function saveHist(h){
+  h=h.slice(0,30);
+  for(;;){
+    try{localStorage.setItem(KEY,JSON.stringify(h));return}catch(e){}
+    let k=-1;for(let x=h.length-1;x>=0;x--)if(h[x].d){k=x;break}
+    if(k<0)return;delete h[k].d;
+  }
+}
+function openHist(k){
+  const r=load(KEY,[])[k],d=r&&r.d;
+  const fail=m=>sheet('<h3>Không mở lại được</h3><p class="sm">'+m+'</p>',[{label:"Đóng",cls:"soft"}]);
+  if(!d)return fail("Lần làm này được lưu trước khi có tính năng xem lại nên không có chi tiết từng câu.");
+  const okShape=Array.isArray(d.order)&&Array.isArray(d.ans)&&Array.isArray(d.perms)&&d.order.length===d.ans.length&&d.order.length===d.perms.length&&
+    d.order.every((oi,x)=>{const q=EXAM.questions[oi];if(!q)return false;const p=d.perms[x];return !p||p.length===(q.type==="tf"?q.items.length:q.a?q.a.length:0)});
+  if(!okShape||d.sig!==sigOf())return fail("Đề đã được cập nhật sau lần làm này nên không xem lại chính xác được.");
+  student=r.name||student;
+  begin({order:d.order,perms:d.perms,limit:d.limit||r.spent||60,deadline:0,one:false,retry:!!r.retry,ans:d.ans,flags:d.ans.map(()=>false),cur:0,view:r});
+  submit(false);
+}
+function retryWrong(){
+  const idx=Q.map((q,i)=>gr[i].s!=="ok"?q.idx:null).filter(v=>v!==null);
+  if(idx.length)startExam(idx,true);
+}
+function filt(f){
+  document.body.classList.toggle("filtered",f!=="all");
+  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.f===f));
+  document.querySelectorAll(".q").forEach(c=>c.classList.toggle("hidden",f!=="all"&&c.dataset.s!==f));
+}
+
+/* ---- Hiệu ứng điểm + pháo giấy ---- */
+function animateScore(score){
+  const ring=$("ring"),num=$("scoreN"),t0=performance.now(),D=1100;
+  const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);
+    ring.style.setProperty("--v",score*10*e);num.textContent=p<1?(Math.round(score*e*100)/100):score;
+    if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function confetti(){
+  const box=document.createElement("div");box.className="confetti";
+  const cols=["#ff3b30","#ff9500","#ffcc00","#34c759","#007aff","#af52de"];
+  for(let i=0;i<48;i++){
+    const s=document.createElement("i");
+    s.style.cssText=`left:${Math.random()*100}%;background:${cols[i%6]};width:${6+Math.random()*6}px;height:${10+Math.random()*8}px;animation-delay:${Math.random()*.7}s;animation-duration:${2+Math.random()*1.5}s;--dx:${(Math.random()-.5)*180}px;--r:${Math.random()*720}deg`;
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4600);
+}
+
+/* ---- Nghe bằng giọng đọc máy ---- */
+function stopSpeak(){
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  document.querySelectorAll(".spk.on").forEach(b=>{b.classList.remove("on");b.innerHTML=ic("play",14)+" Nghe (giọng đọc máy)"});
+}
+function speak(gid,btn){
+  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){alert("Trình duyệt này chưa hỗ trợ đọc thành tiếng.");return}
+  const was=btn.classList.contains("on");stopSpeak();if(was)return;
+  btn.classList.add("on");btn.innerHTML=ic("x",14,2.6)+" Dừng";
+  const lines=EXAM.groups[gid].audio.split("\n").filter(Boolean),who={};let n=0;
+  const v=(speechSynthesis.getVoices()||[]).find(x=>/^en[-_]/i.test(x.lang));
+  lines.forEach((ln,k)=>{
+    const m=ln.match(/^([^:]{1,30}):\s*(.*)$/),name=m?m[1]:"",text=m?m[2]:ln;
+    if(!(name in who))who[name]=n++;
+    const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;u.pitch=[1,1.35,.8][who[name]%3];if(v)u.voice=v;
+    if(k===lines.length-1)u.onend=()=>stopSpeak();
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---- Bàn phím + vuốt ---- */
+addEventListener("keydown",e=>{
+  if($("exam").classList.contains("hidden")||submitted||$("sheet").classList.contains("open")||!one)return;
+  if(e.target&&(e.target.tagName==="TEXTAREA"||(e.target.tagName==="INPUT"&&e.target.type==="text")))return;
+  if(e.key==="ArrowRight")return goto(cur+1);
+  if(e.key==="ArrowLeft")return goto(cur-1);
+  const q=Q[cur];if(!q||q.type==="tf"||q.type==="fill")return;
+  const k=e.key.toLowerCase();let j=L.toLowerCase().indexOf(k);
+  if(k.length!==1)return;
+  if(j<0&&/^[1-8]$/.test(k))j=+k-1;
+  if(j>=0&&j<q.a.length)document.querySelector("#o"+cur+"_"+j+" input").click();
+});
+let tx=0,ty=0;
+$("qs").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$("qs").addEventListener("touchend",e=>{
+  if(!one||submitted)return;
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dy)<45)goto(dx<0?cur+1:cur-1);
+},{passive:true});
+
+/* ---- Đọc đề cương (có đáp án) + tìm kiếm ---- */
+let studyIdx=[];
+const stripV=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").toLowerCase();
+function studyMode(){
+  student=$("name").value.trim()||student||"Thí sinh";
+  const ord=selOrd(),qs=ord.map(i=>EXAM.questions[i]);
+  const ans=qs.map(q=>q.type==="single"?q.correct:q.type==="multi"?q.correct.slice():q.type==="fill"?q.ans[0]:q.items.map(x=>x.correct));
+  begin({order:ord,perms:ord.map(()=>null),limit:60,deadline:0,one:false,retry:false,ans,flags:ord.map(()=>false),cur:0,
+    view:{name:student,date:Date.now(),spent:0,score:10,study:true}});
+  submit(false);
+  document.body.classList.add("study");
+  $("result").classList.add("hidden");
+  $("eTitle").textContent="Đọc đề cương";
+  $("dCnt").innerHTML="Đề cương · <b>"+Q.length+" câu</b>";
+  const nb=document.querySelector("#exam .nb");document.documentElement.style.setProperty("--nbh",(nb?nb.offsetHeight:52)+"px");
+  studyIdx=Q.map(q=>stripV([q.q,q.ctx||"",...(q.a||[]).filter(t=>!isImgOpt(t)),...(q.items?q.items.map(x=>x.t):[]),...(q.ans||[]),q.note||"",q.group&&EXAM.groups&&EXAM.groups[q.group]?EXAM.groups[q.group].text:""].join(" ")));
+  $("studyQ").value="";studyFilter();scrollTo(0,0);
+}
+function studyFilter(){
+  const k=stripV($("studyQ").value.trim()),ws=k.split(/\s+/).filter(Boolean);let n=0;
+  studyIdx.forEach((t,i)=>{const show=!ws.length||ws.every(w=>t.includes(w));$("q"+i).classList.toggle("hidden",!show);if(show)n++});
+  $("studyN").textContent=(k?n+"/":"")+Q.length+" câu";
+}
+
+/* ---- Cỡ chữ + giữ màn hình sáng ---- */
+let ui=Object.assign({fs:1,wake:true},load("tn_ui",{}));
+const FS=[.9,1,1.12,1.25];
+function applyUI(){
+  if(!(ui.fs>=0&&ui.fs<FS.length))ui.fs=1;
+  document.documentElement.style.setProperty("--zm",FS[ui.fs]);
+  document.querySelectorAll("#fsSeg button").forEach((b,k)=>b.classList.toggle("on",k===ui.fs));
+  $("optWake").checked=!!ui.wake;
+}
+function setFs(k){ui.fs=k;save("tn_ui",ui);applyUI();buzz()}
+function cycleFs(){setFs((ui.fs+1)%FS.length)}
+$("optWake").addEventListener("change",()=>{ui.wake=$("optWake").checked;save("tn_ui",ui);if(ui.wake&&wlWant)wakeOn();else if(!ui.wake)wakeOff(true)});
+let wl=null,wlWant=false;
+async function wakeOn(){wlWant=true;try{if(ui.wake&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){wl=null}}
+function wakeOff(keep){if(!keep)wlWant=false;try{wl&&wl.release()}catch(e){}wl=null}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&wlWant&&!wl)wakeOn()});
+
+/* ---- Hình trong câu hỏi (q.img: data URI / URL, 1 hoặc nhiều) ---- */
+const imgsHTML=q=>{const a=q.img?[].concat(q.img):[];return a.length?`<div class="qimgs">${a.map(u=>`<img class="qimg" src="${String(u).replace(/"/g,"&quot;")}" alt="Hình minh họa" onclick="zoomImg(this.src)">`).join("")}</div>`:""};
+const isImgOpt=t=>/^(data:image\/|img:)/.test(String(t));
+const optHTML=t=>{if(!isImgOpt(t))return fx(esc(t));const u=String(t).replace(/^img:/,"").replace(/"/g,"&quot;");
+  return `<span class="oi"><img class="oimg" src="${u}" alt="Hình đáp án"><button type="button" class="oz" aria-label="Phóng to" onclick="event.preventDefault();event.stopPropagation();zoomImg(this.previousElementSibling.src)">&#x2922;</button></span>`};
+function zoomImg(u){$("zimg").src=u;$("zoom").classList.remove("big","hidden")}
+function zoomOff(){$("zoom").classList.add("hidden");$("zimg").removeAttribute("src")}
+
+/* ---- Khởi động ---- */
+{const si=+load("tn_exam",0);setExam(si>=0&&si<EXAMS.length?si:0)}
+student=load("tn_name","");$("name").value=student;
+renderHome();hydrate();
+</script>
+</body>
+</html>
