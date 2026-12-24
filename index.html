@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0a0818" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#e8ebff" media="(prefers-color-scheme: light)"><meta name="description" content="StudyHub - Thư viện học tập trực tuyến dành cho học sinh THPT">
-<title>StudyHub — Thư viện học tập THPT</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0818" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#e8ebff" media="(prefers-color-scheme: light)"><meta name="description" content="StudyHub - Ôn tập cuối kì I dành cho học sinh THPT">
+<title>StudyHub — Ôn tập THPT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e8ebff;--tx:#14122c;--sub:#5c587a;--a:#6c4dff;--a2:#00b4a0;--line:rgba(20,16,50,.12);--glass:rgba(255,255,255,.42);--glass2:rgba(255,255,255,.78);--shadow:0 8px 28px rgba(40,35,80,.08);--r:20px;color-scheme:light}
@@ -48,37 +48,88 @@ body.locked main,body.locked .dock{pointer-events:none;opacity:.35}
 .owner-stats strong{display:block;font-size:22px}
 #ownerView .section-head{margin-bottom:8px}
 @media(max-width:500px){.owner-stats{grid-template-columns:1fr}}
+
+#fbBlockedBanner{position:fixed;left:14px;right:14px;bottom:92px;z-index:55;display:none;
+ padding:13px 15px;border-radius:16px;background:rgba(239,68,68,.92);color:#fff;
+ font-weight:700;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.fb-block-btn{flex:0 0 auto;background:#ef4444!important;color:#fff!important;border:0!important;font-weight:850;min-height:46px;padding:11px 16px}
+.online-card .avatar .dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#94a3b8;border:2px solid var(--bg)}
+.online-card .avatar .dot.on{background:#22c55e}
+@media(max-width:560px){.online-card{flex-wrap:wrap}.fb-block-btn{width:100%}}
+
+/* zoom-lock + smooth */
+html,body{touch-action:pan-x pan-y}
+body{-webkit-tap-highlight-color:transparent}
+button,input,select,a{touch-action:manipulation}
+.glass{-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+.dock{background:var(--glass2);transform:translateX(-50%) translateZ(0)}
+.bg{transform:translateZ(0)}
+.subject,.doc{transition:transform .12s ease,opacity .12s ease}
+.doc,.subject,.stat{content-visibility:auto;contain-intrinsic-size:auto 120px}
+@media(max-width:820px){
+  :root{--glass:rgba(255,255,255,.74);--shadow:0 4px 14px rgba(40,35,80,.07)}
+  :root[data-theme=dark]{--glass:rgba(32,28,68,.84);--shadow:0 4px 14px rgba(0,0,0,.28)}
+  .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bg{background:radial-gradient(ellipse 80% 55% at 10% 5%,rgba(108,77,255,.24),transparent 55%),radial-gradient(ellipse 70% 50% at 95% 90%,rgba(0,194,168,.16),transparent 50%)}
+}
+
+/* owner-pass-effect */
+.owner-pass-msg{display:none;white-space:pre-line;color:#ef4444;font-weight:850;text-align:center;
+ margin:10px 0 12px;line-height:1.55;font-size:16px;padding:11px 12px;
+ border-radius:13px;background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.45)}
+.owner-pass-msg.show{display:block}
+#ownerPass.pass-wrong{border-color:#ef4444!important;color:#ef4444;
+ box-shadow:0 0 0 3px rgba(239,68,68,.28)}
+@keyframes ownerShake{
+ 10%,90%{transform:translateX(-1px)}
+ 20%,80%{transform:translateX(2px)}
+ 30%,50%,70%{transform:translateX(-5px)}
+ 40%,60%{transform:translateX(5px)}
+}
+#ownerModal .dialog.shake{animation:ownerShake .45s ease}
+
+/* guest-first-register-fix */
+#authSwitch{min-height:48px;padding:10px 14px;border-radius:12px;
+  background:rgba(79,124,255,.14);border:1px solid rgba(79,124,255,.45);
+  color:var(--a);font-weight:800;position:relative;z-index:3}
+#loginModal .dialog{position:relative;z-index:2}
+#account{min-height:44px}
+
+/* owner-live-time */
+#ownerDockBtn{display:inline-flex!important}
+.live-time{font-weight:850;color:var(--a);font-variant-numeric:tabular-nums}
+.clock-time{font-weight:750;font-variant-numeric:tabular-nums}
 </style></head>
 <body><div class="bg"></div>
-<header class="wrap"><div class="brand"><div class="logo">✦</div><div><strong>StudyHub</strong><small>THƯ VIỆN HỌC TẬP THPT</small></div></div><div class="head-actions"><button class="btn icon" id="theme" aria-label="Đổi giao diện">◐</button><button class="btn" id="account">👤 <span class="label">Đăng nhập / Đăng ký</span></button></div></header>
+<header class="wrap"><div class="brand"><div class="logo">✦</div><div><strong>StudyHub</strong><small>ÔN TẬP CUỐI KÌ I</small></div></div><div class="head-actions"><button class="btn icon" id="theme" aria-label="Đổi giao diện">◐</button><button class="btn" id="account">👤 <span class="label">Đăng nhập / Đăng ký</span></button></div></header>
 <main class="wrap">
 <section class="view active" id="homeView">
- <div class="hero glass"><div><div class="eyebrow">Learn · Practice · Improve</div><h1>Tri thức ở đây,<br><span style="color:var(--a)">tiến bộ mỗi ngày.</span></h1><p>Khám phá kho đề thi và tài liệu học tập dành cho học sinh THPT. Tìm nhanh theo môn, lớp và chủ đề.</p><div class="search"><input id="heroSearch" placeholder="Bạn muốn tìm tài liệu gì?"/><button class="btn primary" id="searchGo">⌕ Tìm kiếm</button></div></div><div class="hero-art"><div class="orb">📚</div><div class="float f1 glass">✨ Tài liệu chọn lọc</div><div class="float f2 glass">🎯 Học tập thông minh</div></div></div>
+ <div class="hero glass"><div><div class="eyebrow">Learn · Practice · Improve</div><h1>Tri thức ở đây,<br><span style="color:var(--a)">tiến bộ mỗi ngày.</span></h1><p>Ôn tập cuối kì I theo môn học. Cứ xem đề trước, đăng nhập khi muốn làm bài và lưu tiến trình nha.</p><div class="search"><input id="heroSearch" placeholder="Bạn muốn tìm tài liệu gì?"/><button class="btn primary" id="searchGo">⌕ Tìm kiếm</button></div></div><div class="hero-art"><div class="orb">📚</div><div class="float f1 glass">✨ Tài liệu chọn lọc</div><div class="float f2 glass">🎯 Học tập thông minh</div></div></div>
  <div class="examstrip glass"><div><b>🗓 Đếm ngược ngày thi</b><div class="muted" style="font-size:11px" id="examDays">Chọn ngày thi để bắt đầu</div></div><input class="field" type="date" id="examDate" aria-label="Ngày thi"><button class="btn" id="focusToggle">🎯 Tập trung</button></div>
- <div class="section-head"><div><h2>Khám phá môn học</h2><p>Chọn môn để xem tài liệu liên quan</p></div><button class="link" data-go="library">Xem thư viện →</button></div>
+ <div class="section-head"><div><h2>Khám phá môn học</h2><p>Chọn môn để ôn tập</p></div><button class="link" data-go="library">Xem môn học →</button></div>
  <div class="subjects" id="subjects"></div>
- <div class="section-head"><div><h2>Tài liệu mới cập nhật</h2><p>Những nội dung mới trong thư viện</p></div><button class="link" data-go="library">Tất cả →</button></div>
+ <div class="section-head"><div><h2>Bài ôn mới cập nhật</h2><p>Những bài ôn mới nhất</p></div><button class="link" data-go="library">Tất cả →</button></div>
  <div class="docs" id="latest"></div>
- <div class="stats"><div class="stat glass"><span>📚</span><b id="totalDocs">0</b><small>Tài liệu công khai</small></div><div class="stat glass"><span>🧪</span><b>8</b><small>Môn học chính</small></div><div class="stat glass"><span>🎓</span><b>10–12</b><small>Khối lớp</small></div><div class="stat glass"><span>🌐</span><b>Public</b><small>Truy cập tự do</small></div></div>
+ <div class="stats"><div class="stat glass"><span>📚</span><b id="totalDocs">0</b><small>Bài ôn</small></div><div class="stat glass"><span>🧪</span><b>8</b><small>Môn học chính</small></div><div class="stat glass"><span>🎓</span><b>10–12</b><small>Khối lớp</small></div><div class="stat glass"><span>🌐</span><b>Public</b><small>Học theo tài khoản</small></div></div>
 </section>
-<section class="view" id="libraryView"><div class="section-head"><div><div class="eyebrow">PUBLIC LIBRARY</div><h2>Thư viện tài liệu</h2><p>Tìm kiếm và lọc tài liệu theo nhu cầu</p></div></div><div class="toolbar glass"><input class="field" id="query" placeholder="Tìm tên tài liệu, môn học, chủ đề..."><select class="field" id="grade"><option value="all">Tất cả khối</option><option>Lớp 10</option><option>Lớp 11</option><option>Lớp 12</option></select><select class="field" id="type"><option value="all">Tất cả định dạng</option><option>HTML</option><option>PDF</option><option>Word</option><option>PowerPoint</option><option>Hình ảnh</option><option>Tài liệu</option></select></div><div class="filters" id="filters"></div><div class="docs" id="libraryDocs"></div></section>
-<section class="view" id="studyView"><div class="section-head"><div><div class="eyebrow">MY LEARNING</div><h2>Không gian học tập</h2><p>Theo dõi mục tiêu và duy trì thói quen học tập</p></div></div><div class="personal-grid"><div class="panel glass"><b>🎯 Mục tiêu hôm nay</b><p class="muted" style="font-size:12px">Hoàn thành 2 đề hoặc tài liệu</p><div style="display:flex;justify-content:space-between;margin-top:14px"><strong id="goalValue">0 / 2</strong><button class="link" id="editGoal">Chỉnh sửa</button></div><div class="progressbar"><i id="goalBar"></i></div></div><div class="panel glass"><b>⏱ Pomodoro</b><div style="font-size:34px;font-weight:800;margin:8px 0" id="clock">25:00</div><button class="btn primary" id="pomo">Bắt đầu tập trung</button><button class="btn" id="resetPomo">Đặt lại</button></div><div class="panel glass"><b>📈 Tiến độ học tập</b><div style="display:flex;gap:22px;margin-top:14px"><div><strong id="completed">0</strong><div class="muted" style="font-size:11px">Đã hoàn thành</div></div><div><strong id="minutes">0p</strong><div class="muted" style="font-size:11px">Thời gian học</div></div><div><strong id="streak">0</strong><div class="muted" style="font-size:11px">Ngày liên tiếp</div></div></div></div><div class="panel glass"><b>⭐ Tài liệu yêu thích</b><p class="muted" style="font-size:12px">Lưu lại nội dung muốn học sau.</p><div id="favorites" class="muted" style="font-size:12px;margin-top:10px">Chưa có tài liệu yêu thích.</div></div></div><div class="notice" id="accountNotice">Đăng nhập để lưu tiến độ trên trình duyệt này. Bản demo chưa đồng bộ giữa các thiết bị.</div></section>
+<section class="view" id="libraryView"><div class="section-head"><div><div class="eyebrow">BÀI ÔN TẬP</div><h2>Bài ôn tập</h2><p>Tìm kiếm bài ôn theo nhu cầu</p></div></div><div class="toolbar glass"><input class="field" id="query" placeholder="Tìm tên tài liệu, môn học, chủ đề..."><select class="field" id="grade"><option value="all">Tất cả khối</option><option>Lớp 10</option><option>Lớp 11</option><option>Lớp 12</option></select><select class="field" id="type"><option value="all">Tất cả định dạng</option><option>HTML</option><option>PDF</option><option>Word</option><option>PowerPoint</option><option>Hình ảnh</option><option>Tài liệu</option></select></div><div class="filters" id="filters"></div><div class="docs" id="libraryDocs"></div></section>
+<section class="view" id="studyView"><div class="section-head"><div><div class="eyebrow">MY LEARNING</div><h2>Không gian học tập</h2><p>Theo dõi mục tiêu và duy trì thói quen học tập</p></div></div><div class="personal-grid"><div class="panel glass"><b>🎯 Mục tiêu hôm nay</b><p class="muted" style="font-size:12px">Hoàn thành 2 đề hoặc tài liệu</p><div style="display:flex;justify-content:space-between;margin-top:14px"><strong id="goalValue">0 / 2</strong><button class="link" id="editGoal">Chỉnh sửa</button></div><div class="progressbar"><i id="goalBar"></i></div></div><div class="panel glass"><b>⏱ Pomodoro</b><div style="font-size:34px;font-weight:800;margin:8px 0" id="clock">25:00</div><button class="btn primary" id="pomo">Bắt đầu tập trung</button><button class="btn" id="resetPomo">Đặt lại</button></div><div class="panel glass"><b>📈 Tiến độ học tập</b><div style="display:flex;gap:22px;margin-top:14px"><div><strong id="completed">0</strong><div class="muted" style="font-size:11px">Đã hoàn thành</div></div><div><strong id="minutes">0p</strong><div class="muted" style="font-size:11px">Thời gian học</div></div><div><strong id="streak">0</strong><div class="muted" style="font-size:11px">Ngày liên tiếp</div></div></div></div><div class="panel glass"><b>⭐ Tài liệu yêu thích</b><p class="muted" style="font-size:12px">Lưu lại nội dung muốn học sau.</p><div id="favorites" class="muted" style="font-size:12px;margin-top:10px">Chưa có tài liệu yêu thích.</div></div></div><div class="notice" id="accountNotice">Đăng nhập để vào học.</div></section>
 <section class="view" id="ownerView">
-<div class="section-head"><div><div class="eyebrow">OWNER ONLY</div><h2>Giám sát học tập</h2><p>Chỉ chủ web thấy được. Theo dõi ai đang online và đang học gì.</p></div>
-<button class="btn" id="ownerLogout">Thoát quyền chủ</button></div>
+<div class="section-head"><div><div class="eyebrow">ĐỀ CƯƠNG</div><h2>Cập nhật đề cương</h2><p>Danh sách học sinh đã vào web, môn đang học và trạng thái hoạt động.</p></div>
+<button class="btn" id="ownerLogout">Thoát</button></div>
 <div class="owner-stats">
 <div class="stat glass"><strong id="owOnline">0</strong><span class="muted" style="font-size:12px">Đang online</span></div>
 <div class="stat glass"><strong id="owToday">0</strong><span class="muted" style="font-size:12px">Hoạt động hôm nay</span></div>
 <div class="stat glass"><strong id="owAccounts">0</strong><span class="muted" style="font-size:12px">Tài khoản đã tạo</span></div>
 </div>
-<div class="panel glass" style="margin-bottom:12px"><b>🔴 Trực tiếp</b><p class="muted" style="font-size:12px;margin:4px 0 10px">Cập nhật mỗi vài giây. Chấm xanh = đang hoạt động (≤60s).</p><div class="online-list" id="onlineList"><div class="muted" style="font-size:13px">Chưa có ai online.</div></div></div>
+<div class="panel glass" style="margin-bottom:12px"><b>🔴 Trực tiếp</b><p class="muted" style="font-size:12px;margin:4px 0 10px">Cập nhật trực tiếp. Bây giờ: <b class="clock-time" id="ownerNow">--:--:--</b> · Thời gian của từng người chạy từng giây.</p><button type="button" class="btn" id="ownerReload" style="margin-bottom:10px">↻ Tải lại danh sách</button><div class="online-list" id="onlineList"><div class="muted" style="font-size:13px">Chưa có ai online.</div></div></div>
 <div class="panel glass"><b>📋 Nhật ký gần đây</b><div id="activityLog" class="muted" style="font-size:12px;margin-top:10px;display:grid;gap:6px">Chưa có hoạt động.</div></div>
-<div class="notice" style="margin-top:12px">Bản demo lưu trạng thái trên trình duyệt (localStorage). Để quan sát người dùng trên máy khác cần kết nối máy chủ thời gian thực.</div>
+<div class="notice" style="margin-top:12px">Danh sách cập nhật trực tiếp khi học sinh vào web.</div>
 </section>
 </main>
-<nav class="dock glass"><button class="active" data-go="home">⌂ Trang chủ</button><button data-go="study">◷ Học tập</button><button data-go="owner" id="ownerDockBtn" style="display:none">👁 Chủ web</button></nav><div class="toast" id="toast"></div><div class="modal" id="ownerModal"><div class="dialog glass" style="background:var(--bg)"><div class="eyebrow">OWNER ACCESS</div><h2>Xác nhận chủ web</h2><p class="muted" style="font-size:13px">Nhập mật khẩu chủ web để xem ai đang online.</p><div class="formrow"><label>Mật khẩu chủ web</label><input id="ownerPass" type="password" placeholder="••••••••" autocomplete="current-password"></div><div class="dialog-actions"><button class="btn" data-close="ownerModal">Hủy</button><button class="btn primary" id="ownerUnlock">Vào bảng giám sát</button></div><div class="notice">Chỉ bạn biết mật khẩu này. Không chia sẻ.</div></div></div>
-<div class="modal" id="loginModal"><div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" data-close="loginModal" aria-label="Đóng">×</button></div><p id="authSubtitle">Bắt buộc đăng ký tài khoản rồi đăng nhập mới được sử dụng StudyHub. Tiến độ lưu trên thiết bị này.</p><div id="authNameRow" class="formrow" style="display:none"><label>Tên hiển thị</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 8 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Bản thử nghiệm: tài khoản chỉ được lưu trên trình duyệt hiện tại. Không dùng mật khẩu quan trọng hoặc mật khẩu đang dùng ở nơi khác.</div><div class="dialog-actions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><button class="btn" id="logoutBtn" style="display:none;width:100%;margin-top:10px">Đăng xuất</button></div></div>
-<div class="modal" id="uploadModal"><div class="dialog"><h2>Thêm tài liệu xem thử</h2><p>Chọn tệp và thông tin để xem cách tài liệu xuất hiện trong thư viện.</p><div class="formrow"><label>Chọn tệp</label><input id="fileInput" type="file" accept=".html,.pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp"></div><div class="formrow"><label>Tên tài liệu</label><input id="fileTitle" placeholder="Ví dụ: Đề cương ôn tập học kỳ I"></div><div class="formrow"><label>Môn học (có thể tự nhận diện theo tên file)</label><select id="fileSubject"><option>Toán</option><option>Vật lí</option><option>Hóa học</option><option>Ngữ văn</option><option>Tiếng Anh</option><option>Lịch sử</option><option>Địa lí</option><option>Công nghệ</option><option>Khác</option></select></div><div class="formrow"><label>Khối lớp</label><select id="fileGrade"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select></div><div class="dialog-actions"><button class="btn" data-close="uploadModal">Hủy</button><button class="btn primary" id="addFile">Thêm bản xem thử</button></div><div class="notice">Bản demo chỉ tạo thẻ tài liệu trong trình duyệt; tệp chưa được tải lên kho lưu trữ công khai. Gợi ý môn học hiện dựa trên từ khóa tên file, chưa phải AI đọc nội dung.</div></div></div>
+<nav class="dock glass"><button class="active" data-go="home">⌂ Trang chủ</button><button data-go="study">◷ Học tập</button><button data-go="owner" id="ownerDockBtn" style="display:none">📝 Cập nhật đề cương</button></nav><div class="toast" id="toast"></div><div class="modal" id="ownerModal"><div class="dialog glass" style="background:var(--bg)"><div class="eyebrow">ĐỀ CƯƠNG</div><h2>Cập nhật đề cương</h2><p class="muted" style="font-size:13px">Nhập mật khẩu để tiếp tục.</p><div id="ownerPassMsg" class="owner-pass-msg show">Tìm Kiếm Gì Ở Đây Thế Bạn<br>Sao Không Học</div><div class="formrow"><label>Mật khẩu</label><input id="ownerPass" type="password" placeholder="••••••••" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="dialog-actions"><button class="btn" data-close="ownerModal">Hủy</button><button class="btn primary" id="ownerUnlock">Vào</button></div><div class="notice">Không phận sự miễn vào.</div></div></div>
+<div class="modal" id="loginModal"><div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" data-close="loginModal" aria-label="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><button class="btn" id="logoutBtn" style="display:none;width:100%;margin-top:10px">Đăng xuất</button></div></div>
+<div class="modal" id="uploadModal"><div class="dialog"><h2>Thêm bài xem thử</h2><p>Chọn tệp và thông tin để xem cách tài liệu xuất hiện trong bài ôn.</p><div class="formrow"><label>Chọn tệp</label><input id="fileInput" type="file" accept=".html,.pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp"></div><div class="formrow"><label>Tên tài liệu</label><input id="fileTitle" placeholder="Ví dụ: Đề cương ôn tập học kỳ I"></div><div class="formrow"><label>Môn học (có thể tự nhận diện theo tên file)</label><select id="fileSubject"><option>Toán</option><option>Vật lí</option><option>Hóa học</option><option>Ngữ văn</option><option>Tiếng Anh</option><option>Lịch sử</option><option>Địa lí</option><option>Công nghệ</option><option>Khác</option></select></div><div class="formrow"><label>Khối lớp</label><select id="fileGrade"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select></div><div class="dialog-actions"><button class="btn" data-close="uploadModal">Hủy</button><button class="btn primary" id="addFile">Thêm bản xem thử</button></div><div class="notice">Tệp xem thử chỉ hiện trên máy này.</div></div></div>
 <script>
 const subjects=[['📐','Toán'],['⚛️','Vật lí'],['🧪','Hóa học'],['📖','Ngữ văn'],['🔤','Tiếng Anh'],['📜','Lịch sử'],['🌏','Địa lí'],['⚙️','Công nghệ']];
 let docs=[
@@ -102,7 +153,7 @@ function userKey(){return currentUser?'studyhub-userdata-'+currentUser:null}
 function saveUserData(){if(!currentUser)return;localStorage.setItem(userKey(),JSON.stringify({favs:[...favs],completed,minutes,goal}))}
 function loadUserData(){if(!currentUser)return;try{const d=JSON.parse(localStorage.getItem(userKey())||'{}');favs=new Set(d.favs||[]);completed=d.completed||0;minutes=d.minutes||0;goal=d.goal||2}catch{}}
 /* updateAccountButton defined in presence block */
-function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('authTitle').textContent=signup?'Tạo tài khoản':'Đăng nhập';$('authSubtitle').textContent=signup?'Bắt buộc tạo tài khoản mới rồi đăng nhập mới được dùng StudyHub.':'Đăng nhập để tiếp tục học và lưu tiến độ trên thiết bị này.';$('authNameRow').style.display=signup?'grid':'none';$('authConfirmRow').style.display=signup?'grid':'none';$('authSubmit').textContent=signup?'Đăng ký':'Đăng nhập';$('authSwitch').textContent=signup?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký';$('logoutBtn').style.display=currentUser?'block':'none';$('authNotice').textContent='Bản demo: tài khoản và tiến độ chỉ lưu trên trình duyệt hiện tại. Chưa có máy chủ xác thực; không dùng mật khẩu quan trọng hoặc mật khẩu đang dùng ở nơi khác.'}
+function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('authTitle').textContent=signup?'Tạo tài khoản':'Đăng nhập';$('authSubtitle').textContent=signup?'Bắt buộc tạo tài khoản mới rồi đăng nhập mới được dùng StudyHub.':'Đăng nhập để tiếp tục học và lưu tiến độ trên thiết bị này.';$('authNameRow').style.display=signup?'grid':'none';$('authConfirmRow').style.display=signup?'grid':'none';$('authSubmit').textContent=signup?'Đăng ký':'Đăng nhập';$('authSwitch').textContent=signup?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký';$('logoutBtn').style.display=currentUser?'block':'none';$('authNotice').textContent='Mỗi bạn dùng một tài khoản riêng nha.'}
 
 function fileIcon(t){return ({HTML:'🌐',PDF:'📕',Word:'📘',PowerPoint:'📊','Hình ảnh':'🖼️','Tài liệu':'📚'})[t]||'📄'}
 function renderSubjects(){$('subjects').innerHTML=subjects.map(([i,n])=>`<div class="subject glass" data-sub="${n}"><span class="emoji">${i}</span><b>${n}</b><small>Khối 10 · 11 · 12</small></div>`).join('');$('subjects').querySelectorAll('[data-sub]').forEach(x=>x.onclick=()=>{activeSubject=x.dataset.sub;go('library');renderLibrary()})}
@@ -111,10 +162,10 @@ function bindStars(root){root.querySelectorAll('[data-fav]').forEach(b=>b.onclic
 function renderLatest(){$('latest').innerHTML=docs.slice(0,3).map(card).join('');bindStars($('latest'))}
 function renderFilters(){$('filters').innerHTML=['Tất cả',...subjects.map(x=>x[1])].map(s=>`<button class="${s===activeSubject?'active':''}" data-filter="${s}">${s}</button>`).join('');$('filters').querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{activeSubject=b.dataset.filter;renderLibrary()})}
 function renderLibrary(){renderFilters();let q=$('query').value.toLowerCase(),g=$('grade').value,t=$('type').value;let arr=docs.map((d,i)=>({...d,_i:i})).filter(d=>(activeSubject==='Tất cả'||d.subject===activeSubject)&&(g==='all'||d.grade===g)&&(t==='all'||d.type===t)&&(d.title+' '+d.subject+' '+d.meta).toLowerCase().includes(q));$('libraryDocs').innerHTML=arr.length?arr.map(d=>card(d,d._i)).join(''):'<div class="empty">📭<br>Chưa tìm thấy tài liệu phù hợp.</div>';bindStars($('libraryDocs'))}
-function renderAdmin(){$('adminDocs').innerHTML=docs.map((d,i)=>`<article class="doc glass"><div class="doc-top"><div class="fileicon">${d.icon||fileIcon(d.type)}</div><span class="tag">${d.type}</span></div><h3>${d.title}</h3><p>${d.subject} · ${d.grade}</p><div class="doc-foot"><span>Bản xem thử</span><button class="link" data-del="${i}">Xóa</button></div></article>`).join('');$('adminDocs').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{docs.splice(+b.dataset.del,1);renderAll();toast('Đã xóa khỏi bản xem thử')})}
+function renderAdmin(){if(!$('adminDocs'))return;$('adminDocs').innerHTML=docs.map((d,i)=>`<article class="doc glass"><div class="doc-top"><div class="fileicon">${d.icon||fileIcon(d.type)}</div><span class="tag">${d.type}</span></div><h3>${d.title}</h3><p>${d.subject} · ${d.grade}</p><div class="doc-foot"><span>Bản xem thử</span><button class="link" data-del="${i}">Xóa</button></div></article>`).join('');$('adminDocs').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{docs.splice(+b.dataset.del,1);renderAll();toast('Đã xóa khỏi bản xem thử')})}
 function renderStudy(){$('goalValue').textContent=completed+' / '+goal;$('goalBar').style.width=Math.min(100,completed/goal*100)+'%';$('completed').textContent=completed;$('minutes').textContent=minutes+'p';$('favorites').textContent=favs.size?[...favs].join(' · '):'Chưa có tài liệu yêu thích.';saveUserData()}
 function renderAll(){renderLatest();renderLibrary();renderAdmin();renderStudy();$('totalDocs').textContent=docs.length}
-function go(name){if(!currentUser){requireAuth();return}if(name==='owner'){if(!sessionStorage.getItem('studyhub-owner')){openOwnerGate();return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('ownerView').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go==='owner'));renderOwner();window.scrollTo({top:0,behavior:'smooth'});return}if(name!=='home'&&name!=='study')name='home';document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(name+'View').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'smooth'});heartbeat();}if(name!=='home'&&name!=='study')name='home';document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(name+'View').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'smooth'})}
+function go(name){if(!currentUser){requireAuth();return}if(name==='owner'){if(!sessionStorage.getItem('studyhub-owner')){openOwnerGate();return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('ownerView').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go==='owner'));renderOwner();window.scrollTo({top:0,behavior:'auto'});return}if(name!=='home'&&name!=='study')name='home';document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(name+'View').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'auto'});heartbeat();}
 
 /* ===== OWNER + PRESENCE ===== */
 const OWNER_PASSWORD='nhan3042010';
@@ -126,25 +177,540 @@ function writePresence(map){localStorage.setItem('studyhub-presence',JSON.string
 function readActivity(){try{return JSON.parse(localStorage.getItem('studyhub-activity')||'[]')}catch{return[]}}
 function pushActivity(text){const log=readActivity();log.unshift({t:Date.now(),text});localStorage.setItem('studyhub-activity',JSON.stringify(log.slice(0,80)))}
 function currentSubjectGuess(){const active=document.querySelector('.view.active');if(active&&active.id==='studyView')return 'Khu vực Học tập';if(active&&active.id==='homeView')return 'Trang chủ';return 'StudyHub'}
-function heartbeat(){if(!currentUser)return;const users=readUsers();const name=users[currentUser]?.name||currentUser.split('@')[0];const map=readPresence();map[currentUser]={email:currentUser,name,subject:currentSubjectGuess(),page:document.querySelector('.view.active')?.id||'',lastSeen:Date.now(),ua:navigator.userAgent.slice(0,60)};writePresence(map)}
+function heartbeat(){if(!currentUser)return;const users=readUsers();const name=users[currentUser]?.name||currentUser.split('@')[0];const map=readPresence();const prev=map[currentUser]||{};const subj=currentSubjectGuess();map[currentUser]={email:currentUser,name,subject:subj,activitySince:(prev.subject===subj&&prev.activitySince)?prev.activitySince:Date.now(),page:document.querySelector('.view.active')?.id||'',lastSeen:Date.now(),ua:navigator.userAgent.slice(0,60)};writePresence(map)}
 function startPresence(){heartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(heartbeat,5000);window.addEventListener('storage',()=>{if(sessionStorage.getItem('studyhub-owner'))renderOwner()})}
 function stopPresence(){clearInterval(presenceTimer);if(!currentUser)return;const map=readPresence();if(map[currentUser]){map[currentUser].lastSeen=0;writePresence(map)}}
 function openOwnerGate(){$('ownerModal').classList.add('open');$('ownerPass').value='';setTimeout(()=>$('ownerPass').focus(),100)}
-function updateAccountButton(){const btn=$('account');if(!btn)return;const users=readUsers();if(currentUser){const name=users[currentUser]?.name||currentUser.split('@')[0];btn.className='user-chip';btn.innerHTML=`<span class="avatar" style="background:${avatarColor(currentUser)}">${initials(name)}<i class="dot" title="Online"></i></span><span class="label">${name}</span>`;$('ownerDockBtn')&&($('ownerDockBtn').style.display='inline-flex')}else{btn.className='btn';btn.innerHTML='👤 <span class="label">Đăng nhập / Đăng ký</span>';$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}const notice=$('accountNotice');if(notice)notice.textContent=currentUser?'Đã đăng nhập — tiến độ lưu trên trình duyệt này.':'Đăng nhập để lưu tiến độ trên trình duyệt này.'}
-function renderOwner(){if(!sessionStorage.getItem('studyhub-owner'))return;const map=readPresence();const now=Date.now();const entries=Object.values(map).sort((a,b)=>b.lastSeen-a.lastSeen);const online=entries.filter(e=>now-e.lastSeen<60000);const todayStart=new Date();todayStart.setHours(0,0,0,0);const today=entries.filter(e=>e.lastSeen>=todayStart.getTime()).length;const accounts=Object.keys(readUsers()).length;$('owOnline').textContent=online.length;$('owToday').textContent=today;$('owAccounts').textContent=accounts;const list=$('onlineList');if(!entries.length){list.innerHTML='<div class="muted" style="font-size:13px">Chưa có ai online.</div>'}else{list.innerHTML=entries.map(e=>{const on=now-e.lastSeen<60000;const ago=Math.max(0,Math.round((now-e.lastSeen)/1000));const agoText=on?'Vừa xong':(ago<3600?(Math.floor(ago/60)+' phút trước'):(Math.floor(ago/3600)+' giờ trước'));return `<div class="online-card glass"><span class="avatar" style="background:${avatarColor(e.email||e.name)}">${initials(e.name)}<i class="dot ${on?'':'off'}"></i></span><div class="meta"><b>${e.name||e.email}</b><span>${e.subject||'—'} · ${agoText}</span><span style="display:block;opacity:.75">${e.email||''}</span></div><span class="${on?'badge-live':'badge-idle'}">${on?'Online':'Offline'}</span></div>`}).join('')}const log=readActivity();$('activityLog').innerHTML=log.length?log.slice(0,20).map(x=>`<div>• ${new Date(x.t).toLocaleString('vi-VN')} — ${x.text}</div>`).join(''):'Chưa có hoạt động.';$('ownerDockBtn')&&($('ownerDockBtn').style.display='inline-flex')}
+function updateAccountButton(){const btn=$('account');if(!btn)return;const users=readUsers();if(currentUser){const name=users[currentUser]?.name||currentUser.split('@')[0];btn.className='user-chip';btn.innerHTML=`<span class="avatar" style="background:${avatarColor(currentUser)}">${initials(name)}<i class="dot" title="Online"></i></span><span class="label">${name}</span>`;$('ownerDockBtn')&&($('ownerDockBtn').style.display='inline-flex')}else{btn.className='btn';btn.innerHTML='👤 <span class="label">Đăng nhập / Đăng ký</span>';$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}const notice=$('accountNotice');if(notice)notice.textContent=currentUser?'Đã đăng nhập.':'Đăng nhập để vào học.'}
+const fmtClock=ts=>{if(!ts)return 'chưa rõ';const d=new Date(ts);const p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
+const fmtDur=ms=>{const sec=Math.max(0,Math.floor((ms||0)/1000));const p=n=>String(n).padStart(2,'0');return p(Math.floor(sec/3600))+':'+p(Math.floor(sec%3600/60))+':'+p(sec%60)};
+const readLocalBlocked=()=>{try{return JSON.parse(localStorage.getItem('studyhub-blocked-local')||'{}')}catch{return {}}};
+const writeLocalBlocked=m=>localStorage.setItem('studyhub-blocked-local',JSON.stringify(m));
+function renderOwner(){if(!sessionStorage.getItem('studyhub-owner'))return;const map=readPresence();const now=Date.now();const entries=Object.values(map).sort((a,b)=>b.lastSeen-a.lastSeen);const online=entries.filter(e=>now-e.lastSeen<60000);const todayStart=new Date();todayStart.setHours(0,0,0,0);const today=entries.filter(e=>e.lastSeen>=todayStart.getTime()).length;const accounts=Object.keys(readUsers()).length;$('owOnline').textContent=online.length;$('owToday').textContent=today;$('owAccounts').textContent=accounts;const list=$('onlineList');if(!entries.length){list.innerHTML='<div class="muted" style="font-size:13px">Chưa có ai online.</div>'}else{list.innerHTML=entries.map(e=>{const on=now-e.lastSeen<60000;const ago=Math.max(0,Math.round((now-e.lastSeen)/1000));const agoText=on?'Vừa xong':(ago<3600?(Math.floor(ago/60)+' phút trước'):(Math.floor(ago/3600)+' giờ trước'));const since=e.activitySince||e.lastSeen||0;const blocked=!!readLocalBlocked()[e.email];return `<div class="online-card glass"><span class="avatar" style="background:${avatarColor(e.email||e.name)}">${initials(e.name)}<i class="dot ${on?'':'off'}"></i></span><div class="meta"><b>${e.name||e.email}${blocked?' · Đang bị chặn':''}</b><span style="display:block">Môn đang làm: ${e.subject||'—'} · ${agoText}</span><span style="display:block;opacity:.75">${e.email||''}</span><span style="display:block">Bắt đầu lúc: <b class="clock-time">${fmtClock(since)}</b></span><span style="display:block">Thời gian đang chạy: <b class="live-time" data-since="${since}">${fmtDur(now-since)}</b></span></div><span class="${on?'badge-live':'badge-idle'}">${on?'Online':'Offline'}</span>${e.email===currentUser?'':`<button type="button" class="btn fb-block-btn" data-local-block="${e.email}">${blocked?'Bỏ chặn':'Chặn làm bài'}</button>`}</div>`}).join('')}list.querySelectorAll('[data-local-block]').forEach(btn=>{btn.onclick=()=>{const m=readLocalBlocked();const em=btn.dataset.localBlock;m[em]=!m[em];writeLocalBlocked(m);toast(m[em]?'Đã chặn làm bài':'Đã bỏ chặn');renderOwner()}});const log=readActivity();$('activityLog').innerHTML=log.length?log.slice(0,20).map(x=>`<div>• ${new Date(x.t).toLocaleString('vi-VN')} — ${x.text}</div>`).join(''):'Chưa có hoạt động.';$('ownerDockBtn')&&($('ownerDockBtn').style.display='inline-flex')}
 
 function requireAuth(){document.body.classList.add('locked');$('loginModal').classList.add('open','required');setAuthMode(Object.keys(readUsers()).length?'login':'signup');toast('Hãy đăng ký / đăng nhập để sử dụng StudyHub')}
 function unlockApp(){document.body.classList.remove('locked');$('loginModal').classList.remove('required');}
-)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if($('loginModal').classList.contains('required')&&!currentUser){toast('Cần đăng nhập để tiếp tục');return}$(b.dataset.close).classList.remove('open')});$('account').onclick=()=>{setAuthMode('login');$('loginModal').classList.add('open')};$('authSwitch').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');$('authSubmit').onclick=async()=>{const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value; if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Email chưa hợp lệ');if(password.length<8)return toast('Mật khẩu cần ít nhất 8 ký tự');try{const users=readUsers(),hash=await digestPassword(password);if(authMode==='signup'){const name=$('authName').value.trim();if(!name)return toast('Hãy nhập tên hiển thị');if($('authConfirm').value!==password)return toast('Mật khẩu nhập lại chưa khớp');if(users[email])return toast('Email này đã có tài khoản trên thiết bị');users[email]={name,hash,createdAt:new Date().toISOString()};localStorage.setItem('studyhub-demo-users',JSON.stringify(users));currentUser=email;localStorage.setItem('studyhub-current-user',email);favs=new Set();completed=0;minutes=0;goal=2;saveUserData();toast('Tạo tài khoản thành công')}else{if(!users[email]||users[email].hash!==hash)return toast('Email hoặc mật khẩu không đúng');currentUser=email;localStorage.setItem('studyhub-current-user',email);loadUserData();toast('Đăng nhập thành công')}$('loginModal').classList.remove('open');unlockApp();updateAccountButton();renderAll();startPresence();pushActivity((readUsers()[currentUser]?.name||currentUser)+' đã đăng nhập');heartbeat()}catch(e){toast(e.message||'Không thể xử lý tài khoản')}};$('logoutBtn').onclick=()=>{saveUserData();currentUser='';localStorage.removeItem('studyhub-current-user');favs=new Set();completed=0;minutes=0;goal=2;updateAccountButton();renderAll();setAuthMode('login');stopPresence();toast('Đã đăng xuất');requireAuth()};$('theme').onclick=()=>{let d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;localStorage.setItem('studyhub-theme',d)};document.documentElement.dataset.theme=localStorage.getItem('studyhub-theme')||'light';
 $('heroSearch').onkeydown=e=>{if(e.key==='Enter'){$('query').value=e.target.value;go('library');renderLibrary()}};$('searchGo').onclick=()=>{$('query').value=$('heroSearch').value;go('library');renderLibrary()};['query','grade','type'].forEach(id=>$(id).addEventListener('input',renderLibrary));const savedExam=localStorage.getItem('studyhub-exam')||'';$('examDate').value=savedExam;function updateExam(){let v=$('examDate').value;if(!v){$('examDays').textContent='Chọn ngày thi để bắt đầu';return}let n=Math.ceil((new Date(v+'T00:00:00')-new Date(new Date().toDateString()))/86400000);$('examDays').textContent=n>0?`Còn ${n} ngày nữa`:n===0?'Hôm nay là ngày thi!':'Ngày thi đã qua'}$('examDate').onchange=()=>{localStorage.setItem('studyhub-exam',$('examDate').value);updateExam()};updateExam();$('focusToggle').onclick=()=>{document.body.classList.toggle('focus-on');$('focusToggle').textContent=document.body.classList.contains('focus-on')?'🎯 Tắt tập trung':'🎯 Tập trung';toast(document.body.classList.contains('focus-on')?'Đã bật chế độ tập trung':'Đã tắt chế độ tập trung')};
 $('editGoal').onclick=()=>{let n=prompt('Mục tiêu mỗi ngày:',goal);if(n&&+n>0&&+n<30){goal=+n;renderStudy();saveUserData()}};
 function clock(){ $('clock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0') }
 $('pomo').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('pomo').textContent='Tiếp tục';return} $('pomo').textContent='Tạm dừng';timer=setInterval(()=>{remaining--;clock();if(remaining<=0){clearInterval(timer);timer=null;minutes+=25;remaining=1500;clock();$('pomo').textContent='Bắt đầu tập trung';renderStudy();toast('Hoàn thành phiên tập trung! Nghỉ một chút nhé.')}},1000)};$('resetPomo').onclick=()=>{clearInterval(timer);timer=null;remaining=1500;clock();$('pomo').textContent='Bắt đầu tập trung'};
-$('uploadBtn').onclick=()=>$('uploadModal').classList.add('open');function guessSubject(text){const t=text.toLowerCase();const rules=[['Toán',['toan','toán','ham so','hàm số','dao ham','đạo hàm','tich phan','tích phân','hinh hoc','hình học']],['Vật lí',['vat li','vật lí','vatly','vật lý','dao dong','dao động','song co','sóng cơ','dien xoay chieu','điện xoay chiều']],['Hóa học',['hoa hoc','hóa học','hoa11','hóa 11','oxi hoa','oxi hóa','phan ung','phản ứng']],['Ngữ văn',['ngu van','ngữ văn','nghi luan','nghị luận','doc hieu','đọc hiểu']],['Tiếng Anh',['tieng anh','tiếng anh','english','grammar','vocabulary']],['Lịch sử',['lich su','lịch sử','history']],['Địa lí',['dia li','địa lí','địa lý','geography']],['Công nghệ',['cong nghe','công nghệ','technology']]];for(const [name,keys] of rules)if(keys.some(k=>t.includes(k)))return name;return ''}$('fileInput').onchange=()=>{const f=$('fileInput').files[0];if(!f)return;$('fileTitle').value=$('fileTitle').value||f.name.replace(/\.[^.]+$/,'');const guess=guessSubject(f.name+' '+$('fileTitle').value);if(guess){$('fileSubject').value=guess;toast('Gợi ý môn học: '+guess)}else toast('Chưa nhận diện được môn; bạn chọn thủ công nhé')};$('addFile').onclick=()=>{let f=$('fileInput').files[0],title=$('fileTitle').value.trim()||(f&&f.name);if(!f||!title)return toast('Hãy chọn tệp và nhập tên tài liệu');let ext=f.name.split('.').pop().toLowerCase(),type=['html'].includes(ext)?'HTML':['pdf'].includes(ext)?'PDF':['doc','docx'].includes(ext)?'Word':['ppt','pptx'].includes(ext)?'PowerPoint':['png','jpg','jpeg','webp'].includes(ext)?'Hình ảnh':'Tài liệu';docs.unshift({title,subject:$('fileSubject').value,grade:$('fileGrade').value,type,icon:fileIcon(type),meta:'Tệp vừa chọn · bản xem thử',date:new Date().toISOString().slice(0,10),url:'#'});$('uploadModal').classList.remove('open');$('fileInput').value='';$('fileTitle').value='';renderAll();toast('Đã thêm vào bản xem thử')};
+if($('uploadBtn'))$('uploadBtn').onclick=()=>$('uploadModal').classList.add('open');function guessSubject(text){const t=text.toLowerCase();const rules=[['Toán',['toan','toán','ham so','hàm số','dao ham','đạo hàm','tich phan','tích phân','hinh hoc','hình học']],['Vật lí',['vat li','vật lí','vatly','vật lý','dao dong','dao động','song co','sóng cơ','dien xoay chieu','điện xoay chiều']],['Hóa học',['hoa hoc','hóa học','hoa11','hóa 11','oxi hoa','oxi hóa','phan ung','phản ứng']],['Ngữ văn',['ngu van','ngữ văn','nghi luan','nghị luận','doc hieu','đọc hiểu']],['Tiếng Anh',['tieng anh','tiếng anh','english','grammar','vocabulary']],['Lịch sử',['lich su','lịch sử','history']],['Địa lí',['dia li','địa lí','địa lý','geography']],['Công nghệ',['cong nghe','công nghệ','technology']]];for(const [name,keys] of rules)if(keys.some(k=>t.includes(k)))return name;return ''}$('fileInput').onchange=()=>{const f=$('fileInput').files[0];if(!f)return;$('fileTitle').value=$('fileTitle').value||f.name.replace(/\.[^.]+$/,'');const guess=guessSubject(f.name+' '+$('fileTitle').value);if(guess){$('fileSubject').value=guess;toast('Gợi ý môn học: '+guess)}else toast('Chưa nhận diện được môn; bạn chọn thủ công nhé')};$('addFile').onclick=()=>{let f=$('fileInput').files[0],title=$('fileTitle').value.trim()||(f&&f.name);if(!f||!title)return toast('Hãy chọn tệp và nhập tên tài liệu');let ext=f.name.split('.').pop().toLowerCase(),type=['html'].includes(ext)?'HTML':['pdf'].includes(ext)?'PDF':['doc','docx'].includes(ext)?'Word':['ppt','pptx'].includes(ext)?'PowerPoint':['png','jpg','jpeg','webp'].includes(ext)?'Hình ảnh':'Tài liệu';docs.unshift({title,subject:$('fileSubject').value,grade:$('fileGrade').value,type,icon:fileIcon(type),meta:'Tệp vừa chọn · bản xem thử',date:new Date().toISOString().slice(0,10),url:'#'});$('uploadModal').classList.remove('open');$('fileInput').value='';$('fileTitle').value='';renderAll();toast('Đã thêm vào bản xem thử')};
 if(currentUser&&!readUsers()[currentUser]){currentUser='';localStorage.removeItem('studyhub-current-user')}loadUserData();updateAccountButton();setAuthMode('login');renderSubjects();renderAll();clock();
-$('ownerUnlock').onclick=()=>{if($('ownerPass').value===OWNER_PASSWORD){sessionStorage.setItem('studyhub-owner','1');$('ownerModal').classList.remove('open');$('ownerDockBtn').style.display='inline-flex';go('owner');toast('Chào chủ web — bảng giám sát đã mở');pushActivity('Chủ web đã mở bảng giám sát')}else toast('Mật khẩu chủ web không đúng')};
-$('ownerLogout')&&($('ownerLogout').onclick=()=>{sessionStorage.removeItem('studyhub-owner');$('ownerDockBtn').style.display='none';go('home');toast('Đã thoát quyền chủ web')});
+$('ownerUnlock').onclick=()=>{if($('ownerPass').value===OWNER_PASSWORD){sessionStorage.setItem('studyhub-owner','1');$('ownerModal').classList.remove('open');$('ownerDockBtn').style.display='inline-flex';go('owner');toast('Đã mở cập nhật đề cương');pushActivity('Đã mở cập nhật đề cương')}else{const inp=$('ownerPass');inp.classList.remove('pass-wrong');void inp.offsetWidth;inp.classList.add('pass-wrong');const m=$('ownerPassMsg');if(m){m.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';m.classList.add('show')}const d=document.querySelector('#ownerModal .dialog');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}toast('Mật khẩu không đúng')}};
+$('ownerLogout')&&($('ownerLogout').onclick=()=>{sessionStorage.removeItem('studyhub-owner');$('ownerDockBtn').style.display='none';go('home');toast('Đã thoát')});
 $('ownerPass')&&($('ownerPass').onkeydown=e=>{if(e.key==='Enter')$('ownerUnlock').click()});
 if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockBtn'))$('ownerDockBtn').style.display='inline-flex'}
-</script></body></html>
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+  const OWNER_EMAIL='nguyennhanthanh7321@gmail.com';
+  firebase.initializeApp({
+    apiKey:"AIzaSyBB6vtL70jj9OFQ6o0UBkrHjankaVkOR3k",
+    authDomain:"studyhub-1ddf5.firebaseapp.com",
+    databaseURL:"https://studyhub-1ddf5-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId:"studyhub-1ddf5",
+    storageBucket:"studyhub-1ddf5.firebasestorage.app",
+    messagingSenderId:"963548364919",
+    appId:"1:963548364919:web:befcf1ec5bf2fe8ad2c672"
+  });
+  const fbAuth=firebase.auth();
+  const fbDb=firebase.database();
+  const TS=firebase.database.ServerValue.TIMESTAMP;
+  let fbUser=null, fbProfile=null, fbBlocked=false, pendingProfile=false;
+  let fbSubject='Trang chủ', fbActivity='Đang ở trang chủ';
+  let fbActivitySince=Date.now(), fbOnlineSince=Date.now();
+  let fbTimer=null, ownerUnlocked=false, ownerListening=false, blockedListeningUid='';
+  let profilesData={}, presenceData={}, blockedData={};
+  let ownerLoaded={profiles:false,presence:false}, ownerLoadError='';
+
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const isOwner=()=>!!fbUser&&(fbUser.email||'').toLowerCase()===OWNER_EMAIL;
+
+  // Thêm ô Lớp vào form đăng ký của bản cũ
+  $('authEmail').closest('.formrow').id='authEmailRow';
+  $('authPassword').closest('.formrow').id='authPasswordRow';
+  const classRow=document.createElement('div');
+  classRow.className='formrow'; classRow.id='authClassRow'; classRow.style.display='none';
+  classRow.innerHTML='<label>Lớp</label><input id="authClass" placeholder="Ví dụ: 11A1">';
+  $('authNameRow').after(classRow);
+
+  const banner=document.createElement('div');
+  banner.id='fbBlockedBanner';
+  banner.textContent='Tài khoản của bạn đang bị tạm khóa phần làm bài tập.';
+  document.body.appendChild(banner);
+
+  function setOwnerDock(){
+    const b=$('ownerDockBtn');
+    if(!b)return;
+    b.textContent='📝 Cập nhật đề cương';
+    b.style.display='inline-flex';
+  }
+
+  const origSetAuthMode=setAuthMode;
+  setAuthMode=function(mode){
+    origSetAuthMode(mode);
+    $('authEmailRow').style.display=pendingProfile?'none':'grid';
+    $('authPasswordRow').style.display=pendingProfile?'none':'grid';
+    $('authClassRow').style.display=(mode==='signup'||pendingProfile)?'grid':'none';
+    if(pendingProfile){
+      $('authNameRow').style.display='grid';
+      $('authConfirmRow').style.display='none';
+      $('authTitle').textContent='Điền tên với lớp';
+      $('authSubtitle').textContent='Điền tên và lớp của bạn để vào học.';
+      $('authSubmit').textContent='Vào học';
+      $('authSwitch').style.display='none';
+    }else{
+      $('authSwitch').style.display='';
+      $('authSubtitle').textContent=mode==='signup'
+        ?'Đăng ký bằng tên, lớp, email và mật khẩu để làm bài và lưu tiến trình.'
+        :'Đăng nhập để làm bài và lưu tiến trình.';
+    }
+    $('authNotice').textContent='Mỗi bạn dùng một tài khoản riêng nha.';
+    $('logoutBtn').style.display=fbUser?'block':'none';
+  };
+
+  updateAccountButton=function(){
+    const btn=$('account');
+    if(btn){
+      if(fbUser&&fbProfile){
+        btn.className='user-chip';
+        btn.innerHTML='<span class="avatar" style="background:'+avatarColor(fbUser.email)+'">'
+          +esc(initials(fbProfile.name))+'<i class="dot" title="Online"></i></span>'
+          +'<span class="label">'+esc(fbProfile.name)+'</span>';
+      }else{
+        btn.className='btn';
+        btn.innerHTML='👤 <span class="label">Đăng nhập / Đăng ký</span>';
+      }
+    }
+    setOwnerDock();
+    const notice=$('accountNotice');
+    if(notice)notice.textContent=fbUser?'Đã đăng nhập. Chấm xanh là đang online.':'Chưa đăng nhập vẫn xem đề được, làm bài mới cần tài khoản.';
+  };
+
+  function setFbActivity(subject,activity){
+    if(subject!==fbSubject||activity!==fbActivity)fbActivitySince=Date.now();
+    fbSubject=subject; fbActivity=activity;
+    if(!fbUser||!fbProfile)return;
+    fbDb.ref('presence/'+fbUser.uid).update({
+      name:fbProfile.name, className:fbProfile.className,
+      email:(fbUser.email||'').toLowerCase(),
+      subject:fbSubject, activity:fbActivity,
+      activitySince:fbActivitySince, onlineSince:fbOnlineSince,
+      online:true, lastSeen:TS
+    });
+  }
+
+
+  function resetOwnerPass(){
+    const input=$('ownerPass');
+    input.value='';
+    input.classList.remove('pass-wrong');
+    const msg=$('ownerPassMsg');
+    if(msg){msg.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';msg.classList.add('show');}
+    const dialog=document.querySelector('#ownerModal .dialog');
+    if(dialog)dialog.classList.remove('shake');
+  }
+  function showOwnerGate(){
+    resetOwnerPass();
+    openOwnerGate();
+  }
+  function enterOwner(){
+    ownerUnlocked=true;
+    try{sessionStorage.setItem('studyhub-owner','1');}catch(e){}
+    $('ownerModal').classList.remove('open');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    $('ownerView').classList.add('active');
+    document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go==='owner'));
+    startOwnerListeners(true);
+    renderOwner();
+    startLiveClock();
+    window.scrollTo({top:0,behavior:'auto'});
+    setFbActivity('Cập nhật đề cương','Đang cập nhật đề cương');
+  }
+
+  const origGo=go;
+  go=function(name){
+    if(name==='owner'){
+      if(isOwner())enterOwner();
+      else showOwnerGate();
+      return;
+    }
+    if(name!=='home'&&name!=='study')name='home';
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    $(name+'View').classList.add('active');
+    document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));
+    window.scrollTo({top:0,behavior:'auto'});
+    if(name==='home')setFbActivity('Trang chủ','Đang ở trang chủ');
+    else if(name==='study')setFbActivity('Học tập','Đang ở khu Học tập');
+  };
+  function openAuth(mode){
+    document.body.classList.remove('locked');
+    $('loginModal').classList.remove('required');
+    setAuthMode(mode||'login');
+    $('loginModal').classList.add('open');
+  }
+  // Gắn lại nút Đăng ký / Đăng nhập cho chắc chắn bấm ăn
+  $('authSwitch').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
+  $('account').onclick=()=>openAuth(fbUser&&fbProfile?'login':'login');
+  document.querySelectorAll('[data-close="loginModal"]').forEach(b=>{
+    b.onclick=()=>{
+      if(pendingProfile){toast('Điền tên với lớp trước nha');return;}
+      $('loginModal').classList.remove('open','required');
+      document.body.classList.remove('locked');
+    };
+  });
+
+  // Tắt presence demo lưu trên máy, dùng dữ liệu thật
+  try{clearInterval(presenceTimer);}catch(e){}
+  heartbeat=function(){};
+  startPresence=function(){};
+  stopPresence=function(){};
+
+  function agoText(ts){
+    if(!ts)return 'chưa rõ';
+    const sec=Math.max(0,Math.floor((Date.now()-ts)/1000));
+    if(sec<60)return 'vừa xong';
+    const min=Math.floor(sec/60);
+    if(min<60)return min+' phút trước';
+    const hour=Math.floor(min/60);
+    if(hour<24)return hour+' giờ trước';
+    return Math.floor(hour/24)+' ngày trước';
+  }
+
+
+  function pad2(n){return String(n).padStart(2,'0');}
+  function formatClock(ts){
+    if(!ts)return 'chưa rõ';
+    const d=new Date(ts);
+    return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+  }
+  function formatDuration(ms){
+    const sec=Math.max(0,Math.floor((ms||0)/1000));
+    const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), ss=sec%60;
+    return pad2(h)+':'+pad2(m)+':'+pad2(ss);
+  }
+  let liveClockTimer=null;
+  function startLiveClock(){
+    if(liveClockTimer)return;
+    const tickNow=()=>{const n=$('ownerNow');if(n)n.textContent=formatClock(Date.now());};
+    tickNow();
+    liveClockTimer=setInterval(()=>{
+      tickNow();
+      if($('ownerView').classList.contains('active')===false)return;
+      document.querySelectorAll('.live-time[data-since]').forEach(el=>{
+        const since=+el.dataset.since||0;
+        if(since)el.textContent=formatDuration(Date.now()-since);
+      });
+    },1000);
+  }
+
+  renderOwner=function(){
+    if(!ownerUnlocked)return;
+    const uids=new Set([...Object.keys(profilesData),...Object.keys(presenceData)]);
+    const people=[...uids].map(uid=>{
+      const p=profilesData[uid]||{}, pr=presenceData[uid]||{}, bv=blockedData[uid];
+      return {uid,
+        name:pr.name||p.name||'Chưa có tên',
+        className:pr.className||p.className||'?',
+        email:pr.email||p.email||'',
+        subject:pr.subject||'Chưa rõ',
+        activity:pr.activity||'Chưa rõ',
+        online:pr.online===true&&pr.lastSeen&&(Date.now()-pr.lastSeen<45000),
+        blocked:bv===true||(bv&&bv.blocked===true),
+        activitySince:pr.activitySince||pr.onlineSince||pr.lastSeen||0,
+        lastSeen:pr.lastSeen||0};
+    }).sort((a,b)=>(b.online-a.online)||(b.lastSeen-a.lastSeen));
+    const todayStart=new Date(); todayStart.setHours(0,0,0,0);
+    $('owOnline').textContent=people.filter(p=>p.online).length;
+    $('owToday').textContent=people.filter(p=>p.lastSeen>=todayStart.getTime()).length;
+    $('owAccounts').textContent=Object.keys(profilesData).length;
+    const list=$('onlineList');
+    if(!people.length){
+      if(ownerLoadError){
+        list.innerHTML='<div class="muted" style="font-size:13px;line-height:1.6">Chưa đọc được dữ liệu trực tuyến.<br>Đăng nhập bằng Gmail chủ web rồi bấm <b>Cập nhật đề cương</b> lại, hoặc bấm <b>Tải lại danh sách</b> ở trên nha.</div>';
+      }else if(!ownerLoaded.profiles||!ownerLoaded.presence){
+        list.innerHTML='<div class="muted" style="font-size:13px">Đang tải danh sách trực tuyến… đồng hồ ở trên vẫn chạy là web còn sống nha.</div>';
+      }else{
+        list.innerHTML='<div class="muted" style="font-size:13px;line-height:1.6">Chưa thấy ai trong dữ liệu.<br>Bạn nào đăng nhập vào web sẽ hiện ở đây liền, kèm môn đang làm với thời gian chạy.</div>';
+      }
+    }else{
+      list.innerHTML=people.map(person=>
+        '<div class="online-card glass">'
+        +'<span class="avatar" style="background:'+avatarColor(person.email||person.uid)+'">'
+        +esc(initials(person.name))+'<i class="dot'+(person.online?' on':'')+'"></i></span>'
+        +'<div class="meta"><b>'+esc(person.name)+' · Lớp '+esc(person.className)
+        +(person.blocked?' · Đang bị chặn':'')+'</b>'
+        +'<span>'+esc(person.email)
+        +'<br><b>Môn đang làm:</b> '+esc(person.subject)
+        +'<br><b>Đang làm gì:</b> '+esc(person.activity)
+        +'<br><b>Bắt đầu lúc:</b> <span class="clock-time">'+esc(formatClock(person.activitySince))+'</span>'
+        +'<br><b>'+(person.online?'Thời gian đang chạy':'Thời gian đã làm')+':</b> '
+        +(person.online
+          ? '<span class="live-time" data-since="'+person.activitySince+'">'+esc(formatDuration(Date.now()-person.activitySince))+'</span>'
+          : '<span class="live-time">'+esc(formatDuration((person.lastSeen||person.activitySince)-person.activitySince))+'</span>')
+        +'<br>Hoạt động gần nhất: <span class="clock-time">'+esc(formatClock(person.lastSeen))+'</span> ('+esc(agoText(person.lastSeen))+')</span></div>'
+        +'<span class="'+(person.online?'badge-live':'badge-idle')+'">'+(person.online?'Online':'Offline')+'</span>'
+        +(person.uid===fbUser.uid?'':'<button type="button" class="btn fb-block-btn" data-fb-block="'+person.uid+'">'
+          +(person.blocked?'Bỏ chặn':'Chặn làm bài')+'</button>')
+        +'</div>').join('');
+      list.querySelectorAll('[data-fb-block]').forEach(btn=>{
+        btn.onclick=async()=>{
+          const uid=btn.dataset.fbBlock, bv=blockedData[uid];
+          const nowBlocked=bv===true||(bv&&bv.blocked===true);
+          btn.disabled=true;
+          try{await fbDb.ref('blocked/'+uid).set(!nowBlocked);}
+          catch(e){toast('Chưa đổi được, thử lại nha');}
+          finally{btn.disabled=false;}
+        };
+      });
+    }
+    const logs=people.filter(p=>p.lastSeen).slice(0,20);
+    $('activityLog').innerHTML=logs.length
+      ?logs.map(p=>'<div>• '+esc(formatClock(p.activitySince))+' — '
+        +esc(p.name)+' (Lớp '+esc(p.className)+') · '+esc(p.subject)+' · '+esc(p.activity)
+        +' · <span class="live-time" data-since="'+p.activitySince+'">'
+        +esc(formatDuration(Date.now()-p.activitySince))+'</span></div>').join('')
+      :'Chưa có hoạt động.';
+  };
+
+  function startOwnerListeners(force){
+    if(ownerListening&&!force)return;
+    if(force){
+      try{fbDb.ref('profiles').off();fbDb.ref('presence').off();fbDb.ref('blocked').off();}catch(e){}
+    }
+    ownerListening=true;
+    ownerLoaded={profiles:false,presence:false};
+    ownerLoadError='';
+    const onErr=err=>{ownerLoadError=(err&&err.code)||'permission';renderOwner();};
+    fbDb.ref('profiles').on('value',snap=>{profilesData=snap.val()||{};ownerLoaded.profiles=true;ownerLoadError='';renderOwner();},onErr);
+    fbDb.ref('presence').on('value',snap=>{presenceData=snap.val()||{};ownerLoaded.presence=true;ownerLoadError='';renderOwner();},onErr);
+    fbDb.ref('blocked').on('value',snap=>{blockedData=snap.val()||{};renderOwner();},()=>{});
+    startLiveClock();
+  }
+
+  function enterApp(){
+    if(!fbUser||!fbProfile)return;
+    currentUser=(fbUser.email||'').toLowerCase();
+    try{loadUserData();renderAll();}catch(e){}
+    updateAccountButton();
+    unlockApp();
+    $('loginModal').classList.remove('open','required');
+    const presenceRef=fbDb.ref('presence/'+fbUser.uid);
+    fbOnlineSince=Date.now();
+    if(!fbActivitySince)fbActivitySince=fbOnlineSince;
+    presenceRef.set({
+      name:fbProfile.name, className:fbProfile.className,
+      email:(fbUser.email||'').toLowerCase(),
+      subject:fbSubject, activity:fbActivity,
+      activitySince:fbActivitySince, onlineSince:fbOnlineSince,
+      online:true, lastSeen:TS
+    });
+    presenceRef.onDisconnect().update({online:false,lastSeen:TS});
+    clearInterval(fbTimer);
+    fbTimer=setInterval(()=>presenceRef.update({online:true,lastSeen:TS}),15000);
+    if(blockedListeningUid!==fbUser.uid){
+      blockedListeningUid=fbUser.uid;
+      fbDb.ref('blocked/'+fbUser.uid).on('value',snap=>{
+        const v=snap.val();
+        fbBlocked=v===true||(v&&v.blocked===true);
+        banner.style.display=fbBlocked?'block':'none';
+        if(fbBlocked)toast('Tài khoản đang bị tạm khóa phần làm bài tập');
+      });
+    }
+    if(isOwner())startOwnerListeners(true);
+    setOwnerDock();
+  }
+
+  function lockApp(){
+    currentUser='';
+    ownerUnlocked=false;
+    clearInterval(fbTimer);
+    document.body.classList.remove('locked');
+    $('loginModal').classList.remove('open','required');
+    updateAccountButton();
+    setOwnerDock();
+    banner.style.display='none';
+  }
+
+  function authErrorText(e){
+    const code=(e&&e.code)||'';
+    if(code.includes('email-already-in-use'))return 'Email này đăng ký rồi, đăng nhập luôn nha';
+    if(code.includes('invalid-email'))return 'Email chưa đúng';
+    if(code.includes('weak-password'))return 'Mật khẩu cần ít nhất 6 ký tự';
+    if(code.includes('invalid-credential')||code.includes('wrong-password')||code.includes('user-not-found'))
+      return 'Email hoặc mật khẩu chưa đúng';
+    if(code.includes('network'))return 'Mạng đang yếu, thử lại sau nha';
+    if(code.includes('too-many-requests'))return 'Thử nhiều lần quá, đợi chút rồi thử lại nha';
+    return 'Có lỗi xảy ra, thử lại nha';
+  }
+
+  $('authSubmit').onclick=async()=>{
+    const btn=$('authSubmit'); btn.disabled=true;
+    try{
+      if(pendingProfile&&fbUser){
+        const name=$('authName').value.trim(), className=$('authClass').value.trim();
+        if(!name)return toast('Hãy nhập họ và tên');
+        if(!className)return toast('Hãy nhập lớp');
+        fbProfile={name,className,email:(fbUser.email||'').toLowerCase()};
+        await fbDb.ref('profiles/'+fbUser.uid).set(fbProfile);
+        pendingProfile=false;
+        enterApp();
+        toast('Vào học thôi');
+        return;
+      }
+      const email=$('authEmail').value.trim().toLowerCase();
+      const password=$('authPassword').value;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Email chưa hợp lệ');
+      if(password.length<6)return toast('Mật khẩu cần ít nhất 6 ký tự');
+      if(authMode==='signup'){
+        const name=$('authName').value.trim(), className=$('authClass').value.trim();
+        if(!name)return toast('Hãy nhập họ và tên');
+        if(!className)return toast('Hãy nhập lớp');
+        if($('authConfirm').value!==password)return toast('Mật khẩu nhập lại chưa khớp');
+        const cred=await fbAuth.createUserWithEmailAndPassword(email,password);
+        fbProfile={name,className,email};
+        await fbDb.ref('profiles/'+cred.user.uid).set(fbProfile);
+        toast('Đăng ký thành công');
+      }else{
+        await fbAuth.signInWithEmailAndPassword(email,password);
+        toast('Đăng nhập thành công');
+      }
+    }catch(e){toast(authErrorText(e));}
+    finally{btn.disabled=false;}
+  };
+
+  $('logoutBtn').onclick=async()=>{
+    try{
+      if(fbUser)await fbDb.ref('presence/'+fbUser.uid).update({online:false,lastSeen:TS});
+    }catch(e){}
+    ownerUnlocked=false;
+    sessionStorage.removeItem('studyhub-owner');
+    $('loginModal').classList.remove('open');
+    await fbAuth.signOut();
+  };
+
+  $('ownerUnlock').onclick=()=>{
+    if(isOwner()||$('ownerPass').value.trim()===OWNER_PASSWORD){enterOwner();return;}
+    const input=$('ownerPass');
+    const msg=$('ownerPassMsg');
+    const dialog=document.querySelector('#ownerModal .dialog');
+    input.classList.remove('pass-wrong');
+    if(dialog)dialog.classList.remove('shake');
+    void input.offsetWidth;
+    input.classList.add('pass-wrong');
+    if(dialog)dialog.classList.add('shake');
+    if(msg){
+      msg.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';
+      msg.classList.add('show');
+    }
+    input.select();
+  };
+  $('ownerDockBtn').addEventListener('click',()=>go('owner'));
+  if($('ownerReload'))$('ownerReload').onclick=()=>{startOwnerListeners(true);renderOwner();toast('Đang tải lại danh sách trực tuyến');};
+  setOwnerDock();
+  $('ownerPass').addEventListener('input',()=>{
+    $('ownerPass').classList.remove('pass-wrong');
+    const msg=$('ownerPassMsg');
+    if(msg){msg.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';msg.classList.add('show');}
+  });
+  $('ownerLogout').onclick=()=>{
+    ownerUnlocked=false;
+    sessionStorage.removeItem('studyhub-owner');
+    go('home');
+    setOwnerDock();
+  };
+
+  document.addEventListener('click',e=>{
+    const sub=e.target.closest('[data-sub]');
+    const doc=e.target.closest('.doc');
+    const pomo=e.target.closest('#pomo');
+    if((!fbUser||!fbProfile)&&(sub||doc||pomo)){
+      e.preventDefault(); e.stopPropagation();
+      openAuth('signup');
+      toast('Đăng ký / đăng nhập để làm bài nha, xem đề thì khỏi');
+      return;
+    }
+    if(!fbUser||!fbProfile)return;
+    if(fbBlocked&&(sub||doc||pomo)){
+      e.preventDefault(); e.stopPropagation();
+      toast('Tài khoản đang bị tạm khóa phần làm bài tập');
+      return;
+    }
+    if(sub)setFbActivity(sub.dataset.sub,'Đang xem môn '+sub.dataset.sub);
+    else if(doc){
+      const title=doc.querySelector('h3')?doc.querySelector('h3').textContent:'Bài ôn';
+      setFbActivity(typeof activeSubject!=='undefined'?activeSubject:'Bài ôn','Đang mở bài: '+title);
+    }
+    else if(pomo)setFbActivity(fbSubject,'Đang dùng Pomodoro tập trung');
+  },true);
+
+  // Bỏ phiên demo cũ, khách xem đề trước
+  localStorage.removeItem('studyhub-current-user');
+  sessionStorage.removeItem('studyhub-owner');
+  currentUser='';
+  lockApp();
+
+  fbAuth.onAuthStateChanged(async user=>{
+    fbUser=user;
+    if(!user){fbProfile=null;pendingProfile=false;lockApp();return;}
+    let profile=null;
+    for(let i=0;i<6&&!profile;i++){
+      try{
+        const snap=await fbDb.ref('profiles/'+user.uid).once('value');
+        profile=snap.val();
+      }catch(e){}
+      if(!profile)await new Promise(r=>setTimeout(r,600));
+    }
+    if(profile){
+      fbProfile=profile; pendingProfile=false; enterApp();
+    }else if(fbProfile&&fbProfile.email===(user.email||'').toLowerCase()){
+      try{await fbDb.ref('profiles/'+user.uid).set(fbProfile);}catch(e){}
+      pendingProfile=false; enterApp();
+    }else if((user.email||'').toLowerCase()===OWNER_EMAIL){
+      fbProfile={name:'Chủ web',className:'Chủ web',email:OWNER_EMAIL};
+      try{await fbDb.ref('profiles/'+user.uid).set(fbProfile);}catch(e){}
+      pendingProfile=false; enterApp();
+    }else{
+      pendingProfile=true;
+      document.body.classList.add('locked');
+      $('loginModal').classList.add('open','required');
+      setAuthMode('signup');
+      updateAccountButton();
+    }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  setInterval(function(){
+    var n=document.getElementById('ownerNow');
+    if(n){var d=new Date(),p=function(x){return String(x).padStart(2,'0')};
+      n.textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
+    document.querySelectorAll('.live-time[data-since]').forEach(function(el){
+      var since=+el.dataset.since||0;if(!since)return;
+      var sec=Math.max(0,Math.floor((Date.now()-since)/1000));
+      var p=function(x){return String(x).padStart(2,'0')};
+      el.textContent=p(Math.floor(sec/3600))+':'+p(Math.floor(sec%3600/60))+':'+p(sec%60);
+    });
+  },1000);
+  ['gesturestart','gesturechange','gestureend'].forEach(function(type){
+    document.addEventListener(type,function(e){e.preventDefault();},{passive:false});
+  });
+  document.addEventListener('touchmove',function(e){
+    if(e.touches.length>1)e.preventDefault();
+  },{passive:false});
+  document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
+  document.addEventListener('wheel',function(e){
+    if(e.ctrlKey)e.preventDefault();
+  },{passive:false});
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault();
+  });
+})();
+</script>
+</body></html>
