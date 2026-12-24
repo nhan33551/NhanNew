@@ -1137,7 +1137,17 @@ function submit(auto){
     h.unshift({name:student,date:Date.now(),score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,spent,retry:isRetry,
       d:{sig:sigOf(),order,perms,ans,limit}});
     saveHist(h);
-    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,spent:spent,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry});}catch(e){}
+    const _wrongs=[],_rights=[];
+    Q.forEach((q,i)=>{
+      let h=0;const str=(window.__shSubject||'')+'|'+(q.q||'');
+      for(let k=0;k<str.length;k++)h=(h*31+str.charCodeAt(k))>>>0;
+      const key='q'+h.toString(36);
+      if(gr[i].s==='ok')_rights.push(key);
+      else _wrongs.push({key:key,question:String(q.q||'').slice(0,500),
+        correct:reportAnsText(q,ans[i],true).slice(0,500),
+        yours:reportAnsText(q,ans[i],false).slice(0,500)});
+    });
+    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs.slice(0,40),rights:_rights,challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
   }
 
   const verdict=score>=9?"Xuất sắc!":score>=8?"Rất tốt!":score>=6.5?"Khá tốt":score>=5?"Đạt, cố thêm chút nữa nhé":"Cần ôn lại thêm";
@@ -1337,8 +1347,8 @@ renderHome();hydrate();
 <script>
 (function(){
   var OWNER_EMAIL = "nguyennhanthanh7321@gmail.com";
-  var SUBJECT = "Công nghệ";
-  var ACTIVITY = "Đang làm bài Công nghệ";
+  var SUBJECT = "Công Nghệ";
+  var ACTIVITY = "Đang làm bài Công Nghệ";
   var overlay = document.createElement("div");
   overlay.id = "shGuardOverlay";
   overlay.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,20,.9);backdrop-filter:blur(6px);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#f4f6ff;text-align:center";
@@ -1348,15 +1358,49 @@ renderHome();hydrate();
     '<h2 id="shGuardTitle" style="margin:12px 0 8px;font-size:22px">Đang kiểm tra tài khoản</h2>' +
     '<p id="shGuardText" style="color:#aab3d6;line-height:1.55;margin:0">Đợi chút nha...</p>' +
     '<a id="shGuardHome" href="index.html" style="display:none;margin-top:18px;padding:13px 18px;border-radius:13px;background:#4f7cff;color:#fff;font-weight:800;text-decoration:none">Về StudyHub đăng nhập</a>' +
+    '<div id="shGuardContact" style="display:none;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap">' +
+    '<a href="https://www.facebook.com/share/192NYiT2d9/" target="_blank" rel="noopener" style="display:inline-block;padding:13px 18px;border-radius:13px;background:#1877f2;color:#fff;font-weight:800;text-decoration:none;pointer-events:auto;touch-action:manipulation">💬 Nhắn tin cho Nhàn Đẹp Zai</a>' +
+    '</div>' +
+    '<p id="shGuardContactNote" style="display:none;color:#aab3d6;font-size:12px;line-height:1.5;margin:10px 0 0">Hoặc nhắn ngay tại đây, Nhàn sẽ thấy trong web luôn, khỏi qua app nào hết</p>' +
+    '<div id="shBlockedForm" style="display:none;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center">' +
+    '<input id="shBlockedMsg" maxlength="500" placeholder="Ví dụ: Em bị chặn oan, mở cho em với..." style="flex:1;min-width:190px;padding:12px 14px;border:0;border-radius:13px;font:inherit;font-size:14px;color:#111">' +
+    '<button type="button" id="shBlockedSend" style="padding:12px 16px;border:0;border-radius:13px;background:#fff;color:#111827;font-weight:850;cursor:pointer">Gửi lời nhắn</button>' +
+    '</div>' +
+    '<p id="shBlockedStatus" style="display:none;color:#aab3d6;font-size:12px;font-weight:700;margin:8px 0 0"></p>' +
     '</div>';
   document.body.appendChild(overlay);
+  document.getElementById("shBlockedSend").onclick = async function(){
+    var inp = document.getElementById("shBlockedMsg"), btn = this, st = document.getElementById("shBlockedStatus");
+    var note = (inp.value || "").trim() || "Em bị chặn, cho em hỏi lí do ạ";
+    btn.disabled = true; btn.textContent = "Đang gửi...";
+    var ok = false;
+    try{
+      ok = window.__shReport ? await window.__shReport({
+        type: "blocked_message", subject: SUBJECT, title: document.title,
+        activity: "Nhắn khi bị chặn", note: note.slice(0,500)
+      }) : false;
+    }catch(e){ ok = false; }
+    st.style.display = "block";
+    if (ok){
+      inp.value = ""; st.textContent = "✅ Đã gửi cho Nhàn Đẹp Zai rồi, đợi xíu nha.";
+      btn.textContent = "Đã gửi ✅";
+    }else{
+      st.textContent = "Chưa gửi được, kiểm tra mạng rồi thử lại nha.";
+      btn.disabled = false; btn.textContent = "Gửi lời nhắn";
+    }
+  };
 
-  function show(icon, title, text, home){
+  function show(icon, title, text, home, contact){
     overlay.style.display = "flex";
     document.getElementById("shGuardIcon").textContent = icon;
     document.getElementById("shGuardTitle").textContent = title;
     document.getElementById("shGuardText").textContent = text;
     document.getElementById("shGuardHome").style.display = home ? "inline-block" : "none";
+    document.getElementById("shGuardContact").style.display = contact ? "flex" : "none";
+    var note = document.getElementById("shGuardContactNote");
+    if (note) note.style.display = contact ? "block" : "none";
+    var form = document.getElementById("shBlockedForm");
+    if (form) form.style.display = contact ? "flex" : "none";
   }
   function hide(){ overlay.style.display = "none"; }
 
@@ -1380,23 +1424,288 @@ renderHome();hydrate();
   var TS = firebase.database.ServerValue.TIMESTAMP;
   var uid = null, email = "", profile = null, heartbeat = null;
   window.__shSubject = SUBJECT;
+  var chalId = new URLSearchParams(location.search).get("challenge") || "";
+  var chalData = null, chalTimerInt = null, chalAutoStarted = false, chalResultWritten = false, chalListening = false;
+  var chalOppNotified = false, chalDecided = false, chalNoticeTimer = null;
+  function shWeekKey(){
+    var d = new Date(), day = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - day + 3);
+    var first = new Date(d.getFullYear(), 0, 4);
+    var week = 1 + Math.round(((d - first) / 86400000 - 3 + ((first.getDay() + 6) % 7)) / 7);
+    return d.getFullYear() + "-W" + String(week).padStart(2, "0");
+  }
   window.__shReport = function(data){
     if (!uid) return Promise.resolve(false);
     try{
+      if (data && data.type === "submit"){
+        (data.wrongs || []).forEach(function(w){
+          if (w && w.key) db.ref("profiles/" + uid + "/wrongQuestions/" + w.key).set({
+            subject: data.subject || SUBJECT, title: data.title || "",
+            question: w.question || "", correct: w.correct || "", yours: w.yours || "", at: TS
+          }).catch(function(){});
+        });
+        (data.rights || []).forEach(function(k){
+          db.ref("profiles/" + uid + "/wrongQuestions/" + k).remove().catch(function(){});
+        });
+        if (data.challengeId && data.challengeId === chalId && !chalResultWritten){
+          chalResultWritten = true;
+          var nowTs = Date.now();
+          db.ref("challenges/" + chalId + "/results/" + uid).set({
+            score: Number(data.score) || 0, total: data.total || 0, ok: Number(data.ok) || 0,
+            submittedAt: nowTs,
+            durationSec: (chalData && chalData.startedAt)
+              ? Math.max(0, Math.round((nowTs - chalData.startedAt) / 1000)) : null,
+            name: (profile && profile.name) || email.split("@")[0]
+          }).catch(function(){});
+          showChalPanel("⏳ Đã nộp " + (Number(data.score) || 0) + " điểm, đang chờ đối thủ...");
+        }
+      }
+      if (data && data.type === "submit" && !data.retry && email !== "nguyennhanthanh7321@gmail.com"){
+        var subj = data.subject || SUBJECT;
+        var sc = Number(data.score) || 0;
+        var lbRef = db.ref("leaderboard/" + uid);
+        lbRef.once("value").then(function(snap){
+          var all = snap.val() || {};
+          var old = all.subjects && all.subjects[subj];
+          var wk = shWeekKey();
+          var wold = all.weekly && all.weekly[wk] && all.weekly[wk][subj];
+          var upd = {
+            name: (profile && profile.name) || email.split("@")[0],
+            className: (profile && profile.className) || "?",
+            avatar: (profile && profile.avatar) || "",
+            avatarEmoji: (profile && profile.avatarEmoji) || "",
+            avatarBg: (profile && profile.avatarBg) || "",
+            avatarFrame: (profile && profile.avatarFrame) || ""
+          };
+          if (!old || sc > (Number(old.best) || 0)){
+            upd["subjects/" + subj] = {best: sc, title: data.title || "", at: TS};
+            upd.updatedAt = TS;
+            upd.lastSubject = subj;
+            upd.lastScore = sc;
+          }
+          if (!wold || sc > (Number(wold.best) || 0))
+            upd["weekly/" + wk + "/" + subj] = {best: sc, title: data.title || "", at: TS};
+          return lbRef.update(upd);
+        }).catch(function(){});
+        lbRef.child("stats").transaction(function(st){
+          st = st || {};
+          st.submissions = (Number(st.submissions) || 0) + 1;
+          if (sc >= 10) st.perfects = (Number(st.perfects) || 0) + 1;
+          if (sc >= 8) st.highs = (Number(st.highs) || 0) + 1;
+          return st;
+        }).catch(function(){});
+      }
+    }catch(e){}
+    try{
+      var hist = Object.assign({}, data || {});
+      delete hist.wrongs; delete hist.rights;
       return db.ref("history/" + uid).push(Object.assign({
         at: TS,
         name: (profile && profile.name) || email.split("@")[0],
         className: (profile && profile.className) || "?",
         email: email
-      }, data || {})).then(function(){return true;}).catch(function(){return false;});
+      }, hist)).then(function(){return true;}).catch(function(){return false;});
     }catch(e){return Promise.resolve(false);}
   };
+
+  function chalEl(id, css){
+    var el = document.getElementById(id);
+    if (!el){
+      el = document.createElement("div");
+      el.id = id; el.style.cssText = css;
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function chalBanner(html){
+    var el = chalEl("shChalBanner",
+      "position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:99998;" +
+      "background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font:800 13px system-ui;padding:9px 16px;" +
+      "border-radius:99px;box-shadow:0 10px 28px rgba(0,0,0,.35);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis");
+    el.innerHTML = html;
+  }
+  function showChalPanel(html){
+    var el = chalEl("shChalPanel",
+      "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:99998;" +
+      "background:#151b33;color:#f4f6ff;border:1px solid rgba(255,255,255,.2);font:700 14px system-ui;" +
+      "padding:14px 18px;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.5);text-align:center;max-width:92vw;line-height:1.5");
+    el.innerHTML = html;
+  }
+  function chalOpp(c){
+    return uid === c.fromUid ? {uid: c.toUid, name: c.toName || "Đối thủ"}
+                             : {uid: c.fromUid, name: c.fromName || "Đối thủ"};
+  }
+  function countChal(kind){
+    if (localStorage.getItem("sh_chal_counted_" + chalId)) return;
+    localStorage.setItem("sh_chal_counted_" + chalId, "1");
+    db.ref("leaderboard/" + uid + "/stats").transaction(function(st){
+      st = st || {};
+      st[kind] = (Number(st[kind]) || 0) + 1;
+      return st;
+    }).catch(function(){});
+  }
+  function chalEsc(v){
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function chalFmtDur(sec){
+    sec = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return m ? (m + " phút " + String(r).padStart(2, "0") + " giây") : (r + " giây");
+  }
+  function chalDurOf(c, r){
+    if (!r) return null;
+    if (r.durationSec != null) return Number(r.durationSec) || 0;
+    if (c && c.startedAt && r.submittedAt) return Math.max(0, (r.submittedAt - c.startedAt) / 1000);
+    return null;
+  }
+  function chalClock(ts){
+    if (!ts) return "--:--:--";
+    return new Date(ts).toLocaleTimeString("vi-VN", {hour12: false});
+  }
+  function chalRow(label, r, c){
+    var dur = chalDurOf(c, r);
+    return "<div style=\"display:flex;justify-content:space-between;gap:14px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.14)\">"
+      + "<span style=\"text-align:left\"><b>" + chalEsc(label) + "</b><br>"
+      + "<small style=\"opacity:.8\">⏱️ " + (dur == null ? "?" : chalFmtDur(dur))
+      + " · nộp lúc " + chalClock(r.submittedAt) + "</small></span>"
+      + "<span style=\"text-align:right\"><b style=\"font-size:19px\">" + r.score + " điểm</b><br>"
+      + "<small style=\"opacity:.8\">" + (r.ok != null ? (r.ok + "/" + (r.total || "?") + " câu đúng") : "") + "</small></span></div>";
+  }
+  function showChalNotice(html){
+    var el = chalEl("shChalNotice",
+      "position:fixed;top:calc(env(safe-area-inset-top) + 54px);left:50%;transform:translateX(-50%);z-index:99999;" +
+      "background:linear-gradient(135deg,#7c3aed,#ef4444);color:#fff;font:800 14px system-ui;padding:12px 18px;" +
+      "border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:center;max-width:92vw;line-height:1.5");
+    el.style.display = "block";
+    el.innerHTML = html;
+    try{ if (navigator.vibrate) navigator.vibrate([180, 80, 180]); }catch(e){}
+    clearTimeout(chalNoticeTimer);
+    chalNoticeTimer = setTimeout(function(){ el.style.display = "none"; }, 10000);
+  }
+  function decideChal(c){
+    var res = c.results || {}, mine = res[uid], opp = chalOpp(c), theirs = res[opp.uid];
+    if (!mine && theirs){
+      if (!chalOppNotified){
+        chalOppNotified = true;
+        var d = chalDurOf(c, theirs);
+        showChalNotice("🚨 " + chalEsc(opp.name) + " ĐÃ NỘP BÀI RỒI!<br>"
+          + "<small>⏱️ Làm trong " + (d == null ? "?" : chalFmtDur(d))
+          + " · nộp lúc " + chalClock(theirs.submittedAt) + "<br>"
+          + "Điểm đang giấu 🤫 bạn nộp xong mới lộ, nhanh lên!</small>");
+      }
+      return;
+    }
+    if (!mine) return;
+    if (!theirs){
+      if (Date.now() > (c.endsAt || 0) + 60000){
+        showChalPanel("🏆 " + chalEsc(opp.name) + " không nộp bài, bạn thắng bỏ cuộc!"
+          + chalRow("Bạn", mine, c));
+        countChal("wins");
+      } else {
+        showChalPanel("⏳ Bạn đã nộp, đang chờ " + chalEsc(opp.name) + " nộp..."
+          + chalRow("Bạn", mine, c)
+          + "<small style=\"opacity:.8\">Đối thủ nộp xong là hiện kết quả của nhau liền</small>");
+      }
+      return;
+    }
+    if (chalDecided) return;
+    chalDecided = true;
+    var title, kind;
+    if (mine.score > theirs.score || (mine.score === theirs.score && mine.submittedAt < theirs.submittedAt)){
+      title = "🏆 Bạn thắng " + chalEsc(opp.name) + " " + mine.score + " - " + theirs.score + "!";
+      kind = "wins";
+      try{ confetti(); }catch(e){}
+    } else if (mine.score === theirs.score && mine.submittedAt === theirs.submittedAt){
+      title = "🤝 Hòa " + chalEsc(opp.name) + " " + mine.score + " - " + theirs.score;
+      kind = "draws";
+    } else {
+      title = "💪 " + chalEsc(opp.name) + " thắng " + theirs.score + " - " + mine.score + ", phục thù sau nha";
+      kind = "losses";
+    }
+    var gap = Math.round(Math.abs((mine.submittedAt || 0) - (theirs.submittedAt || 0)) / 1000);
+    var first = gap > 0
+      ? "<small style=\"opacity:.85\">⚡ " + (mine.submittedAt < theirs.submittedAt ? "Bạn" : chalEsc(opp.name))
+        + " nộp trước " + chalFmtDur(gap) + "</small>"
+      : "";
+    showChalPanel(title
+      + chalRow("Bạn", mine, c)
+      + chalRow(opp.name, theirs, c)
+      + first);
+    countChal(kind);
+  }
+  function chalTick(){
+    var c = chalData;
+    if (!c || c.status !== "accepted") return;
+    var opp = chalOpp(c), left = (c.endsAt || 0) - Date.now();
+    var sec = Math.max(0, Math.ceil(left / 1000));
+    var res = c.results || {}, mineR = res[uid], theirsR = res[opp.uid];
+    var st = mineR && theirsR ? " · 🏁 cả hai đã nộp"
+      : theirsR ? " · ✅ đối thủ đã nộp"
+      : mineR ? " · ⏳ chờ đối thủ nộp" : "";
+    chalBanner("⚔️ 1v1 với " + chalEsc(opp.name) + " · còn " +
+      String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0") + st);
+    if (left <= 0 && !chalResultWritten){
+      chalResultWritten = true;
+      var examEl = document.getElementById("exam");
+      var started = examEl && !examEl.classList.contains("hidden");
+      var done = false;
+      try{ done = !!submitted; }catch(e){}
+      if (started && !done){
+        chalResultWritten = false;
+        try{ submit(true); }catch(e){}
+      } else if (!started){
+        db.ref("challenges/" + chalId + "/results/" + uid).set({
+          score: 0, total: 0, ok: 0, submittedAt: Date.now(),
+          durationSec: c.startedAt ? Math.max(0, Math.round((Date.now() - c.startedAt) / 1000)) : null,
+          name: (profile && profile.name) || email.split("@")[0]
+        }).catch(function(){});
+        showChalPanel("⏰ Hết giờ mà chưa bắt đầu, tính 0 điểm nha");
+      }
+    }
+    if (chalData) decideChal(chalData);
+  }
+  function startChallengeMode(){
+    if (!chalId || !uid || chalListening) return;
+    chalListening = true;
+    db.ref("challenges/" + chalId).on("value", function(snap){
+      var c = snap.val();
+      if (!c){ chalBanner("⚔️ Kèo này không còn nữa"); return; }
+      chalData = c;
+      if (uid !== c.fromUid && uid !== c.toUid){ chalBanner("⚔️ Kèo này không phải của bạn"); return; }
+      if (c.status === "pending"){ chalBanner("⚔️ Đang chờ nhận kèo..."); return; }
+      if (c.status !== "accepted"){ chalBanner("⚔️ Kèo đã " + (c.status === "declined" ? "bị né" : "hủy")); return; }
+      if (!chalTimerInt) chalTimerInt = setInterval(chalTick, 500);
+      chalTick();
+      if (!chalAutoStarted){
+        chalAutoStarted = true;
+        setTimeout(function(){
+          try{
+            var examEl = document.getElementById("exam");
+            if (!examEl || !examEl.classList.contains("hidden")) return;
+            var resume = document.getElementById("resume");
+            if (resume && resume.textContent.trim()) return;
+            try{
+              opts.shuffleQ = false; opts.shuffleA = false; scope.n = 0;
+              Object.keys(secOn).forEach(function(k){ secOn[k] = true; });
+            }catch(e){}
+            startExam();
+          }catch(e){}
+        }, 700);
+      }
+    }, function(){});
+  }
 
   function sendPresence(){
     if (!uid) return;
     db.ref("presence/" + uid).update({
       name: (profile && profile.name) || email.split("@")[0],
       className: (profile && profile.className) || "?",
+      avatar: (profile && profile.avatar) || "",
+      avatarEmoji: (profile && profile.avatarEmoji) || "",
+      avatarBg: (profile && profile.avatarBg) || "",
+      avatarFrame: (profile && profile.avatarFrame) || "",
       email: email,
       subject: SUBJECT,
       activity: ACTIVITY,
@@ -1404,6 +1713,20 @@ renderHome();hydrate();
       lastSeen: TS,
       source: "quiz"
     });
+    try{
+      db.ref("presencePublic/" + uid).update({
+        name: (profile && profile.name) || email.split("@")[0],
+        className: (profile && profile.className) || "?",
+        avatar: (profile && profile.avatar) || "",
+        avatarEmoji: (profile && profile.avatarEmoji) || "",
+        avatarBg: (profile && profile.avatarBg) || "",
+        avatarFrame: (profile && profile.avatarFrame) || "",
+        subject: SUBJECT,
+        activity: ACTIVITY,
+        online: true,
+        lastSeen: TS
+      });
+    }catch(e){}
   }
 
   auth.onAuthStateChanged(function(user){
@@ -1421,19 +1744,26 @@ renderHome();hydrate();
     clearInterval(heartbeat);
     heartbeat = setInterval(sendPresence, 10000);
     try{ db.ref("presence/" + uid).onDisconnect().update({lastSeen: TS}); }catch(e){}
+    try{ db.ref("presencePublic/" + uid).onDisconnect().update({lastSeen: TS}); }catch(e){}
     db.ref("profiles/" + uid).once("value").then(function(snap){
       profile = snap.val();
       sendPresence();
+      if (profile && ["demon","angel","dragon","galaxy","gold"].includes(profile.avatarFrame)
+          && email !== OWNER_EMAIL){
+        profile.avatarFrame = "";
+        db.ref("profiles/" + uid).update({avatarFrame: ""}).catch(function(){});
+      }
       var nameInput = document.getElementById("name");
       if (nameInput && !nameInput.value && profile && profile.name) nameInput.value = profile.name;
-    }).catch(function(){});
+      startChallengeMode();
+    }).catch(function(){ startChallengeMode(); });
     db.ref("blocked/" + uid).on("value", function(snap){
       var v = snap.val();
       var blocked = (v === true || (v && v.blocked === true)) && email !== OWNER_EMAIL;
       if (blocked){
         show("⛔", "Đang bị tạm khóa",
-          "Tài khoản của bạn đang bị tạm khóa phần làm bài tập. Khi được gỡ chặn, bài sẽ mở lại ngay tại đây.",
-          false);
+          "Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....",
+          false, true);
       }else{
         hide();
       }
