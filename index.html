@@ -548,6 +548,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   let lbMode='all', wrongData={}, wrongListeningUid='';
   let pomoEndsAt=Number(localStorage.getItem('sh_pomo_ends')||0)||0, prevPomoMembers={};
   let challengeListeningUid='', challengeTarget=null, challengeDur=15, incomingChallengeId='', incomingTimer=null;
+  let chalSummaryShown=false, chalSummaryRef=null, chalSummaryOpp=null;
   let ownerLoaded={profiles:false,presence:false}, ownerLoadError='';
 
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -928,7 +929,8 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         if(c.fromUid===me&&c.status==='accepted'&&(c.startedAt||0)>now-20*60000)goChallenge(c,id);
         const res=c.results||{};
         if((c.fromUid===me||c.toUid===me)&&res[c.fromUid]&&res[c.toUid]
-          &&!localStorage.getItem('sh_chal_seen_'+id)&&(c.startedAt||0)>now-86400000){
+          &&!localStorage.getItem('sh_chal_seen_'+id)&&(c.startedAt||0)>now-86400000
+          &&new URLSearchParams(location.search).get('summary')!==id){
           localStorage.setItem('sh_chal_seen_'+id,'1');
           const mine=res[me],opp=res[c.fromUid===me?c.toUid:c.fromUid];
           const oppName=c.fromUid===me?c.toName:c.fromName;
@@ -942,6 +944,95 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         }
       });
     },()=>{});
+  }
+  function buildChalSummaryModal(){
+    if($('chalSummaryModal'))return;
+    const m=document.createElement('div');
+    m.className='modal';m.id='chalSummaryModal';
+    m.innerHTML='<div class="dialog glass" style="background:var(--bg);text-align:center">'
+      +'<div style="font-size:44px">🏁</div>'
+      +'<h2 style="margin:4px 0">Tổng kết trận 1v1</h2>'
+      +'<div class="muted" id="chalSummarySub" style="font-size:13px"></div>'
+      +'<div id="chalSummaryBody" style="margin-top:12px;text-align:left"></div>'
+      +'<div style="display:flex;gap:10px;margin-top:16px">'
+      +'<button class="btn" id="chalSummaryClose" type="button" style="flex:1">Đóng</button>'
+      +'<button class="btn primary" id="chalSummaryRematch" type="button" style="flex:1;display:none">⚔️ Tái đấu</button>'
+      +'</div></div>';
+    document.body.appendChild(m);
+    const close=()=>{
+      m.classList.remove('open');
+      if(chalSummaryRef){chalSummaryRef.off();chalSummaryRef=null;}
+    };
+    $('chalSummaryClose').onclick=close;
+    m.addEventListener('click',e=>{if(e.target===m)close();});
+    $('chalSummaryRematch').onclick=()=>{
+      if(!chalSummaryOpp)return;
+      close();
+      const boss=(publicPresenceData[chalSummaryOpp.uid]||{}).role==='owner';
+      openChallenge(chalSummaryOpp.uid,chalSummaryOpp.name,boss);
+    };
+  }
+  function showChalSummary(id){
+    if(!fbUser||!id)return;
+    buildChalSummaryModal();
+    $('chalSummaryModal').classList.add('open');
+    $('chalSummaryBody').innerHTML='<div class="muted" style="text-align:center">Đang tải kết quả...</div>';
+    if(chalSummaryRef)chalSummaryRef.off();
+    chalSummaryRef=fbDb.ref('challenges/'+id);
+    chalSummaryRef.on('value',snap=>{
+      const c=snap.val();
+      if(!c){$('chalSummaryBody').innerHTML='<div class="muted" style="text-align:center">Kèo này không còn nữa.</div>';return;}
+      renderChalSummary(c);
+    },()=>{});
+  }
+  function renderChalSummary(c){
+    const me=fbUser.uid;
+    if(c.fromUid!==me&&c.toUid!==me){
+      $('chalSummaryBody').innerHTML='<div class="muted" style="text-align:center">Kèo này không phải của bạn.</div>';
+      return;
+    }
+    const oppUid=c.fromUid===me?c.toUid:c.fromUid;
+    const oppName=(c.fromUid===me?c.toName:c.fromName)||'Đối thủ';
+    const myName=(c.fromUid===me?c.fromName:c.toName)||'Bạn';
+    chalSummaryOpp={uid:oppUid,name:oppName};
+    $('chalSummarySub').textContent=(c.subject?c.subject+' · ':'')+(c.title||'')+(c.durationMin?' · '+c.durationMin+' phút':'');
+    const res=c.results||{},prog=c.progress||{};
+    const mine=res[me],theirs=res[oppUid];
+    const durMs=r=>r.durationSec!=null?Number(r.durationSec)*1000:Math.max(0,(r.submittedAt||0)-(c.startedAt||0));
+    const clock=ts=>ts?new Date(ts).toLocaleTimeString('vi-VN',{hour12:false}):'--:--:--';
+    const row=(label,r,pr)=>{
+      const right=r
+        ?'<b style="font-size:19px">'+r.score+' điểm</b><br><small class="muted">'
+          +(r.ok!=null?r.ok+'/'+(r.total||'?')+' câu đúng':'')+'</small>'
+        :'<b>Đang làm '+(pr?pr.answered||0:0)+'/'+(pr&&pr.total?pr.total:'?')+' câu</b>';
+      const sub=r
+        ?'⏱️ '+fmtClock(durMs(r))+' · nộp lúc '+clock(r.submittedAt)
+        :'Chưa nộp bài';
+      return '<div style="display:flex;justify-content:space-between;gap:14px;padding:10px 2px;border-top:1px solid var(--line)">'
+        +'<span><b>'+esc(label)+'</b><br><small class="muted">'+sub+'</small></span>'
+        +'<span style="text-align:right">'+right+'</span></div>';
+    };
+    let verdict;
+    if(mine&&theirs){
+      if(mine.score>theirs.score||(mine.score===theirs.score&&mine.submittedAt<theirs.submittedAt))
+        verdict='🏆 '+esc(myName)+' thắng '+mine.score+' - '+theirs.score+'!';
+      else if(mine.score===theirs.score&&mine.submittedAt===theirs.submittedAt)
+        verdict='🤝 Hòa '+mine.score+' - '+theirs.score;
+      else verdict='🏆 '+esc(oppName)+' thắng '+theirs.score+' - '+mine.score+'!';
+      const gap=Math.round(Math.abs((mine.submittedAt||0)-(theirs.submittedAt||0))/1000);
+      if(gap>0)verdict+='<div class="muted" style="font-size:12.5px;margin-top:4px">⚡ '
+        +(mine.submittedAt<theirs.submittedAt?esc(myName):esc(oppName))+' nộp trước '+fmtClock(gap*1000)+'</div>';
+    }else if(mine){
+      verdict='⏳ Bạn đã nộp, đang chờ '+esc(oppName)+'...';
+    }else if(theirs){
+      verdict='🚨 '+esc(oppName)+' đã nộp rồi, bạn chưa nộp!';
+    }else{
+      verdict='⚔️ Trận đang diễn ra...';
+    }
+    $('chalSummaryBody').innerHTML='<div style="text-align:center;font-size:18px;font-weight:900">'+verdict+'</div>'
+      +row(myName+' (bạn)',mine,prog[me])
+      +row(oppName,theirs,prog[oppUid]);
+    $('chalSummaryRematch').style.display=(mine&&theirs)?'':'none';
   }
   setInterval(renderPublicOnline,15000);
   function weekKeyOf(d){
@@ -1694,6 +1785,8 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     startCheerListener();
     startWrongListener();
     startChallengeListener();
+    const summaryId=new URLSearchParams(location.search).get('summary');
+    if(summaryId&&!chalSummaryShown){chalSummaryShown=true;showChalSummary(summaryId);}
     renderPomodoro();
     renderWrongs();
     syncLeaderboardAvatar();

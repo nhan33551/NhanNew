@@ -1427,6 +1427,7 @@ renderHome();hydrate();
   var chalId = new URLSearchParams(location.search).get("challenge") || "";
   var chalData = null, chalTimerInt = null, chalAutoStarted = false, chalResultWritten = false, chalListening = false;
   var chalOppNotified = false, chalDecided = false, chalNoticeTimer = null;
+  var chalLastSent = -1, chalPrevOpp = -1, chalRaceHooked = false;
   function shWeekKey(){
     var d = new Date(), day = (d.getDay() + 6) % 7;
     d.setDate(d.getDate() - day + 3);
@@ -1575,7 +1576,7 @@ renderHome();hydrate();
   }
   function showChalNotice(html){
     var el = chalEl("shChalNotice",
-      "position:fixed;top:calc(env(safe-area-inset-top) + 54px);left:50%;transform:translateX(-50%);z-index:99999;" +
+      "position:fixed;top:calc(env(safe-area-inset-top) + 166px);left:50%;transform:translateX(-50%);z-index:99999;" +
       "background:linear-gradient(135deg,#7c3aed,#ef4444);color:#fff;font:800 14px system-ui;padding:12px 18px;" +
       "border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:center;max-width:92vw;line-height:1.5");
     el.style.display = "block";
@@ -1583,6 +1584,71 @@ renderHome();hydrate();
     try{ if (navigator.vibrate) navigator.vibrate([180, 80, 180]); }catch(e){}
     clearTimeout(chalNoticeTimer);
     chalNoticeTimer = setTimeout(function(){ el.style.display = "none"; }, 10000);
+  }
+  function chalCountAnswered(){
+    try{
+      if (!Q || !Q.length) return {answered: 0, total: 0};
+      var n = 0;
+      Q.forEach(function(q, i){ if (isDone(q.type, ans[i])) n++; });
+      return {answered: n, total: Q.length};
+    }catch(e){ return {answered: 0, total: 0}; }
+  }
+  function chalHomeBtn(){
+    return "<a href=\"index.html?summary=" + encodeURIComponent(chalId) + "\" "
+      + "style=\"display:block;margin-top:12px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;"
+      + "text-decoration:none;font-weight:900;padding:12px 16px;border-radius:14px\">"
+      + "🏠 Về trang chủ xem tổng kết</a>";
+  }
+  function updateChalRace(c){
+    var opp = chalOpp(c), prog = c.progress || {}, res = c.results || {};
+    var mine = chalCountAnswered();
+    var total = mine.total || (prog[uid] && prog[uid].total) || (prog[opp.uid] && prog[opp.uid].total) || 0;
+    if (total && mine.answered !== chalLastSent){
+      chalLastSent = mine.answered;
+      db.ref("challenges/" + chalId + "/progress/" + uid).set({
+        answered: mine.answered, total: total, at: Date.now()
+      }).catch(function(){});
+    }
+    var oppAns = res[opp.uid] ? (res[opp.uid].total || total)
+      : ((prog[opp.uid] && prog[opp.uid].answered) || 0);
+    var oppTotal = (prog[opp.uid] && prog[opp.uid].total) || total;
+    var el = chalEl("shChalRace",
+      "position:fixed;top:calc(env(safe-area-inset-top) + 52px);left:50%;transform:translateX(-50%);z-index:99997;" +
+      "width:min(94vw,430px);background:rgba(21,27,51,.94);color:#f4f6ff;border:1px solid rgba(255,255,255,.22);" +
+      "font:800 13px system-ui;padding:10px 14px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.45)");
+    if (!el.dataset.built){
+      el.dataset.built = "1";
+      var row = function(id, label, color){
+        return "<div style=\"display:flex;align-items:center;gap:8px;margin:4px 0\">"
+          + "<span id=\"" + id + "Name\" style=\"width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left\">" + label + "</span>"
+          + "<span style=\"flex:1;height:12px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden\">"
+          + "<span id=\"" + id + "Bar\" style=\"display:block;height:100%;width:0%;border-radius:99px;background:" + color + ";transition:width .35s ease\"></span></span>"
+          + "<b id=\"" + id + "Num\" style=\"min-width:62px;text-align:right;display:inline-block;transition:transform .18s ease\">0/0</b></div>";
+      };
+      el.innerHTML = row("raceMine", "Bạn", "linear-gradient(90deg,#22c55e,#84cc16)")
+        + row("raceOpp", "Đối thủ", "linear-gradient(90deg,#f59e0b,#ef4444)")
+        + "<div id=\"raceLead\" style=\"text-align:center;font-size:12.5px;margin-top:5px\"></div>";
+    }
+    document.getElementById("raceOppName").textContent = opp.name;
+    document.getElementById("raceMineNum").textContent = mine.answered + "/" + (total || "?") + " câu";
+    var oppNum = document.getElementById("raceOppNum");
+    oppNum.textContent = oppAns + "/" + (oppTotal || "?") + " câu";
+    document.getElementById("raceMineBar").style.width = (total ? Math.min(100, mine.answered / total * 100) : 0) + "%";
+    document.getElementById("raceOppBar").style.width = (oppTotal ? Math.min(100, oppAns / oppTotal * 100) : 0) + "%";
+    if (chalPrevOpp >= 0 && oppAns > chalPrevOpp && !res[opp.uid]){
+      oppNum.style.transform = "scale(1.45)";
+      oppNum.style.color = "#fbbf24";
+      try{ if (navigator.vibrate) navigator.vibrate(25); }catch(e){}
+      setTimeout(function(){ oppNum.style.transform = "scale(1)"; oppNum.style.color = ""; }, 220);
+    }
+    chalPrevOpp = oppAns;
+    var lead = document.getElementById("raceLead");
+    if (res[uid] && res[opp.uid]) lead.textContent = "🏁 Cả hai đã nộp bài!";
+    else if (res[opp.uid]) lead.textContent = "🚨 " + opp.name + " đã nộp, rượt nhanh lên!";
+    else if (res[uid]) lead.textContent = "⏳ Bạn đã nộp, chờ " + opp.name + " làm xong...";
+    else if (mine.answered > oppAns) lead.textContent = "🔥 Bạn đang dẫn trước " + (mine.answered - oppAns) + " câu!";
+    else if (oppAns > mine.answered) lead.textContent = "😱 " + opp.name + " dẫn trước " + (oppAns - mine.answered) + " câu, rượt đi!";
+    else lead.textContent = "🤝 Đang ngang nhau " + mine.answered + " câu, ai bứt tốc trước?";
   }
   function decideChal(c){
     var res = c.results || {}, mine = res[uid], opp = chalOpp(c), theirs = res[opp.uid];
@@ -1601,12 +1667,13 @@ renderHome();hydrate();
     if (!theirs){
       if (Date.now() > (c.endsAt || 0) + 60000){
         showChalPanel("🏆 " + chalEsc(opp.name) + " không nộp bài, bạn thắng bỏ cuộc!"
-          + chalRow("Bạn", mine, c));
+          + chalRow("Bạn", mine, c) + chalHomeBtn());
         countChal("wins");
       } else {
         showChalPanel("⏳ Bạn đã nộp, đang chờ " + chalEsc(opp.name) + " nộp..."
           + chalRow("Bạn", mine, c)
-          + "<small style=\"opacity:.8\">Đối thủ nộp xong là hiện kết quả của nhau liền</small>");
+          + "<small style=\"opacity:.8\">Đối thủ nộp xong là hiện kết quả của nhau liền</small>"
+          + chalHomeBtn());
       }
       return;
     }
@@ -1632,7 +1699,7 @@ renderHome();hydrate();
     showChalPanel(title
       + chalRow("Bạn", mine, c)
       + chalRow(opp.name, theirs, c)
-      + first);
+      + first + chalHomeBtn());
     countChal(kind);
   }
   function chalTick(){
@@ -1646,6 +1713,7 @@ renderHome();hydrate();
       : mineR ? " · ⏳ chờ đối thủ nộp" : "";
     chalBanner("⚔️ 1v1 với " + chalEsc(opp.name) + " · còn " +
       String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0") + st);
+    updateChalRace(c);
     if (left <= 0 && !chalResultWritten){
       chalResultWritten = true;
       var examEl = document.getElementById("exam");
@@ -1676,6 +1744,14 @@ renderHome();hydrate();
       if (uid !== c.fromUid && uid !== c.toUid){ chalBanner("⚔️ Kèo này không phải của bạn"); return; }
       if (c.status === "pending"){ chalBanner("⚔️ Đang chờ nhận kèo..."); return; }
       if (c.status !== "accepted"){ chalBanner("⚔️ Kèo đã " + (c.status === "declined" ? "bị né" : "hủy")); return; }
+      if (!chalRaceHooked){
+        chalRaceHooked = true;
+        ["click", "input", "change"].forEach(function(ev){
+          document.addEventListener(ev, function(){
+            setTimeout(function(){ if (chalData && chalData.status === "accepted") updateChalRace(chalData); }, 60);
+          }, true);
+        });
+      }
       if (!chalTimerInt) chalTimerInt = setInterval(chalTick, 500);
       chalTick();
       if (!chalAutoStarted){
