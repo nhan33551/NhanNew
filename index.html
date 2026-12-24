@@ -2317,7 +2317,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       list.forEach(function(f){
         if(!f||f.type!=='file')return;
         var ext=(f.name.split('.').pop()||'').toLowerCase();
-        if(!typeMap[ext]||f.name.toLowerCase()==='index.html')return;
+        if(!typeMap[ext]||f.name.toLowerCase()==='index.html'||f.name.toLowerCase()==='lam-bai.html')return;
         if(docs.some(function(d){return d.url===f.name}))return;
         docs.unshift({title:pretty(f.name),subject:subjectOf(f.name),cat:catOf(f.name),grade:gradeOf(f.name),type:typeMap[ext],icon:ext==='html'?'🌐':'📄',meta:ext==='html'?'Bài làm trắc nghiệm':'Tài liệu học tập',date:'',url:f.name});
         added++;
