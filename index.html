@@ -379,12 +379,8 @@ main.wrap{padding-bottom:104px}
    <button type="button" id="pomoLeave" style="display:none">🚪 Rời phòng</button>
   </div>
  </div>
- <div class="panel glass" id="wrongPanel" style="margin-top:12px">
-  <div style="margin-bottom:6px">
-   <b>❌ Ôn câu sai</b>
-   <div class="muted" style="font-size:12.5px;margin-top:3px">Câu nào làm sai sẽ tự gom vô đây, thuộc rồi thì bấm Đã thuộc</div>
-  </div>
-  <div id="wrongList" style="display:grid;gap:8px"></div>
+ <div class="panel glass" id="wrongPanel" style="margin-top:12px;padding:12px 14px">
+  <div id="wrongList"></div>
  </div>
  <div class="section-head"><div><h2>Chọn mục ôn tập</h2><p>Bấm vô mục, trong đó có từng môn</p></div></div>
  <div id="homeCats" style="display:grid;gap:12px"></div>
@@ -546,6 +542,8 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   let publicPresenceData={}, publicListeningUid='';
   let leaderboardData={}, leaderboardListeningUid='';
   let lbMode='all', wrongData={}, wrongListeningUid='';
+  let wrongNav={subject:null,cat:null};
+  let myBusyChallenge=null, tempBanData=null, tempBanListeningUid='', tempBanTimer=null;
   let pomoEndsAt=Number(localStorage.getItem('sh_pomo_ends')||0)||0, prevPomoMembers={};
   let challengeListeningUid='', challengeTarget=null, challengeDur=15, incomingChallengeId='', incomingTimer=null;
   let chalSummaryShown=false, chalSummaryRef=null, chalSummaryOpp=null;
@@ -826,6 +824,11 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
   function openChallenge(uid,name,boss){
     if(!fbUser||!fbProfile)return toast('Đăng nhập trước nha');
+    if(tempBanLeftMs()>0)return toast('😵 Đang bị cấm 15 phút vì điểm thách đấu dưới 5, còn '+fmtClock(tempBanLeftMs())+' nữa');
+    if(myBusyChallenge)return toast('⏳ Trận với '+myBusyChallenge.oppName+' chưa tổng kết xong, chờ xong đã rồi thách tiếp nha, đừng làm phiền người khác');
+    const targetPresence=publicPresenceData[uid]||{};
+    if(String(targetPresence.activity||'').includes('thách đấu'))
+      return toast('⚔️ '+(name||'Bạn ấy')+' đang trong trận thách đấu, chờ bạn ấy xong đã nha');
     buildChallengeModal();
     challengeTarget={uid:uid,name:name||'Bạn học',boss:!!boss};
     challengeDur=15;
@@ -848,6 +851,8 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
   async function sendChallenge(doc){
     if(!challengeTarget||!doc)return;
+    if(tempBanLeftMs()>0)return toast('😵 Đang bị cấm 15 phút, còn '+fmtClock(tempBanLeftMs())+' nữa');
+    if(myBusyChallenge)return toast('⏳ Trận với '+myBusyChallenge.oppName+' chưa xong, không thách thêm được đâu');
     try{
       const ref=fbDb.ref('challenges').push();
       await ref.set({
@@ -915,9 +920,21 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     challengeListeningUid=fbUser.uid;
     fbDb.ref('challenges').on('value',snap=>{
       const all=snap.val()||{},now=Date.now(),me=fbUser.uid;
+      myBusyChallenge=null;
       Object.keys(all).forEach(id=>{
         const c=all[id]||{};
-        if(c.toUid===me&&c.status==='pending'&&(c.expiresAt||0)>now)showIncoming(c,id);
+        if((c.fromUid===me||c.toUid===me)&&c.status==='accepted'&&(c.endsAt||0)+60000>now){
+          const r=c.results||{};
+          if(!(r[c.fromUid]&&r[c.toUid]))
+            myBusyChallenge={id:id,oppName:(c.fromUid===me?c.toName:c.fromName)||'đối thủ'};
+        }
+      });
+      Object.keys(all).forEach(id=>{
+        const c=all[id]||{};
+        if(c.toUid===me&&c.status==='pending'&&(c.expiresAt||0)>now){
+          if(myBusyChallenge)fbDb.ref('challenges/'+id).update({status:'declined'}).catch(()=>{});
+          else showIncoming(c,id);
+        }
         if(c.fromUid===me&&c.status==='pending'&&(c.expiresAt||0)<=now){
           fbDb.ref('challenges/'+id).update({status:'expired'}).catch(()=>{});
           if(waitingChallengeId===id){waitingChallengeId='';$('chalModal').classList.remove('open');toast('⏰ Đối thủ không nhận kèo kịp');}
@@ -1171,29 +1188,175 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   };
   setInterval(renderPomodoro,1000);
 
+  function wrongRows(){
+    return Object.keys(wrongData||{}).map(id=>Object.assign({_id:id},wrongData[id]||{}))
+      .sort((a,b)=>(b.at||0)-(a.at||0));
+  }
+  function wrongCatOf(r){
+    if(r.cat&&['KTTX','KTGK','KTCK'].includes(r.cat))return r.cat;
+    const t=((r.title||'')+' '+(r.url||'')).toLowerCase();
+    if(t.includes('kttx')||t.includes('thường xuyên')||t.includes('thuong-xuyen'))return 'KTTX';
+    if(t.includes('ktgk')||t.includes('giữa kì')||t.includes('giữa kỳ')||t.includes('giua-ki')||t.includes('giua-ky'))return 'KTGK';
+    if(t.includes('ktck')||t.includes('cuối kì')||t.includes('cuối kỳ')||t.includes('cuoi-ki')||t.includes('cuoi-ky'))return 'KTCK';
+    const doc=(docs||[]).find(d=>d.subject===(r.subject||'')&&d.cat);
+    return doc?doc.cat:'Chưa phân mục';
+  }
+  function wrongSubjectIcon(name){
+    const f=subjects.find(x=>x[1]===name);
+    return f?f[0]:'📚';
+  }
   function renderWrongs(){
     const box=$('wrongList');if(!box)return;
-    if(!fbUser){box.innerHTML='<div class="muted" style="font-size:13px">Đăng nhập để xem câu sai của bạn nha.</div>';return;}
-    const rows=Object.keys(wrongData||{}).map(id=>Object.assign({_id:id},wrongData[id]||{}))
-      .sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,20);
-    if(!rows.length){box.innerHTML='<div class="muted" style="font-size:13px">Chưa có câu sai nào, đỉnh vậy trời 🎉</div>';return;}
-    box.innerHTML=rows.map(r=>
-      '<div class="glass wrong-item">'
-      +'<div class="muted" style="font-size:11.5px;font-weight:800">'+esc(r.subject||'')+(r.title?' · '+esc(r.title):'')+'</div>'
-      +'<div class="wq">'+esc(r.question||'')+'</div>'
-      +'<div class="wa" style="color:#f87171">Bạn chọn: '+esc(r.yours||'Chưa chọn')+'</div>'
-      +'<div class="wa" id="wrongAns-'+esc(r._id)+'" style="display:none;color:#4ade80">Đáp án đúng: '+esc(r.correct||'')+'</div>'
-      +'<div style="display:flex;gap:8px"><button type="button" data-wrong-show="'+esc(r._id)+'">👀 Xem đáp án</button>'
-      +'<button type="button" data-wrong-del="'+esc(r._id)+'">✅ Đã thuộc</button></div></div>'
-    ).join('');
-    box.querySelectorAll('[data-wrong-show]').forEach(b=>b.onclick=()=>{
+    if(!fbUser){
+      box.innerHTML='<div class="muted" style="font-size:13px">📚 Đăng nhập để xem câu sai cần học nha.</div>';
+      return;
+    }
+    const rows=wrongRows();
+    if(!rows.length){
+      box.innerHTML='<div style="font-size:13.5px;font-weight:800">🎉 Chưa có câu sai nào cần học, đỉnh vậy trời</div>';
+      return;
+    }
+    const bySubject={};
+    rows.forEach(r=>{const k=r.subject||'Khác';bySubject[k]=(bySubject[k]||0)+1;});
+    const summary=Object.keys(bySubject).map(k=>esc(k)+' '+bySubject[k]).join(' · ');
+    box.innerHTML='<button type="button" id="wrongOpen" style="width:100%;display:flex;align-items:center;gap:10px;'
+      +'background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:2px 0">'
+      +'<span style="font-size:24px">📚</span>'
+      +'<span style="flex:1;min-width:0"><b>Bạn có '+rows.length+' câu sai cần học</b><br>'
+      +'<span class="muted" style="font-size:12.5px">'+summary+'</span></span>'
+      +'<span style="font-size:20px;font-weight:900">›</span></button>';
+    $('wrongOpen').onclick=()=>{wrongNav={subject:null,cat:null};buildWrongModal();$('wrongModal').classList.add('open');renderWrongModal();};
+    if($('wrongModal')&&$('wrongModal').classList.contains('open'))renderWrongModal();
+  }
+  function buildWrongModal(){
+    if($('wrongModal'))return;
+    const m=document.createElement('div');
+    m.className='modal';m.id='wrongModal';
+    m.innerHTML='<div class="dialog glass" style="background:var(--bg);max-height:86vh;display:flex;flex-direction:column">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
+      +'<div><div class="eyebrow">📚 CÂU SAI CẦN HỌC</div><h2 id="wrongTitle" style="margin:2px 0 0">Chọn môn</h2></div>'
+      +'<button class="btn icon" id="wrongClose" aria-label="Đóng" style="width:44px;height:44px;border-radius:50%;font-size:24px">×</button></div>'
+      +'<div id="wrongBody" style="overflow-y:auto;margin-top:12px;display:grid;gap:8px;padding-right:2px"></div></div>';
+    document.body.appendChild(m);
+    $('wrongClose').onclick=()=>m.classList.remove('open');
+    m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+  }
+  function wrongPickBtn(label,count,attr,val){
+    return '<button type="button" '+attr+'="'+esc(val)+'" style="display:flex;align-items:center;gap:10px;width:100%;'
+      +'padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--glass2);color:inherit;font:inherit;cursor:pointer;text-align:left">'
+      +'<span style="flex:1;font-weight:900">'+label+'</span>'
+      +'<span class="muted" style="font-size:12.5px;font-weight:800">'+count+' câu</span>'
+      +'<span style="font-weight:900">›</span></button>';
+  }
+  function renderWrongModal(){
+    const body=$('wrongBody'),title=$('wrongTitle');
+    if(!body||!title)return;
+    const rows=wrongRows();
+    if(!rows.length){
+      title.textContent='Hết câu sai rồi 🎉';
+      body.innerHTML='<div class="muted" style="font-size:13.5px">Không còn câu nào cần học nữa.</div>';
+      return;
+    }
+    if(!wrongNav.subject){
+      title.textContent='Chọn môn muốn xem';
+      const bySubject={};
+      rows.forEach(r=>{const k=r.subject||'Khác';bySubject[k]=(bySubject[k]||0)+1;});
+      const order=subjects.map(x=>x[1]).filter(k=>bySubject[k])
+        .concat(Object.keys(bySubject).filter(k=>!subjects.some(x=>x[1]===k)));
+      body.innerHTML=order.map(k=>wrongPickBtn(wrongSubjectIcon(k)+' '+esc(k),bySubject[k],'data-wrong-subject',k)).join('');
+      body.querySelectorAll('[data-wrong-subject]').forEach(b=>b.onclick=()=>{
+        wrongNav.subject=b.dataset.wrongSubject;
+        const catsHere=[...new Set(rows.filter(r=>(r.subject||'Khác')===wrongNav.subject).map(wrongCatOf))];
+        wrongNav.cat=catsHere.length===1?catsHere[0]:null;
+        renderWrongModal();
+      });
+      return;
+    }
+    const subjectRows=rows.filter(r=>(r.subject||'Khác')===wrongNav.subject);
+    if(!subjectRows.length){wrongNav={subject:null,cat:null};renderWrongModal();return;}
+    const catsHere=['KTTX','KTGK','KTCK','Chưa phân mục']
+      .filter(c=>subjectRows.some(r=>wrongCatOf(r)===c));
+    if(!wrongNav.cat&&catsHere.length>1){
+      title.textContent=wrongNav.subject+' · chọn mục';
+      body.innerHTML='<button type="button" data-wrong-back="subject" style="justify-self:start;background:none;border:0;color:inherit;font:inherit;font-weight:900;cursor:pointer;padding:2px 0">‹ Chọn môn khác</button>'
+        +catsHere.map(c=>{
+          const label=c==='Chưa phân mục'?c:(c+' · '+(cats.find(x=>x[0]===c)||[])[1]);
+          return wrongPickBtn(esc(label),subjectRows.filter(r=>wrongCatOf(r)===c).length,'data-wrong-cat',c);
+        }).join('');
+      body.querySelector('[data-wrong-back]').onclick=()=>{wrongNav={subject:null,cat:null};renderWrongModal();};
+      body.querySelectorAll('[data-wrong-cat]').forEach(b=>b.onclick=()=>{wrongNav.cat=b.dataset.wrongCat;renderWrongModal();});
+      return;
+    }
+    const cat=wrongNav.cat||catsHere[0];
+    const list=subjectRows.filter(r=>wrongCatOf(r)===cat).slice(0,100);
+    title.textContent=wrongNav.subject+(cat&&cat!=='Chưa phân mục'?' · '+cat:'')+' ('+list.length+' câu)';
+    const backLabel=catsHere.length>1?'‹ Chọn mục khác':'‹ Chọn môn khác';
+    body.innerHTML='<button type="button" data-wrong-back="list" style="justify-self:start;background:none;border:0;color:inherit;font:inherit;font-weight:900;cursor:pointer;padding:2px 0">'+backLabel+'</button>'
+      +list.map(r=>
+        '<div class="glass wrong-item">'
+        +'<div class="muted" style="font-size:11.5px;font-weight:800">'+esc(r.subject||'')+(r.title?' · '+esc(r.title):'')+'</div>'
+        +'<div class="wq">'+esc(r.question||'')+'</div>'
+        +'<div class="wa" style="color:#f87171">Bạn chọn: '+esc(r.yours||'Chưa chọn')+'</div>'
+        +'<div class="wa" id="wrongAns-'+esc(r._id)+'" style="display:none;color:#4ade80">Đáp án đúng: '+esc(r.correct||'')+'</div>'
+        +'<div style="display:flex;gap:8px"><button type="button" data-wrong-show="'+esc(r._id)+'">👀 Xem đáp án</button>'
+        +'<button type="button" data-wrong-del="'+esc(r._id)+'">✅ Đã thuộc</button></div></div>'
+      ).join('');
+    body.querySelector('[data-wrong-back]').onclick=()=>{
+      if(catsHere.length>1)wrongNav.cat=null;else wrongNav={subject:null,cat:null};
+      renderWrongModal();
+    };
+    body.querySelectorAll('[data-wrong-show]').forEach(b=>b.onclick=()=>{
       const el=$('wrongAns-'+b.dataset.wrongShow);
       if(el)el.style.display=el.style.display==='none'?'':'none';
     });
-    box.querySelectorAll('[data-wrong-del]').forEach(b=>b.onclick=async()=>{
+    body.querySelectorAll('[data-wrong-del]').forEach(b=>b.onclick=async()=>{
       try{await fbDb.ref('profiles/'+fbUser.uid+'/wrongQuestions/'+b.dataset.wrongDel).remove();toast('Giỏi, xóa khỏi danh sách câu sai rồi ✅');}
       catch(e){toast('Chưa xóa được, thử lại nha');}
     });
+  }
+  function tempBanLeftMs(){
+    if(!tempBanData||isOwner())return 0;
+    return Math.max(0,(Number(tempBanData.until)||0)-Date.now());
+  }
+  function renderTempBan(){
+    let el=$('tempBanOverlay');
+    const left=fbUser?tempBanLeftMs():0;
+    if(!left){
+      if(el)el.style.display='none';
+      clearInterval(tempBanTimer);tempBanTimer=null;
+      if(tempBanData&&fbUser&&!isOwner()&&(Number(tempBanData.until)||0)<=Date.now()){
+        tempBanData=null;
+        fbDb.ref('profiles/'+fbUser.uid+'/tempBan').remove().catch(()=>{});
+        toast('Hết 15 phút rồi, vô học tiếp nha 🎉');
+      }
+      return;
+    }
+    if(!el){
+      el=document.createElement('div');
+      el.id='tempBanOverlay';
+      el.style.cssText='position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;'
+        +'padding:20px;background:rgba(5,8,20,.94);backdrop-filter:blur(6px);color:#f4f6ff;text-align:center';
+      el.innerHTML='<div style="max-width:380px;width:100%;background:#151b33;border:1px solid rgba(255,255,255,.16);'
+        +'border-radius:22px;padding:28px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55)">'
+        +'<div style="font-size:46px">😵</div>'
+        +'<h2 style="margin:10px 0 8px">Bị cấm vào web 15 phút</h2>'
+        +'<p id="tempBanText" style="color:#aab3d6;line-height:1.55;margin:0"></p>'
+        +'<div id="tempBanClock" style="font-size:34px;font-weight:900;margin-top:14px"></div></div>';
+      document.body.appendChild(el);
+    }
+    el.style.display='flex';
+    $('tempBanText').textContent='Điểm thách đấu '+(tempBanData.score!=null?tempBanData.score:'dưới 5')
+      +' điểm, dưới 5 là bị cấm 15 phút nha. Ngồi ôn lại câu sai trong đầu đi rồi quay lại.';
+    $('tempBanClock').textContent='⏳ '+fmtClock(left);
+    if(!tempBanTimer)tempBanTimer=setInterval(renderTempBan,500);
+  }
+  function startTempBanListener(){
+    if(!fbUser||tempBanListeningUid===fbUser.uid)return;
+    tempBanListeningUid=fbUser.uid;
+    fbDb.ref('profiles/'+fbUser.uid+'/tempBan').on('value',snap=>{
+      tempBanData=snap.val()||null;
+      renderTempBan();
+    },()=>{});
   }
   function startWrongListener(){
     if(!fbUser||wrongListeningUid===fbUser.uid)return;
@@ -1784,6 +1947,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     renderLeaderboard();
     startCheerListener();
     startWrongListener();
+    startTempBanListener();
     startChallengeListener();
     const summaryId=new URLSearchParams(location.search).get('summary');
     if(summaryId&&!chalSummaryShown){chalSummaryShown=true;showChalSummary(summaryId);}
