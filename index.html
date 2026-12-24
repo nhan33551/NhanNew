@@ -345,15 +345,16 @@ main.wrap{padding-bottom:104px}
   .dock button{padding:7px 2px;font-size:10.5px}
 }
 
-#quizJsonFile,#htmlQuizFile{width:100%;min-width:0;max-width:100%;font-size:13px}
-#quizJsonFile::file-selector-button,#htmlQuizFile::file-selector-button{border:0;border-radius:999px;padding:8px 14px;margin-right:10px;background:linear-gradient(120deg,#7c3aed,#6d28d9);color:#fff;font-weight:800;cursor:pointer}
-#quizJsonPublish{width:100%;min-width:0}
+#htmlQuizFile{width:100%;min-width:0;max-width:100%;font-size:13px}
+#htmlQuizFile::file-selector-button{border:0;border-radius:999px;padding:8px 14px;margin-right:10px;background:linear-gradient(120deg,#7c3aed,#6d28d9);color:#fff;font-weight:800;cursor:pointer}
 
 #aiImages{width:100%;min-width:0;max-width:100%;font-size:13px}
 #aiImages::file-selector-button{border:0;border-radius:999px;padding:8px 14px;margin-right:10px;background:linear-gradient(120deg,#7c3aed,#6d28d9);color:#fff;font-weight:800;cursor:pointer}
-.ai-q{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:rgba(255,255,255,.03)}
-.ai-q textarea,.ai-q input,.ai-q select{width:100%;min-width:0}
-.ai-q textarea{resize:vertical}
+#aiQuestion{width:100%;min-width:0;resize:vertical}
+#aiChatLog{display:grid;gap:8px;max-height:440px;overflow:auto;padding:2px}
+.ai-msg{max-width:92%;padding:10px 12px;border-radius:16px;line-height:1.55;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.ai-msg.user{justify-self:end;background:linear-gradient(120deg,#7c3aed,#6d28d9);color:#fff;border-bottom-right-radius:6px}
+.ai-msg.ai{justify-self:start;background:rgba(255,255,255,.06);border:1px solid var(--line);border-bottom-left-radius:6px}
 </style><style id="welcome-line-style">
 .welcome-line{display:inline-flex;align-items:center;max-width:100%;margin:0 0 12px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:clamp(13px,3.6vw,16px);font-weight:800;line-height:1.35;letter-spacing:.01em;text-shadow:0 1px 8px rgba(76,29,149,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .welcome-line span{color:#fde68a}
@@ -439,50 +440,28 @@ main.wrap{padding-bottom:104px}
 <button type="button" class="btn primary" id="htmlQuizPublish" style="width:100%;min-width:0">Đăng lên kho, có báo sai + thách đấu</button>
 </div>
 </div>
-<div style="border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:14px">
-<b>🤖 Tạo đề bằng AI <span class="muted" style="font-size:12px">(dự phòng khi chỉ có ảnh đề)</span></b>
-<p class="muted" style="font-size:12px;margin:0">Chọn ảnh đề rõ nét từng trang. Đáp án khoanh, tô màu hoặc highlight thì AI lấy theo dấu đó, không có dấu thì AI tự giải. Khóa Gemini chỉ lưu trên máy này, không đưa lên web.</p>
+<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:4px"><b>🗑️ Đề đã đăng trong kho</b> <span class="muted" style="font-size:12px">xóa đề nào bấm Xóa ngay đây</span></div>
+<div id="ownerQuizzesList" style="display:grid;gap:8px;margin-top:8px"></div>
+</div>
+<div class="panel glass" style="margin-bottom:12px">
+<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">
+<b>🤖 AI hỏi gì đáp đó</b>
+<p class="muted" style="font-size:12px;margin:0">Hỏi bài, giải câu khó, tóm tắt, dịch, viết lại cho dễ hiểu. Kèm ảnh được luôn. Khóa Gemini chỉ lưu trên máy này, không đưa lên web.</p>
 <input class="field" type="password" id="aiKey" placeholder="Dán khóa Gemini API vào đây" autocomplete="off" style="width:100%;min-width:0">
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
 <a class="btn" style="padding:8px 14px;text-decoration:none" target="_blank" rel="noopener" href="https://aistudio.google.com/app/apikey">Lấy khóa Gemini miễn phí</a>
 <span class="muted" id="aiKeyStatus" style="font-size:12px">Chưa có khóa.</span>
 </div>
-<input class="field" type="text" id="aiTitle" placeholder="Tên đề, vd: Công nghệ 11 · Ôn tập cuối kì 1" style="width:100%;min-width:0">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<select class="field" id="aiSubject" style="min-width:0"></select>
-<select class="field" id="aiCat" style="min-width:0"><option value="KTTX">KTTX</option><option value="KTGK">KTGK</option><option value="KTCK" selected>KTCK</option></select>
-</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<input class="field" type="number" id="aiMinutes" min="5" max="180" value="45" placeholder="Số phút" style="min-width:0">
-<select class="field" id="aiGrade" style="min-width:0"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select>
-</div>
+<div id="aiChatLog"><div class="muted" style="font-size:12px">Chưa hỏi gì. Gõ câu hỏi ở dưới rồi bấm Chạy.</div></div>
+<textarea class="field" id="aiQuestion" rows="3" placeholder="Hỏi gì cũng được, vd: Giải câu này cho tui, tóm tắt bài này, câu nào đúng..."></textarea>
 <input class="field" type="file" id="aiImages" accept="image/*" multiple style="width:100%;min-width:0;max-width:100%">
-<div class="muted" id="aiImgInfo" style="font-size:12px">Chưa chọn ảnh đề nào. Chọn nhiều ảnh một lần được, xếp đúng thứ tự trang.</div>
-<button type="button" class="btn primary" id="aiRead" style="width:100%;min-width:0">🤖 AI đọc đề</button>
-<button type="button" class="btn" id="aiLoadDraft" style="width:100%;min-width:0;display:none">📝 Mở nháp gần nhất</button>
-<div class="muted" id="aiStatus" style="font-size:12px"></div>
-<div id="aiDraftBox" style="display:none;grid-template-columns:minmax(0,1fr);gap:8px">
-<b>Kiểm tra lại trước khi đăng</b>
-<p class="muted" style="font-size:12px;margin:0">Sửa chữ, sửa đáp án ngay trong từng câu. Câu nào AI chưa chắc sẽ có ghi chú màu vàng.</p>
-<div id="aiDraftList" style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button type="button" class="btn" id="aiAddSingle" style="flex:1">+ Trắc nghiệm</button>
-<button type="button" class="btn" id="aiAddTf" style="flex:1">+ Đúng/Sai</button>
-<button type="button" class="btn" id="aiAddFill" style="flex:1">+ Trả lời ngắn</button>
-</div>
+<div class="muted" id="aiImgInfo" style="font-size:12px">Chưa kèm ảnh nào. Kèm tối đa 6 ảnh một lần.</div>
 <div style="display:flex;gap:8px">
-<button type="button" class="btn" id="aiSaveDraft" style="flex:1">Lưu nháp</button>
-<button type="button" class="btn primary" id="aiPublish" style="flex:2">Đăng đề lên kho</button>
+<button type="button" class="btn" id="aiClear" style="flex:1">Xóa đoạn chat</button>
+<button type="button" class="btn primary" id="aiRun" style="flex:2">Chạy</button>
 </div>
+<div class="muted" id="aiStatus" style="font-size:12px"></div>
 </div>
-</div>
-<div style="border-top:1px solid var(--line);padding-top:12px;margin-bottom:8px"><b>Nạp file JSON</b> <span class="muted" style="font-size:12px">(đường dự phòng)</span></div>
-<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">
-<input class="field" type="file" id="quizJsonFile" accept=".json,application/json" style="width:100%;min-width:0;max-width:100%">
-<div class="muted" id="quizJsonInfo" style="font-size:12px">Chưa chọn file đề nào.</div>
-<button type="button" class="btn primary" id="quizJsonPublish" disabled style="width:100%;min-width:0">Đăng đề lên kho</button>
-</div>
-<div id="ownerQuizzesList" style="display:grid;gap:8px;margin-top:12px"></div>
 </div>
 <div class="panel glass" style="margin-bottom:12px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><b>🚩 Báo sai &amp; lời nhắn bị chặn <span id="reportCount"></span></b><span class="muted" style="font-size:12px">Báo sai trong bài và lời nhắn lúc bị chặn hiện ở đây</span></div>
@@ -2221,121 +2200,35 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }catch(e){}
   
    /* ===== KHO DE FIREBASE ===== */
-   let quizDocs=[], pendingQuiz=null;
+   let quizDocs=[];
    const quizArr=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).sort((a,b)=>(+a)-(+b)).map(k=>v[k]):[]);
    const quizIcon=name=>{const f=subjects.find(x=>x[1]===name);return f?f[0]:'📚'};
    
-/* ===== Tao de bang AI (Gemini) ===== */
-let aiDraft=null, aiDraftId='', aiLatestDraft=null, aiBusy=false;
-const AI_SCHEMA={type:'object',properties:{title:{type:'string'},questions:{type:'array',items:{type:'object',properties:{
- type:{type:'string',enum:['single','tf','fill']},q:{type:'string'},options:{type:'array',items:{type:'string'}},
- answer:{type:'string'},answers:{type:'array',items:{type:'boolean'}},note:{type:'string'}},
- required:['type','q','options','answer','answers','note']}}},required:['title','questions']};
+/* ===== AI hoi gi dap do (Gemini) ===== */
+let aiBusy=false, aiChatHistory=[];
 function aiSetStatus(t){const el=$('aiStatus');if(el)el.textContent=t||'';}
-function aiSlug(t){return String(t||'de').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'de';}
-function initAiPanel(){
- const sel=$('aiSubject'); if(!sel||sel.options.length)return;
- sel.innerHTML=subjects.map(x=>'<option value="'+esc(x[1])+'">'+esc(x[0]+' '+x[1])+'</option>').join('');
- const key=localStorage.getItem('sh_gemini_key')||'';
- if(key){$('aiKey').value=key;$('aiKeyStatus').textContent='Đã lưu khóa trên máy này.';}
- $('aiKey').addEventListener('input',e=>{const v=e.target.value.trim();if(v)localStorage.setItem('sh_gemini_key',v);else localStorage.removeItem('sh_gemini_key');$('aiKeyStatus').textContent=v?'Đã lưu khóa trên máy này.':'Chưa có khóa.';});
- $('aiImages').addEventListener('change',e=>{const n=e.target.files.length;$('aiImgInfo').textContent=n?('Đã chọn '+n+' ảnh. Bấm AI đọc đề khi sẵn sàng.'):'Chưa chọn ảnh đề nào. Chọn nhiều ảnh một lần được, xếp đúng thứ tự trang.';});
- $('aiRead').addEventListener('click',aiReadExam);
- $('aiLoadDraft').addEventListener('click',()=>{if(aiLatestDraft){aiDraft=JSON.parse(JSON.stringify(aiLatestDraft.data));aiDraftId=aiLatestDraft.id;aiSyncMeta();renderAiDraft();aiSetStatus('Đã mở nháp gần nhất. Kiểm tra rồi đăng.');}});
- $('aiAddSingle').addEventListener('click',()=>aiAddQuestion({type:'single',q:'',options:['','','',''],answer:'A',answers:[],note:''}));
- $('aiAddTf').addEventListener('click',()=>aiAddQuestion({type:'tf',q:'',options:['','','',''],answer:'',answers:[true,true,true,true],note:''}));
- $('aiAddFill').addEventListener('click',()=>aiAddQuestion({type:'fill',q:'',options:[],answer:'',answers:[],note:''}));
- $('aiSaveDraft').addEventListener('click',async()=>{try{collectAiDraft();await saveAiDraft();aiSetStatus('Đã lưu nháp.');toast('Đã lưu nháp');}catch(e){aiSetStatus(e.message);}});
- $('aiPublish').addEventListener('click',publishAiQuiz);
- $('aiDraftList').addEventListener('click',e=>{const b=e.target.closest('[data-ai-del]');if(!b)return;collectAiDraft();aiDraft.questions.splice(+b.dataset.aiDel,1);renderAiDraft();});
- loadLatestAiDraft();
+function aiFormat(t){
+ return esc(t)
+  .replace(/^#{1,3}\s+(.+)$/gm,'<b>$1</b>')
+  .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+  .replace(/`([^`]+)`/g,'<code>$1</code>');
 }
-async function loadLatestAiDraft(){
- try{ if(!isOwner())return;
-  const snap=await fbDb.ref('quizDrafts').once('value'); const v=snap.val()||{};
-  const arr=Object.keys(v).map(id=>({id,data:v[id]})).filter(x=>x.data&&x.data.questions).sort((a,b)=>(b.data.updatedAt||0)-(a.data.updatedAt||0));
-  if(arr.length){aiLatestDraft=arr[0];const b=$('aiLoadDraft');b.style.display='';b.textContent='📝 Mở nháp gần nhất ('+(arr[0].data.questions.length)+' câu)';}
- }catch(e){}
+function aiAddMsg(role,text){
+ const log=$('aiChatLog');if(!log)return null;
+ if(!aiChatHistory.length&&log.querySelector('.muted'))log.innerHTML='';
+ const div=document.createElement('div');
+ div.className='ai-msg '+(role==='user'?'user':'ai');
+ div.innerHTML=aiFormat(text);
+ log.appendChild(div);log.scrollTop=log.scrollHeight;
+ return div;
 }
-function aiSyncMeta(){
- if(!aiDraft)return;
- $('aiTitle').value=aiDraft.title||'';$('aiSubject').value=aiDraft.subject||subjects[0][1];$('aiCat').value=aiDraft.cat||'KTCK';
- $('aiMinutes').value=aiDraft.minutes||45;$('aiGrade').value=aiDraft.grade||'Lớp 11';
-}
-function aiAddQuestion(q){ if(!aiDraft)aiDraft={title:$('aiTitle').value.trim(),subject:$('aiSubject').value,cat:$('aiCat').value,minutes:+$('aiMinutes').value||45,grade:$('aiGrade').value,questions:[]};
- else collectAiDraft(); aiDraft.questions.push(q); renderAiDraft();
- const cards=document.querySelectorAll('.ai-q'); if(cards.length)cards[cards.length-1].scrollIntoView({behavior:'smooth',block:'center'}); }
-function renderAiDraft(){
- const box=$('aiDraftBox'),list=$('aiDraftList'); if(!aiDraft){box.style.display='none';return;}
- box.style.display='grid';
- const typeName={single:'Trắc nghiệm',tf:'Đúng/Sai',fill:'Trả lời ngắn'};
- list.innerHTML=aiDraft.questions.map((q,i)=>{
-  let body='';
-  if(q.type==='single'){
-   body=q.options.map((o,j)=>'<div style="display:flex;gap:8px;align-items:flex-start"><b style="padding-top:10px">'+'ABCD'[j]+'.</b><textarea class="field ai-opt" rows="2" placeholder="Đáp án '+'ABCD'[j]+'">'+esc(o)+'</textarea></div>').join('')
-    +'<label class="muted" style="font-size:12px">Đáp án đúng</label><select class="field ai-answer">'+'ABCD'.split('').map(L=>'<option value="'+L+'"'+(q.answer===L?' selected':'')+'>'+L+'</option>').join('')+'</select>';
-  }else if(q.type==='tf'){
-   body=q.options.map((o,j)=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px;align-items:start"><textarea class="field ai-opt" rows="2" placeholder="Ý '+'abcd'[j]+')">'+esc(o)+'</textarea><select class="field ai-tf"><option value="1"'+(q.answers[j]?' selected':'')+'>Đúng</option><option value="0"'+(!q.answers[j]?' selected':'')+'>Sai</option></select></div>').join('');
-  }else{
-   body='<label class="muted" style="font-size:12px">Đáp án trả lời ngắn</label><input class="field ai-answer" type="text" value="'+esc(q.answer||'')+'" placeholder="Đáp án đúng">';
-  }
-  return '<div class="ai-q" data-type="'+q.type+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Câu '+(i+1)+' · '+typeName[q.type]+'</b><button type="button" class="btn" data-ai-del="'+i+'" style="padding:6px 12px">Xóa câu</button></div>'
-   +(q.note?'<div style="background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.45);border-radius:12px;padding:9px 11px;font-size:12px">⚠️ AI chưa chắc: '+esc(q.note)+'</div>':'')
-   +'<textarea class="field ai-qtext" rows="3" placeholder="Nội dung câu hỏi">'+esc(q.q)+'</textarea>'+body+'</div>';
- }).join('');
-}
-function collectAiDraft(){
- if(!aiDraft)throw new Error('Chưa có bản nháp nào.');
- aiDraft.title=$('aiTitle').value.trim();aiDraft.subject=$('aiSubject').value;aiDraft.cat=$('aiCat').value;
- aiDraft.minutes=Math.max(5,Math.min(180,+$('aiMinutes').value||45));aiDraft.grade=$('aiGrade').value;
- const cards=[...document.querySelectorAll('.ai-q')];
- if(cards.length)aiDraft.questions=cards.map(card=>{
-  const type=card.dataset.type;
-  return {type,q:card.querySelector('.ai-qtext').value.trim(),
-   options:[...card.querySelectorAll('.ai-opt')].map(x=>x.value.trim()),
-   answer:(card.querySelector('.ai-answer')||{}).value||'',
-   answers:[...card.querySelectorAll('.ai-tf')].map(x=>x.value==='1'),note:''};
- });
- return aiDraft;
-}
-function validateAiDraft(){
- collectAiDraft();
- if(!aiDraft.title)throw new Error('Thiếu tên đề.');
- if(!aiDraft.questions.length)throw new Error('Chưa có câu hỏi nào.');
- for(let i=0;i<aiDraft.questions.length;i++){const q=aiDraft.questions[i];
-  if(!q.q)throw new Error('Câu '+(i+1)+' chưa có nội dung.');
-  if(q.type==='single'&&(q.options.length<4||q.options.some(o=>!o)))throw new Error('Câu '+(i+1)+' thiếu đáp án A B C D.');
-  if(q.type==='tf'&&(!q.options.length||q.options.some(o=>!o)))throw new Error('Câu '+(i+1)+' thiếu ý Đúng/Sai.');
-  if(q.type==='fill'&&!String(q.answer).trim())throw new Error('Câu '+(i+1)+' thiếu đáp án trả lời ngắn.');
- }
-}
-async function saveAiDraft(){
- if(!isOwner())throw new Error('Chỉ acc chủ mới lưu nháp được.');
- if(!aiDraftId)aiDraftId='draft-'+Date.now().toString(36);
- const data=Object.assign({},aiDraft,{updatedAt:Date.now()});
- await fbDb.ref('quizDrafts/'+aiDraftId).set(data);
- aiLatestDraft={id:aiDraftId,data};
-}
-async function publishAiQuiz(){
- if(aiBusy)return;
- try{validateAiDraft();}catch(e){aiSetStatus(e.message);return;}
- if(!isOwner()){aiSetStatus('Chỉ acc chủ mới đăng đề được.');return;}
- aiBusy=true;$('aiPublish').disabled=true;aiSetStatus('Đang đăng đề lên kho...');
- try{
-  const id=aiSlug(aiDraft.title)+'-'+Date.now().toString(36);
-  const questions=aiDraft.questions.map(q=>{
-   if(q.type==='single')return{type:'single',sec:'tn',q:q.q,a:q.options.slice(0,4),correct:Math.max(0,'ABCD'.indexOf(q.answer))};
-   if(q.type==='tf')return{type:'tf',sec:'tn',q:q.q,items:q.options.map((t,j)=>({t,correct:!!q.answers[j]}))};
-   return{type:'fill',sec:'tn',q:q.q,ans:[String(q.answer).trim()]};
-  });
-  const quiz={id,subject:aiDraft.subject,cat:aiDraft.cat,published:true,title:aiDraft.title,minutes:aiDraft.minutes,grade:aiDraft.grade,shuffle:false,
-   sections:[{id:'tn',title:aiDraft.title,short:aiDraft.cat,desc:questions.length+' câu hỏi.',min:aiDraft.minutes,on:true}],questions,createdAt:TS};
-  await fbDb.ref('quizzes/'+id).set(quiz);
-  await saveAiDraft().catch(()=>{});
-  aiSetStatus('Đăng xong: '+aiDraft.title+' · '+questions.length+' câu. Ra thư viện đúng môn '+aiDraft.subject+', mục '+aiDraft.cat+' là thấy.');
-  toast('Đã đăng đề lên kho');
- }catch(e){aiSetStatus('Đăng chưa được: '+(e.message||e));}
- aiBusy=false;$('aiPublish').disabled=false;
+function aiBuildPrompt(question){
+ const history=aiChatHistory.slice(-8).map(m=>(m.role==='user'?'Người dùng: ':'AI: ')+String(m.text).slice(0,2000)).join('\n\n');
+ return 'Bạn là AI trợ học trong StudyHub. Trả lời bằng tiếng Việt, rõ ràng, đúng trọng tâm, dễ đọc trên điện thoại. '
+  +'Nếu là bài tập hoặc trắc nghiệm, nêu đáp án trước rồi giải thích ngắn vì sao. Nếu có ảnh, đọc kỹ ảnh rồi mới trả lời. '
+  +'Chỗ nào mờ hoặc chưa chắc thì nói rõ là chưa chắc, đừng bịa. Hỏi gì đáp đó, không lan man.\n\n'
+  +(history?'Đoạn chat trước:\n'+history+'\n\n':'')
+  +'Câu hỏi mới: '+question;
 }
 function aiFileToJpeg(file){
  return new Promise((resolve,reject)=>{
@@ -2373,16 +2266,14 @@ async function callGemini(key,images,prompt){
   try{
    const data=await aiFetchJson('https://generativelanguage.googleapis.com/v1beta/interactions',{
     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key,'Api-Revision':'2026-05-20'},
-    body:JSON.stringify({model,input:[{type:'text',text:prompt}].concat(images.map(im=>({type:'image',data:im.data,mime_type:im.mime}))),
-     response_format:{type:'text',mime_type:'application/json',schema:AI_SCHEMA}})});
+    body:JSON.stringify({model,input:[{type:'text',text:prompt}].concat(images.map(im=>({type:'image',data:im.data,mime_type:im.mime})))})});
    const text=aiExtractText(data);if(text)return text;throw new Error('AI trả về rỗng.');
   }catch(e){lastErr=e;
    if(e instanceof TypeError||e.status===400){
     try{
      const data=await aiFetchJson('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',{
       method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-      body:JSON.stringify({model,messages:[{role:'user',content:[{type:'text',text:prompt}].concat(images.map(im=>({type:'image_url',image_url:{url:im.dataUrl}})))}],
-       response_format:{type:'json_schema',json_schema:{name:'exam',schema:AI_SCHEMA}}})});
+      body:JSON.stringify({model,messages:[{role:'user',content:[{type:'text',text:prompt}].concat(images.map(im=>({type:'image_url',image_url:{url:im.dataUrl}})))}]})});
      const text=aiExtractText(data);if(text)return text;
     }catch(e2){lastErr=e2;if(e2.status!==404)throw e2;}
    }else if(e.status!==404)throw e;
@@ -2390,66 +2281,56 @@ async function callGemini(key,images,prompt){
  }
  throw lastErr||new Error('Không gọi được AI.');
 }
-async function aiReadExam(){
+async function aiRunChat(){
  if(aiBusy)return;
- const key=($('aiKey').value||'').trim();const files=[...$('aiImages').files];
+ const key=($('aiKey').value||'').trim();
+ const files=[...$('aiImages').files];
+ let question=$('aiQuestion').value.trim();
  if(!key){aiSetStatus('Dán khóa Gemini trước đã. Bấm nút Lấy khóa Gemini miễn phí nếu chưa có.');return;}
- if(!files.length){aiSetStatus('Chọn ảnh đề trước đã.');return;}
- if(files.length>12){aiSetStatus('Chọn tối đa 12 ảnh một lần thôi, chia đề ra đọc từng phần.');return;}
- aiBusy=true;$('aiRead').disabled=true;$('aiRead').textContent='⏳ AI đang đọc...';
+ if(!question&&!files.length){aiSetStatus('Gõ câu hỏi hoặc kèm ảnh trước đã.');return;}
+ if(files.length>6){aiSetStatus('Kèm tối đa 6 ảnh một lần thôi.');return;}
+ if(!question)question='Giải bài trong ảnh này giúp tui, nêu đáp án rồi giải thích ngắn.';
+ aiBusy=true;$('aiRun').disabled=true;$('aiRun').textContent='⏳ Đang chạy...';
+ aiAddMsg('user',question+(files.length?'\n['+files.length+' ảnh kèm theo]':''));
+ const wait=aiAddMsg('ai','Đang nghĩ...');
  try{
-  aiSetStatus('Đang nén '+files.length+' ảnh...');
   const images=[];for(const f of files)images.push(await aiFileToJpeg(f));
-  const meta={title:$('aiTitle').value.trim(),subject:$('aiSubject').value,cat:$('aiCat').value,grade:$('aiGrade').value};
-  const prompt=[
-   'Bạn là trợ lý số hóa đề kiểm tra Việt Nam. Đọc toàn bộ ảnh đề theo đúng thứ tự trang và trích xuất mọi câu hỏi.',
-   'Môn: '+meta.subject+'. Mục: '+meta.cat+'. Lớp: '+meta.grade+'.'+(meta.title?' Tên đề chủ web đặt: '+meta.title+'.':' Hãy đặt title ngắn gọn theo nội dung đề.'),
-   'Quy tắc bắt buộc:',
-   '- Giữ nguyên văn câu hỏi và đáp án, giữ số liệu, đơn vị, công thức viết dạng chữ rõ ràng. Không tự sửa đề, không bịa nội dung bị mờ.',
-   '- Bỏ tiêu đề trường, họ tên, số trang, dòng kẻ. Câu bị cắt qua trang sau thì ghép lại thành một câu.',
-   '- Trắc nghiệm một đáp án: type single, options gồm đúng 4 đáp án theo thứ tự A B C D, bỏ tiền tố A. B. C. D., answer là chữ cái đáp án đúng, answers là mảng rỗng.',
-   '- Đúng/Sai nhiều ý: type tf, q là phần dẫn chung, options là từng ý a b c d bỏ tiền tố, answers là mảng boolean tương ứng từng ý, answer là chuỗi rỗng.',
-   '- Trả lời ngắn hoặc điền khuyết: type fill, options rỗng, answers rỗng, answer là đáp án ngắn gọn.',
-   '- Dấu đáp án trong ảnh: đáp án được khoanh tròn, tô màu, highlight hoặc chữ đỏ là đáp án đúng. Với Đúng/Sai, ý được đánh dấu đúng, highlight hoặc chữ đỏ là true, ý bị đánh dấu sai hoặc không được đánh dấu trong phần đáp án là false.',
-   '- Nếu ảnh không có dấu đáp án, tự giải cẩn thận để chọn đáp án đúng.',
-   '- Chỗ nào mờ, thiếu chữ hoặc không chắc đáp án, ghi ngắn gọn vào note của câu đó. Chắc chắn thì note là chuỗi rỗng.',
-   '- Không bỏ sót câu nào. Trả đúng JSON theo schema.'
-  ].join('\n');
-  aiSetStatus('Đang gửi AI đọc, đề dài có thể mất 30 tới 90 giây. Đừng tắt trang...');
-  const text=await callGemini(key,images,prompt);
-  const clean=text.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
-  const parsed=JSON.parse(clean.slice(clean.indexOf('{'),clean.lastIndexOf('}')+1));
-  const qs=(parsed.questions||[]).map(q=>{
-   const type=['single','tf','fill'].includes(q.type)?q.type:'single';
-   let options=Array.isArray(q.options)?q.options.map(x=>String(x||'')):[];
-   if(type==='single')while(options.length<4)options.push('');
-   if(type==='tf'&&!options.length)options=['','','',''];
-   let answers=Array.isArray(q.answers)?q.answers.map(Boolean):[];
-   if(type==='tf')while(answers.length<options.length)answers.push(true);
-   return{type,q:String(q.q||''),options:options.slice(0,type==='single'?4:8),
-    answer:type==='single'?('ABCD'.includes(String(q.answer||'').toUpperCase())?String(q.answer).toUpperCase():'A'):String(q.answer||''),
-    answers,note:String(q.note||'')};
-  });
-  if(!qs.length)throw new Error('AI không tìm thấy câu hỏi nào trong ảnh. Chụp rõ hơn rồi thử lại.');
-  aiDraft={title:meta.title||String(parsed.title||'Đề ôn tập'),subject:meta.subject,cat:meta.cat,
-   minutes:Math.max(5,Math.min(180,+$('aiMinutes').value||45)),grade:meta.grade,questions:qs};
-  aiDraftId='';aiSyncMeta();renderAiDraft();
-  const unsure=qs.filter(q=>q.note).length;
-  aiSetStatus('AI đọc xong '+qs.length+' câu'+(unsure?(', có '+unsure+' câu chưa chắc cần coi kỹ'):'')+'. Kiểm tra từng câu rồi bấm Đăng đề lên kho.');
-  try{await saveAiDraft();}catch(e){}
-  $('aiDraftBox').scrollIntoView({behavior:'smooth',block:'start'});
+  const answer=(await callGemini(key,images,aiBuildPrompt(question))).trim();
+  if(!answer)throw new Error('AI trả về rỗng.');
+  aiChatHistory.push({role:'user',text:question},{role:'ai',text:answer});
+  if(wait)wait.innerHTML=aiFormat(answer);
+  const log=$('aiChatLog');if(log)log.scrollTop=log.scrollHeight;
+  $('aiQuestion').value='';$('aiImages').value='';
+  $('aiImgInfo').textContent='Chưa kèm ảnh nào. Kèm tối đa 6 ảnh một lần.';
+  aiSetStatus('');
  }catch(e){
+  if(wait)wait.remove();
   let msg=e.message||String(e);
-  if(e.status===400||e.status===403)msg='Khóa Gemini chưa đúng hoặc chưa được phép dùng. Kiểm tra lại khóa. Chi tiết: '+msg;
-  else if(e.status===429)msg='Hết lượt miễn phí tạm thời. Chờ ít phút rồi bấm đọc lại.';
-  else if(e instanceof TypeError)msg='Không kết nối được tới Gemini. Kiểm tra mạng rồi thử lại.';
-  aiSetStatus('Chưa đọc được: '+msg);
+  if(e instanceof TypeError)msg='Không kết nối được tới Gemini. Kiểm tra mạng rồi thử lại.';
+  aiSetStatus('Chưa chạy được: '+msg);
  }
- aiBusy=false;$('aiRead').disabled=false;$('aiRead').textContent='🤖 AI đọc đề';
+ aiBusy=false;$('aiRun').disabled=false;$('aiRun').textContent='Chạy';
+}
+function initAiPanel(){
+ const keyEl=$('aiKey');if(!keyEl||keyEl.dataset.ready)return;keyEl.dataset.ready='1';
+ const key=localStorage.getItem('sh_gemini_key')||'';
+ if(key){keyEl.value=key;$('aiKeyStatus').textContent='Đã lưu khóa trên máy này.';}
+ keyEl.addEventListener('input',e=>{const v=e.target.value.trim();
+  if(v)localStorage.setItem('sh_gemini_key',v);else localStorage.removeItem('sh_gemini_key');
+  $('aiKeyStatus').textContent=v?'Đã lưu khóa trên máy này.':'Chưa có khóa.';});
+ $('aiImages').addEventListener('change',e=>{const n=e.target.files.length;
+  $('aiImgInfo').textContent=n?('Đã kèm '+n+' ảnh. Bấm Chạy khi sẵn sàng.'):'Chưa kèm ảnh nào. Kèm tối đa 6 ảnh một lần.';});
+ $('aiRun').addEventListener('click',aiRunChat);
+ $('aiQuestion').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();aiRunChat();}});
+ $('aiClear').addEventListener('click',()=>{
+  aiChatHistory=[];$('aiQuestion').value='';$('aiImages').value='';
+  $('aiImgInfo').textContent='Chưa kèm ảnh nào. Kèm tối đa 6 ảnh một lần.';
+  $('aiChatLog').innerHTML='<div class="muted" style="font-size:12px">Chưa hỏi gì. Gõ câu hỏi ở dưới rồi bấm Chạy.</div>';
+  aiSetStatus('');});
 }
 initAiPanel();
-
-function renderOwnerQuizzes(){loadLatestAiDraft();
+function renderOwnerQuizzes(){
      const box=$('ownerQuizzesList');if(!box)return;
      box.innerHTML=quizDocs.length?quizDocs.map(d=>
        '<div class="glass" style="padding:10px 12px;border-radius:14px;display:flex;gap:10px;align-items:center">'
@@ -2717,40 +2598,6 @@ function renderOwnerQuizzes(){loadLatestAiDraft();
     }
     initHtmlQuizUpload();
     /* ===== Het nap file HTML ===== */
-   if($('quizJsonFile'))$('quizJsonFile').onchange=async e=>{
-     const f=e.target.files&&e.target.files[0];
-     pendingQuiz=null;$('quizJsonPublish').disabled=true;
-     if(!f)return;
-     try{
-       const q=JSON.parse(await f.text());
-       const n=quizArr(q.questions).length;
-       if(!q.title||!q.subject||!q.cat||!n)throw new Error('thieu');
-       if(!subjects.some(x=>x[1]===q.subject))throw new Error('mon');
-       if(!cats.some(x=>x[0]===q.cat))throw new Error('muc');
-       if(!q.id||!/^[A-Za-z0-9_-]+$/.test(q.id))q.id=quizSlug(q.title)+'-'+Date.now().toString(36);
-       pendingQuiz=q;
-       $('quizJsonInfo').textContent='Sẵn sàng đăng: '+q.title+' · '+q.cat+' · '+q.subject+' · '+n+' câu';
-       $('quizJsonPublish').disabled=false;
-     }catch(err){
-       $('quizJsonInfo').textContent='File này chưa đúng dạng đề JSON, kiểm tra lại nha.';
-     }
-   };
-   if($('quizJsonPublish'))$('quizJsonPublish').onclick=async()=>{
-     if(!isOwner())return toast('Chỉ chủ web mới đăng đề được nha');
-     if(!pendingQuiz)return toast('Chọn file đề JSON trước đã');
-     const btn=$('quizJsonPublish');btn.disabled=true;btn.textContent='⏳ Đang đăng…';
-     try{
-       const data=JSON.parse(JSON.stringify(pendingQuiz));
-       data.published=true;
-       if(!data.createdAt)data.createdAt=TS;
-       data.updatedAt=TS;
-       await fbDb.ref('quizzes/'+data.id).set(data);
-       toast('Đã đăng đề lên kho, trang chủ hiện rồi đó');
-       pendingQuiz=null;$('quizJsonFile').value='';
-       $('quizJsonInfo').textContent='Chưa chọn file đề nào.';
-     }catch(e){toast('Chưa đăng được, kiểm tra Rules mục quizzes nha');}
-     finally{btn.textContent='Đăng đề lên kho';btn.disabled=!pendingQuiz;}
-   };
    if($('docPublish'))$('docPublish').onclick=async()=>{
     if(!isOwner())return toast('Chỉ chủ web mới đăng được nha');
     const title=$('docTitle').value.trim(), url=$('docUrl').value.trim();
