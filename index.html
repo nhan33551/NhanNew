@@ -173,6 +173,10 @@ main.wrap{padding-bottom:104px}
 </div>
 <div id="ownerDocsList" style="display:grid;gap:8px;margin-top:12px"></div>
 </div>
+<div class="panel glass" style="margin-bottom:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><b>🚩 Báo đáp án sai <span id="reportCount"></span></b><span class="muted" style="font-size:12px">Học sinh bấm 🚩 Báo sai trong bài là hiện ở đây</span></div>
+<div id="ownerReportsList" style="display:grid;gap:8px"><div class="muted" style="font-size:13px">Đang tải báo cáo…</div></div>
+</div>
 <div class="owner-stats">
 <div class="stat glass"><strong id="owOnline">0</strong><span class="muted" style="font-size:12px">Đang online</span></div>
 <div class="stat glass"><strong id="owToday">0</strong><span class="muted" style="font-size:12px">Hoạt động hôm nay</span></div>
@@ -278,7 +282,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
   let fbSubject='Trang chủ', fbActivity='Đang ở trang chủ';
   let fbActivitySince=Date.now(), fbOnlineSince=Date.now();
   let fbTimer=null, ownerUnlocked=false, ownerListening=false, blockedListeningUid='';
-  let profilesData={}, presenceData={}, blockedData={};
+  let profilesData={}, presenceData={}, blockedData={}, reportsData={}, knownReportIds=null;
   let ownerLoaded={profiles:false,presence:false}, ownerLoadError='';
 
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -564,6 +568,12 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
         +(ev.blank?' · Bỏ trống '+esc(ev.blank):'')
         +(ev.auto?' · Hết giờ tự nộp':'');
     }
+    if(ev.type==='report_question'){
+      return '🚩 <b>Báo đáp án sai · Câu '+esc(ev.questionNo||'?')+'</b>'+title+subj
+        +(ev.question?'<br>'+esc(ev.question):'')
+        +(ev.correctAnswer?'<br>Đáp án web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b>':'')
+        +(ev.note?'<br>💬 '+esc(ev.note):'');
+    }
     return '• '+esc(ev.activity||ev.type||'Hoạt động')+subj;
   }
   function openPerson(uid){
@@ -641,10 +651,52 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     });
   }
 
+
+  function reportSeenList(){try{return JSON.parse(localStorage.getItem('studyhub-report-seen')||'[]')}catch(e){return[]}}
+  function renderReports(){
+    const box=$('ownerReportsList');if(!box)return;
+    const seen=new Set(reportSeenList());const rows=[];
+    Object.keys(reportsData||{}).forEach(uid=>{
+      const evs=reportsData[uid]||{};
+      Object.keys(evs).forEach(id=>{const ev=evs[id];if(ev&&ev.type==='report_question')rows.push({uid:uid,id:id,ev:ev});});
+    });
+    rows.sort((a,b)=>(b.ev.at||0)-(a.ev.at||0));
+    const ids=new Set(rows.map(r=>r.uid+'/'+r.id));
+    if(knownReportIds){
+      const fresh=rows.filter(r=>!knownReportIds.has(r.uid+'/'+r.id));
+      if(fresh.length)toast('🚩 Có '+fresh.length+' báo đáp án sai mới, vô Cập nhật đề cương coi nha');
+    }
+    knownReportIds=ids;
+    const open=rows.filter(r=>!seen.has(r.uid+'/'+r.id));
+    const cnt=$('reportCount');if(cnt)cnt.textContent=open.length?'('+open.length+' chưa xem)':'';
+    const dock=$('ownerDockBtn');
+    if(dock&&isOwner())dock.textContent='📝 Cập nhật đề cương'+(open.length?' 🚩'+open.length:'');
+    if(!open.length){
+      box.innerHTML='<div class="muted" style="font-size:13px">Chưa có báo cáo nào chưa xem. Có bạn bấm 🚩 Báo sai trong bài là nó nhảy vô đây liền.</div>';
+      return;
+    }
+    box.innerHTML=open.slice(0,30).map(r=>{
+      const ev=r.ev;
+      return '<div class="glass" style="padding:11px 12px;border-radius:14px">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">🚩 Câu '+esc(ev.questionNo||'?')+' · '+esc(ev.subject||'')+'</b><span class="muted" style="font-size:11px">'+esc(fmtDateTime(ev.at))+'</span></div>'
+      +'<div class="muted" style="font-size:12px;margin:3px 0">'+esc(ev.name||'')+' · Lớp '+esc(ev.className||'?')+' · '+esc(ev.title||'')+'</div>'
+      +'<div style="font-size:13px;line-height:1.5">'+esc(ev.question||'')+'</div>'
+      +(ev.correctAnswer?'<div style="font-size:12px;margin-top:5px">Đáp án web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b></div>':'')
+      +(ev.selectedAnswer?'<div class="muted" style="font-size:12px">Bạn đó đã chọn: '+esc(ev.selectedAnswer)+'</div>':'')
+      +(ev.note?'<div style="font-size:13px;margin-top:5px;background:rgba(225,29,72,.08);padding:8px 10px;border-radius:10px">💬 '+esc(ev.note)+'</div>':'')
+      +'<div style="display:flex;gap:8px;margin-top:9px"><button type="button" class="btn" data-report-seen="'+r.uid+'/'+r.id+'" style="padding:6px 12px">Đã xem</button><button type="button" class="btn" data-report-person="'+r.uid+'" style="padding:6px 12px">Xem bạn này</button></div></div>';
+    }).join('');
+    box.querySelectorAll('[data-report-seen]').forEach(b=>b.onclick=()=>{
+      const s=reportSeenList();s.push(b.dataset.reportSeen);
+      localStorage.setItem('studyhub-report-seen',JSON.stringify(s.slice(-500)));
+      renderReports();
+    });
+    box.querySelectorAll('[data-report-person]').forEach(b=>b.onclick=()=>openPerson(b.dataset.reportPerson));
+  }
   function startOwnerListeners(force){
     if(ownerListening&&!force)return;
     if(force){
-      try{fbDb.ref('profiles').off();fbDb.ref('presence').off();fbDb.ref('blocked').off();}catch(e){}
+      try{fbDb.ref('profiles').off();fbDb.ref('presence').off();fbDb.ref('blocked').off();fbDb.ref('history').off();}catch(e){}
     }
     ownerListening=true;
     ownerLoaded={profiles:false,presence:false};
@@ -653,6 +705,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     fbDb.ref('profiles').on('value',snap=>{profilesData=snap.val()||{};ownerLoaded.profiles=true;ownerLoadError='';renderOwner();},onErr);
     fbDb.ref('presence').on('value',snap=>{presenceData=snap.val()||{};ownerLoaded.presence=true;ownerLoadError='';renderOwner();},onErr);
     fbDb.ref('blocked').on('value',snap=>{blockedData=snap.val()||{};renderOwner();},()=>{});
+    fbDb.ref('history').on('value',snap=>{reportsData=snap.val()||{};renderReports();},()=>{});
     startLiveClock();
   }
 
@@ -943,7 +996,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     }
   }catch(e){}
   var subjectMap=[['cong-nghe','Công Nghệ'],['quoc-phong','Quốc Phòng'],['lich-su','Sử'],['tieng-anh','Tiếng Anh'],['dia-li','Địa'],['dia-ly','Địa'],['hoa-hoc','Hoá'],['vat-li','Lí'],['vat-ly','Lí'],['ngu-van','Văn'],['toan','Toán']];
-  function catOf(name){var n=name.toLowerCase();if(n.indexOf('kttx')>-1||n.indexOf('thuong-xuyen')>-1)return 'KTTX';if(n.indexOf('ktgk')>-1||n.indexOf('giua-ki')>-1||n.indexOf('giua-ky')>-1)return 'KTGK';return 'KTCK';}
+  function catOf(name){var n=name.toLowerCase();if(n.indexOf('kttx')>-1||n.indexOf('thuong-xuyen')>-1)return 'KTTX';if(n.indexOf('ktgk')>-1||n.indexOf('giua-ki')>-1||n.indexOf('giua-ky')>-1)return 'KTGK';if(n.indexOf('ktck')>-1||n.indexOf('cuoi-ki')>-1||n.indexOf('cuoi-ky')>-1)return 'KTCK';return 'KTCK';}
   var wordMap={'trac':'Trắc','nghiem':'nghiệm','cong':'Công','nghe':'Nghệ','lich':'Lịch','su':'sử','tieng':'Tiếng','anh':'Anh','dia':'Địa','li':'lí','ly':'lí','hoa':'Hóa','hoc':'học','vat':'Vật','ngu':'Ngữ','van':'văn','toan':'Toán','on':'Ôn','tap':'tập','de':'Đề','cuong':'cương','cuoi':'cuối','ki':'kì','ky':'kì','quoc':'Quốc','phong':'Phòng'};
   function pretty(name){
     return name.replace(/\.[^.]+$/,'').split(/[-_]+/).filter(function(w){return ['kttx','ktgk','ktck'].indexOf(w.toLowerCase())<0}).map(function(w){
@@ -951,8 +1004,17 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     }).join(' ');
   }
   function subjectOf(name){
-    var n=name.toLowerCase();
-    for(var i=0;i<subjectMap.length;i++)if(n.indexOf(subjectMap[i][0])>-1)return subjectMap[i][1];
+    var t=name.toLowerCase().split(/[^a-z0-9]+/);
+    function has(w){return t.indexOf(w)>-1}
+    if(has('cong')&&has('nghe'))return 'Công Nghệ';
+    if(has('quoc')&&has('phong'))return 'Quốc Phòng';
+    if(has('lich')||has('su'))return 'Sử';
+    if(has('tieng')||has('anh'))return 'Tiếng Anh';
+    if(has('dia'))return 'Địa';
+    if(has('hoa'))return 'Hoá';
+    if(has('vat')||has('li')||has('ly'))return 'Lí';
+    if(has('ngu')||has('van'))return 'Văn';
+    if(has('toan'))return 'Toán';
     return 'Công Nghệ';
   }
   function gradeOf(name){

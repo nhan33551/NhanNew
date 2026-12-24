@@ -816,6 +816,7 @@ function startExam(only,retry){
     if(!opts.shuffleA||q.type==="fill"||lockedQ(q))return null;
     return shuffle((q.type==="tf"?q.items:q.a).map((_,j)=>j))});
   const lim=limitFor(ord);
+  try{window.__shReport&&window.__shReport({type:'start',subject:window.__shSubject||'',title:EXAM.title,retry:!!retry});}catch(e){}
   begin({order:ord,perms:pm,limit:lim,deadline:Date.now()+lim*1000,one:opts.one,retry:!!retry});
 }
 function resumeExam(){
@@ -901,7 +902,7 @@ function render(){
     if(sc)lastSec=q.sec;
     return banner+`<div class="q" id="q${i}" data-s="" style="--d:${Math.min(i,8)}">
       <div class="q-top"><span class="q-no">Câu ${i+1}<span class="of"> / ${Q.length}</span></span><span class="pill p-blue">${esc(sc?sc.short:LABEL[q.type])}</span><span class="pill hidden" id="res${i}"></span>
-        <button class="flagb" id="fl${i}" onclick="flagQ(${i})" aria-label="Đánh dấu xem lại">${ic("bookmark",18)}</button></div>
+        <button type="button" class="reportb" id="rp${i}" onclick="reportQ(${i})" title="Báo đáp án sai" style="margin-left:auto;border:0;border-radius:999px;padding:7px 11px;background:#fff1f2;color:#e11d48;font-weight:800;font-size:12px;cursor:pointer">🚩 Báo sai</button><button class="flagb" id="fl${i}" onclick="flagQ(${i})" aria-label="Đánh dấu xem lại">${ic("bookmark",18)}</button></div>
       ${passHTML(q,seen)}<h4>${fx(esc(q.q)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</h4>${q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:""}${q.tbl?tblH(q.tbl):""}${imgsHTML(q)}${hint?`<div class="hint">${hint}</div>`:""}<div class="group">${body}</div><div id="note${i}"></div></div>`;
   }).join("");
   $("nav").innerHTML=navHTML();
@@ -996,6 +997,52 @@ function fillKey(e,i){
   const n=$("f"+(i+1));if(n&&!n.disabled){n.focus();n.scrollIntoView({block:"center",behavior:"smooth"})}else e.target.blur();
 }
 function flagQ(i){flags[i]=!flags[i];$("fl"+i).classList.toggle("on",flags[i]);buzz();refreshNav();persist()}
+
+function reportAnsText(q,a,isCorrect){
+  if(q.type==="single"){
+    const j=isCorrect?q.correct:a;
+    return j===null||j===undefined?"Chưa chọn":L[j]+". "+q.a[j];
+  }
+  if(q.type==="multi"){
+    const arr=isCorrect?q.correct:(a||[]);
+    return arr.length?arr.map(j=>L[j]+". "+q.a[j]).join(" | "):"Chưa chọn";
+  }
+  if(q.type==="fill")return isCorrect?(q.ans||[]).join(" / "):(a||"Chưa điền");
+  return q.items.map((it,k)=>{
+    const v=isCorrect?it.correct:(a?a[k]:null);
+    return "abcdefgh"[k]+") "+it.t+" → "+(v===null||v===undefined?"chưa chọn":v?"Đúng":"Sai");
+  }).join(" | ");
+}
+async function reportQ(i){
+  const q=Q[i];if(!q)return;
+  const note=prompt("Câu "+(i+1)+" sai chỗ nào?\nGhi ngắn gọn đáp án bạn nghĩ đúng, hoặc để trống rồi bấm OK để gửi báo cáo.","");
+  if(note===null)return;
+  const btn=$("rp"+i);
+  if(btn){btn.disabled=true;btn.textContent="⏳ Đang gửi…";}
+  let ok=false;
+  try{
+    ok=window.__shReport?await window.__shReport({
+      type:"report_question",
+      subject:window.__shSubject||"",
+      title:EXAM.title,
+      activity:"Báo đáp án sai",
+      questionNo:i+1,
+      originalNo:(q.idx===undefined?i:q.idx)+1,
+      question:String(q.q||"").slice(0,1000),
+      correctAnswer:reportAnsText(q,ans[i],true).slice(0,1000),
+      selectedAnswer:reportAnsText(q,ans[i],false).slice(0,1000),
+      note:String(note||"").trim().slice(0,500),
+      url:location.pathname.split("/").pop()
+    }):false;
+  }catch(e){ok=false;}
+  if(ok){
+    if(btn)btn.textContent="✅ Đã báo";
+    alert("Đã gửi báo cáo câu "+(i+1)+" cho chủ web rồi nha. Cảm ơn bạn!");
+  }else{
+    if(btn){btn.disabled=false;btn.textContent="🚩 Báo sai";}
+    alert("Chưa gửi được báo cáo. Kiểm tra mạng, đăng nhập StudyHub rồi thử lại nha.");
+  }
+}
 function answered(i){return isDone(Q[i].type,ans[i])}
 function touch(i){refreshNav();updateProg();persist()}
 function updateProg(){
@@ -1090,6 +1137,7 @@ function submit(auto){
     h.unshift({name:student,date:Date.now(),score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,spent,retry:isRetry,
       d:{sig:sigOf(),order,perms,ans,limit}});
     saveHist(h);
+    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,spent:spent,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry});}catch(e){}
   }
 
   const verdict=score>=9?"Xuất sắc!":score>=8?"Rất tốt!":score>=6.5?"Khá tốt":score>=5?"Đạt, cố thêm chút nữa nhé":"Cần ôn lại thêm";
@@ -1331,6 +1379,18 @@ renderHome();hydrate();
   var db = firebase.database();
   var TS = firebase.database.ServerValue.TIMESTAMP;
   var uid = null, email = "", profile = null, heartbeat = null;
+  window.__shSubject = SUBJECT;
+  window.__shReport = function(data){
+    if (!uid) return Promise.resolve(false);
+    try{
+      return db.ref("history/" + uid).push(Object.assign({
+        at: TS,
+        name: (profile && profile.name) || email.split("@")[0],
+        className: (profile && profile.className) || "?",
+        email: email
+      }, data || {})).then(function(){return true;}).catch(function(){return false;});
+    }catch(e){return Promise.resolve(false);}
+  };
 
   function sendPresence(){
     if (!uid) return;
@@ -1353,9 +1413,11 @@ renderHome();hydrate();
       show("🔒", "Chưa đăng nhập", "Đăng nhập StudyHub trước rồi mới làm bài được nha.", true);
       return;
     }
+    var firstAuth = uid !== user.uid;
     uid = user.uid;
     email = (user.email || "").toLowerCase();
     sendPresence();
+    if (firstAuth) window.__shReport({type:"enter_quiz", subject:SUBJECT, title:document.title, activity:ACTIVITY});
     clearInterval(heartbeat);
     heartbeat = setInterval(sendPresence, 10000);
     try{ db.ref("presence/" + uid).onDisconnect().update({lastSeen: TS}); }catch(e){}
