@@ -298,7 +298,10 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
 
   const banner=document.createElement('div');
   banner.id='fbBlockedBanner';
-  banner.textContent='Tài khoản của bạn đang bị tạm khóa phần làm bài tập.';
+  banner.innerHTML='⛔ Đang bị tạm khóa<br><span style="font-weight:600">Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....</span>'
+    +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">'
+    +'<a href="https://m.me/thanh.nhan.405547" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:999px;background:#fff;color:#0068ff;font-weight:850;text-decoration:none">💬 Messenger</a>'
+    +'</div>';
   document.body.appendChild(banner);
 
   function setOwnerDock(){
@@ -801,7 +804,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
         const v=snap.val();
         fbBlocked=v===true||(v&&v.blocked===true);
         banner.style.display=fbBlocked?'block':'none';
-        if(fbBlocked)toast('Tài khoản đang bị tạm khóa phần làm bài tập');
+        if(fbBlocked)toast('Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....');
       });
     }
     if(isOwner())startOwnerListeners(true);
@@ -970,7 +973,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     if(!fbUser||!fbProfile)return;
     if(fbBlocked&&(sub||doc||pomo)){
       e.preventDefault(); e.stopPropagation();
-      toast('Tài khoản đang bị tạm khóa phần làm bài tập');
+      toast('Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....');
       return;
     }
     if(sub)setFbActivity(sub.dataset.sub,'Đang xem môn '+sub.dataset.sub);
