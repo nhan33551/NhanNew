@@ -168,7 +168,7 @@ aside .btn{margin-top:10px}
 .q.locked .seg{pointer-events:none}
 .tf.right{background:var(--green-t)}.tf.bad{background:var(--red-t)}
 .tf-ans{width:100%;font-size:13px;font-weight:500;margin-top:2px}
-.note{display:flex;gap:10px;margin:10px 4px 0;padding:12px 14px;background:var(--card);border-radius:14px;font-size:14px;color:var(--sub);box-shadow:var(--sh1)}
+.note>span{white-space:pre-line} .note{display:flex;gap:10px;margin:10px 4px 0;padding:12px 14px;background:var(--card);border-radius:14px;font-size:14px;color:var(--sub);box-shadow:var(--sh1)}
 .note svg{color:var(--orange);margin-top:1px}
 .pager{display:flex;gap:10px;margin:4px 0 12px}
 .pager .btn{flex:1;height:50px}
@@ -1093,7 +1093,7 @@ function submit(auto){
         info.textContent=(v===null?"Chưa chọn":right?"Chính xác":"Chưa đúng")+" · Đáp án: "+(it.correct?"Đúng":"Sai");
       });
     }
-    if(q.note)$("note"+i).innerHTML='<div class="note">'+ic("bulb",18)+'<span>'+fx(esc(q.note))+'</span></div>';
+    if(q.note)$("note"+i).innerHTML='<div class="note">'+ic("bulb",18)+'<span>'+(/^(lời giải|giải thích)\s*:/i.test(String(q.note).trim())?'':'<b>Lời giải:</b> ')+fx(esc(q.note))+'</span></div>';
   });
 
   const score=Math.round(pts/Q.length*1000)/100;

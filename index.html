@@ -250,20 +250,6 @@ button,input,select,a{touch-action:manipulation}
 }
 
 /* owner-pass-effect */
-.owner-pass-msg{display:none;white-space:pre-line;color:#ef4444;font-weight:850;text-align:center;
- margin:10px 0 12px;line-height:1.55;font-size:16px;padding:11px 12px;
- border-radius:13px;background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.45)}
-.owner-pass-msg.show{display:block}
-#ownerPass.pass-wrong{border-color:#ef4444!important;color:#ef4444;
- box-shadow:0 0 0 3px rgba(239,68,68,.28)}
-@keyframes ownerShake{
- 10%,90%{transform:translateX(-1px)}
- 20%,80%{transform:translateX(2px)}
- 30%,50%,70%{transform:translateX(-5px)}
- 40%,60%{transform:translateX(5px)}
-}
-#ownerModal .dialog.shake{animation:ownerShake .45s ease}
-
 /* guest-first-register-fix */
 #authSwitch{min-height:48px;padding:10px 14px;border-radius:12px;
   background:rgba(79,124,255,.14);border:1px solid rgba(79,124,255,.45);
@@ -403,8 +389,8 @@ main.wrap{padding-bottom:104px}
 <section class="view" id="libraryView"><div class="section-head"><div><div class="eyebrow">BÀI ÔN TẬP</div><h2>Bài ôn tập</h2><p>Tìm kiếm bài ôn theo nhu cầu</p></div></div><div class="toolbar glass"><input class="field" id="query" placeholder="Tìm tên bài, môn học..."></div><div class="filters" id="catFilters"></div><div id="libraryDocs"></div></section>
 <section class="view" id="studyView"><div class="section-head"><div><div class="eyebrow">MY LEARNING</div><h2>Không gian học tập</h2><p>Theo dõi mục tiêu và duy trì thói quen học tập</p></div></div><div class="personal-grid"><div class="panel glass"><b>🎯 Mục tiêu hôm nay</b><p class="muted" style="font-size:12px">Hoàn thành 2 đề hoặc tài liệu</p><div style="display:flex;justify-content:space-between;margin-top:14px"><strong id="goalValue">0 / 2</strong><button class="link" id="editGoal">Chỉnh sửa</button></div><div class="progressbar"><i id="goalBar"></i></div></div><div class="panel glass"><b>⏱ Pomodoro</b><div style="font-size:34px;font-weight:800;margin:8px 0" id="clock">25:00</div><button class="btn primary" id="pomo">Bắt đầu tập trung</button><button class="btn" id="resetPomo">Đặt lại</button></div><div class="panel glass"><b>📈 Tiến độ học tập</b><div style="display:flex;gap:22px;margin-top:14px"><div><strong id="completed">0</strong><div class="muted" style="font-size:11px">Đã hoàn thành</div></div><div><strong id="minutes">0p</strong><div class="muted" style="font-size:11px">Thời gian học</div></div><div><strong id="streak">0</strong><div class="muted" style="font-size:11px">Ngày liên tiếp</div></div></div></div><div class="panel glass"><b>⭐ Tài liệu yêu thích</b><p class="muted" style="font-size:12px">Lưu lại nội dung muốn học sau.</p><div id="favorites" class="muted" style="font-size:12px;margin-top:10px">Chưa có tài liệu yêu thích.</div></div></div><div class="notice" id="accountNotice">Đăng nhập để vào học.</div></section>
 <section class="view" id="ownerView">
-<div class="section-head"><div><div class="eyebrow">ĐỀ CƯƠNG</div><h2>Cập nhật đề cương</h2><p>Bấm vô avatar của ai là xem tất tần tật của người đó.</p></div>
-<button class="btn" id="ownerLogout">Thoát</button></div>
+<div class="section-head"><div><div class="eyebrow">ĐỀ CƯƠNG</div><h2>Cập nhật đề cương</h2><p>🔒 Chỉ tài khoản chủ web mới thấy khu này. Bấm vô avatar của ai là xem tất tần tật của người đó.</p></div>
+<button class="btn" id="ownerLogout">Về trang chủ</button></div>
 <div class="panel glass" style="margin-bottom:12px">
 <b>📝 Đăng đề cương mới</b>
 <p class="muted" style="font-size:12px;margin:4px 0 10px">Điền mục, môn, tên bài với link file rồi bấm Đăng lên là học sinh thấy liền, mục đó có chữ <b>NEW</b> kèm ngày giờ. File bài mới thì quăng lên GitHub trước rồi dán tên file vô đây, hoặc dán link Drive.</p>
@@ -437,6 +423,8 @@ main.wrap{padding-bottom:104px}
 <select class="field" id="htmlQuizGrade" style="min-width:0"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select>
 </div>
 <div class="muted" id="htmlQuizMeta" style="font-size:12px"></div>
+<label style="display:flex;gap:9px;align-items:flex-start;background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.4);border-radius:13px;padding:10px 12px;cursor:pointer"><input type="checkbox" id="htmlQuizAiExplain" checked style="width:19px;height:19px;margin-top:1px;flex:0 0 19px"><span style="font-size:13px;line-height:1.45"><b>🤖 AI tạo lời giải sẵn cho từng câu</b><br><span class="muted">Dùng khóa Gemini ở mục AI bên dưới, tạo 1 lần lúc đăng rồi lưu vô đề. Học sinh nộp bài xong là xem lời giải miễn phí, không cần khóa riêng. Câu nào đã có lời giải sẵn thì giữ nguyên.</span></span></label>
+<div class="muted" id="htmlQuizExplainStatus" style="font-size:12px"></div>
 <button type="button" class="btn primary" id="htmlQuizPublish" style="width:100%;min-width:0">Đăng lên kho, có báo sai + thách đấu</button>
 </div>
 </div>
@@ -476,8 +464,7 @@ main.wrap{padding-bottom:104px}
 <div class="panel glass" id="personDetail" style="display:none;margin-bottom:12px"></div>
 </section>
 </main>
-<nav class="dock glass"><button class="active" data-go="home"><span class="dock-ic">⌂</span><span class="dock-label">Trang chủ</span></button><button data-go="study"><span class="dock-ic">◷</span><span class="dock-label">Học tập</span></button><button data-go="owner" id="ownerDockBtn"><span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span></button></nav><div class="toast" id="toast"></div><div class="modal" id="ownerModal"><div class="dialog glass" style="background:var(--bg)"><div class="eyebrow">ĐỀ CƯƠNG</div><h2>Cập nhật đề cương</h2><p class="muted" style="font-size:13px">Nhập mật khẩu để tiếp tục.</p><div id="ownerPassMsg" class="owner-pass-msg show">Tìm Kiếm Gì Ở Đây Thế Bạn<br>Sao Không Học</div><div class="formrow"><label>Mật khẩu</label><input id="ownerPass" type="password" placeholder="••••••••" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="dialog-actions"><button class="btn" data-close="ownerModal">Hủy</button><button class="btn primary" id="ownerUnlock">Vào</button></div><div class="notice">Không phận sự miễn vào.</div></div></div>
-<div class="modal" id="loginModal"><div class="dialog"><div class="auth-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow" id="authEyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" id="authCloseBtn" data-close="loginModal" aria-label="Đóng" title="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" id="authActions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><div id="avatarBox" class="avatar-box" style="display:none">
+<nav class="dock glass"><button class="active" data-go="home"><span class="dock-ic">⌂</span><span class="dock-label">Trang chủ</span></button><button data-go="study"><span class="dock-ic">◷</span><span class="dock-label">Học tập</span></button><button data-go="owner" id="ownerDockBtn" style="display:none"><span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span></button></nav><div class="toast" id="toast"></div><div class="modal" id="loginModal"><div class="dialog"><div class="auth-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow" id="authEyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" id="authCloseBtn" data-close="loginModal" aria-label="Đóng" title="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" id="authActions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><div id="avatarBox" class="avatar-box" style="display:none">
 <div class="avatar-head"><span id="avatarPreview"></span><div><b style="font-size:18px">Đổi avatar</b><div class="muted" id="avatarFrameName" style="font-size:12px;margin-top:3px">Chưa đeo viền</div></div></div>
 <div class="avatar-main-actions">
 <button class="btn primary" id="avatarUploadBtn" type="button">📷 Tải ảnh lên</button>
@@ -529,10 +516,9 @@ function renderLibrary(){renderCatFilters();let q=($('query').value||'').toLower
 function renderAdmin(){if(!$('adminDocs'))return;$('adminDocs').innerHTML=docs.map((d,i)=>`<article class="doc glass"><div class="doc-top"><div class="fileicon">${d.icon||fileIcon(d.type)}</div><span class="tag">${d.cat||'KTCK'}</span></div><h3>${d.title}</h3><p>${d.subject} · ${d.grade}</p><div class="doc-foot"><span>Bản xem thử</span><button class="link" data-del="${i}">Xóa</button></div></article>`).join('');$('adminDocs').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{docs.splice(+b.dataset.del,1);renderAll();toast('Đã xóa khỏi bản xem thử')})}
 function renderStudy(){$('goalValue').textContent=completed+' / '+goal;$('goalBar').style.width=Math.min(100,completed/goal*100)+'%';$('completed').textContent=completed;$('minutes').textContent=minutes+'p';$('favorites').textContent=favs.size?[...favs].join(' · '):'Chưa có tài liệu yêu thích.';saveUserData()}
 function renderAll(){renderHomeCats();renderLibrary();renderAdmin();renderStudy();if($('totalDocs'))$('totalDocs').textContent=docs.length}
-function go(name){if(!currentUser){requireAuth();return}if(name==='owner'){if(!sessionStorage.getItem('studyhub-owner')){openOwnerGate();return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('ownerView').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go==='owner'));renderOwner();window.scrollTo({top:0,behavior:'auto'});return}if(name!=='home'&&name!=='study'&&name!=='library')name='home';document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(name+'View').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'auto'});heartbeat();}
+function go(name){if(!currentUser){requireAuth();return}if(name==='owner'){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('ownerView').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go==='owner'));renderOwner();window.scrollTo({top:0,behavior:'auto'});return}if(name!=='home'&&name!=='study'&&name!=='library')name='home';document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(name+'View').classList.add('active');document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'auto'});heartbeat();}
 
 /* ===== OWNER + PRESENCE ===== */
-const OWNER_PASSWORD='nhan3042010';
 let presenceTimer=null;
 function avatarColor(seed){const colors=['#6c4dff','#00b4a0','#f59e0b','#ef4444','#3b82f6','#ec4899'];let h=0;for(let i=0;i<seed.length;i++)h=seed.charCodeAt(i)+((h<<5)-h);return colors[Math.abs(h)%colors.length]}
 function initials(name){return (name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
@@ -542,15 +528,15 @@ function readActivity(){try{return JSON.parse(localStorage.getItem('studyhub-act
 function pushActivity(text){const log=readActivity();log.unshift({t:Date.now(),text});localStorage.setItem('studyhub-activity',JSON.stringify(log.slice(0,80)))}
 function currentSubjectGuess(){const active=document.querySelector('.view.active');if(active&&active.id==='studyView')return 'Khu vực Học tập';if(active&&active.id==='homeView')return 'Trang chủ';return 'StudyHub'}
 function heartbeat(){if(!currentUser)return;const users=readUsers();const name=users[currentUser]?.name||currentUser.split('@')[0];const map=readPresence();const prev=map[currentUser]||{};const subj=currentSubjectGuess();map[currentUser]={email:currentUser,name,subject:subj,activitySince:(prev.subject===subj&&prev.activitySince)?prev.activitySince:Date.now(),page:document.querySelector('.view.active')?.id||'',lastSeen:Date.now(),ua:navigator.userAgent.slice(0,60)};writePresence(map)}
-function startPresence(){heartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(heartbeat,5000);window.addEventListener('storage',()=>{if(sessionStorage.getItem('studyhub-owner'))renderOwner()})}
+function startPresence(){heartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(heartbeat,5000);window.addEventListener('storage',()=>{renderOwner()})}
 function stopPresence(){clearInterval(presenceTimer);if(!currentUser)return;const map=readPresence();if(map[currentUser]){map[currentUser].lastSeen=0;writePresence(map)}}
-function openOwnerGate(){$('ownerModal').classList.add('open');$('ownerPass').value='';setTimeout(()=>$('ownerPass').focus(),100)}
-function updateAccountButton(){const btn=$('account');if(!btn)return;const users=readUsers();if(currentUser){const name=users[currentUser]?.name||currentUser.split('@')[0];btn.className='user-chip';btn.innerHTML=`<span class="avatar" style="background:${avatarColor(currentUser)}">${initials(name)}<i class="dot" title="Online"></i></span><span class="label">${name}</span>`;$('ownerDockBtn')&&($('ownerDockBtn').style.display='inline-flex')}else{btn.className='btn';btn.innerHTML='👤 <span class="label">Đăng nhập / Đăng ký</span>';$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}const notice=$('accountNotice');if(notice)notice.textContent=currentUser?'Đã đăng nhập.':'Đăng nhập để vào học.'}
+function openOwnerGate(){}
+function updateAccountButton(){const btn=$('account');if(!btn)return;const users=readUsers();if(currentUser){const name=users[currentUser]?.name||currentUser.split('@')[0];btn.className='user-chip';btn.innerHTML=`<span class="avatar" style="background:${avatarColor(currentUser)}">${initials(name)}<i class="dot" title="Online"></i></span><span class="label">${name}</span>`;$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}else{btn.className='btn';btn.innerHTML='👤 <span class="label">Đăng nhập / Đăng ký</span>';$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}const notice=$('accountNotice');if(notice)notice.textContent=currentUser?'Đã đăng nhập.':'Đăng nhập để vào học.'}
 const fmtClock=ts=>{if(!ts)return 'chưa rõ';const d=new Date(ts);const p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
 const fmtDur=ms=>{const sec=Math.max(0,Math.floor((ms||0)/1000));const p=n=>String(n).padStart(2,'0');return p(Math.floor(sec/3600))+':'+p(Math.floor(sec%3600/60))+':'+p(sec%60)};
 const readLocalBlocked=()=>{try{return JSON.parse(localStorage.getItem('studyhub-blocked-local')||'{}')}catch{return {}}};
 const writeLocalBlocked=m=>localStorage.setItem('studyhub-blocked-local',JSON.stringify(m));
-function renderOwner(){if(!sessionStorage.getItem('studyhub-owner'))return;const map=readPresence();const now=Date.now();const entries=Object.values(map).sort((a,b)=>b.lastSeen-a.lastSeen);const online=entries.filter(e=>now-e.lastSeen<60000);const todayStart=new Date();todayStart.setHours(0,0,0,0);const today=entries.filter(e=>e.lastSeen>=todayStart.getTime()).length;const accounts=Object.keys(readUsers()).length;$('owOnline').textContent=online.length;$('owToday').textContent=today;$('owAccounts').textContent=accounts;const list=$('onlineList');if(!entries.length){list.innerHTML='<div class="muted" style="font-size:13px">Chưa có ai online.</div>'}else{list.innerHTML=entries.map(e=>{const on=now-e.lastSeen<60000;const ago=Math.max(0,Math.round((now-e.lastSeen)/1000));const agoText=on?'Vừa xong':(ago<3600?(Math.floor(ago/60)+' phút trước'):(Math.floor(ago/3600)+' giờ trước'));const since=e.activitySince||e.lastSeen||0;const blocked=!!readLocalBlocked()[e.email];return `<div class="online-card glass"><span class="avatar" style="background:${avatarColor(e.email||e.name)};width:52px;height:52px;font-size:19px">${initials(e.name)}<i class="dot ${on?'':'off'}"></i></span><div class="meta"><b>${e.name||e.email}${blocked?' · ⛔':''}</b><span style="display:block">${on?(e.subject||'—'):('Hoạt động '+agoText)}</span></div><span class="${on?'badge-live':'badge-idle'}">${on?'Online':'Offline'}</span>${e.email===currentUser?'':`<button type="button" class="btn fb-block-btn" data-local-block="${e.email}" style="width:auto;min-height:40px;padding:8px 14px">${blocked?'Bỏ chặn':'Chặn'}</button>`}</div>`}).join('')}list.querySelectorAll('[data-local-block]').forEach(btn=>{btn.onclick=()=>{const m=readLocalBlocked();const em=btn.dataset.localBlock;m[em]=!m[em];writeLocalBlocked(m);toast(m[em]?'Đã chặn làm bài':'Đã bỏ chặn');renderOwner()}});const log=readActivity();if($('activityLog'))$('activityLog').innerHTML=log.length?log.slice(0,20).map(x=>`<div>• ${new Date(x.t).toLocaleString('vi-VN')} — ${x.text}</div>`).join(''):'Chưa có hoạt động.';$('ownerDockBtn')&&($('ownerDockBtn').style.display='inline-flex')}
+function renderOwner(){return;const map=readPresence();const now=Date.now();const entries=Object.values(map).sort((a,b)=>b.lastSeen-a.lastSeen);const online=entries.filter(e=>now-e.lastSeen<60000);const todayStart=new Date();todayStart.setHours(0,0,0,0);const today=entries.filter(e=>e.lastSeen>=todayStart.getTime()).length;const accounts=Object.keys(readUsers()).length;$('owOnline').textContent=online.length;$('owToday').textContent=today;$('owAccounts').textContent=accounts;const list=$('onlineList');if(!entries.length){list.innerHTML='<div class="muted" style="font-size:13px">Chưa có ai online.</div>'}else{list.innerHTML=entries.map(e=>{const on=now-e.lastSeen<60000;const ago=Math.max(0,Math.round((now-e.lastSeen)/1000));const agoText=on?'Vừa xong':(ago<3600?(Math.floor(ago/60)+' phút trước'):(Math.floor(ago/3600)+' giờ trước'));const since=e.activitySince||e.lastSeen||0;const blocked=!!readLocalBlocked()[e.email];return `<div class="online-card glass"><span class="avatar" style="background:${avatarColor(e.email||e.name)};width:52px;height:52px;font-size:19px">${initials(e.name)}<i class="dot ${on?'':'off'}"></i></span><div class="meta"><b>${e.name||e.email}${blocked?' · ⛔':''}</b><span style="display:block">${on?(e.subject||'—'):('Hoạt động '+agoText)}</span></div><span class="${on?'badge-live':'badge-idle'}">${on?'Online':'Offline'}</span>${e.email===currentUser?'':`<button type="button" class="btn fb-block-btn" data-local-block="${e.email}" style="width:auto;min-height:40px;padding:8px 14px">${blocked?'Bỏ chặn':'Chặn'}</button>`}</div>`}).join('')}list.querySelectorAll('[data-local-block]').forEach(btn=>{btn.onclick=()=>{const m=readLocalBlocked();const em=btn.dataset.localBlock;m[em]=!m[em];writeLocalBlocked(m);toast(m[em]?'Đã chặn làm bài':'Đã bỏ chặn');renderOwner()}});const log=readActivity();if($('activityLog'))$('activityLog').innerHTML=log.length?log.slice(0,20).map(x=>`<div>• ${new Date(x.t).toLocaleString('vi-VN')} — ${x.text}</div>`).join(''):'Chưa có hoạt động.';$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}
 
 function requireAuth(){document.body.classList.remove('locked');$('loginModal').classList.remove('open','required')}
 function unlockApp(){document.body.classList.remove('locked');$('loginModal').classList.remove('required');}
@@ -562,10 +548,8 @@ function clock(){ $('clock').textContent=String(Math.floor(remaining/60)).padSta
 $('pomo').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('pomo').textContent='Tiếp tục';return} $('pomo').textContent='Tạm dừng';timer=setInterval(()=>{remaining--;clock();if(remaining<=0){clearInterval(timer);timer=null;minutes+=25;remaining=1500;clock();$('pomo').textContent='Bắt đầu tập trung';renderStudy();toast('Hoàn thành phiên tập trung! Nghỉ một chút nhé.')}},1000)};$('resetPomo').onclick=()=>{clearInterval(timer);timer=null;remaining=1500;clock();$('pomo').textContent='Bắt đầu tập trung'};
 if($('uploadBtn'))$('uploadBtn').onclick=()=>$('uploadModal').classList.add('open');function guessSubject(text){const t=text.toLowerCase();const rules=[['Toán',['toan','toán','ham so','hàm số','dao ham','đạo hàm','tich phan','tích phân','hinh hoc','hình học']],['Lí',['vat li','vật lí','vatly','vật lý','dao dong','dao động','song co','sóng cơ','dien xoay chieu','điện xoay chiều']],['Hoá',['hoa hoc','hóa học','hoa11','hóa 11','oxi hoa','oxi hóa','phan ung','phản ứng']],['Văn',['ngu van','ngữ văn','nghi luan','nghị luận','doc hieu','đọc hiểu']],['Tiếng Anh',['tieng anh','tiếng anh','english','grammar','vocabulary']],['Sử',['lich su','lịch sử','history']],['Địa',['dia li','địa lí','địa lý','geography']],['Quốc Phòng',['quoc phong','quốc phòng','quocphong']],['Công Nghệ',['cong nghe','công nghệ','technology']]];for(const [name,keys] of rules)if(keys.some(k=>t.includes(k)))return name;return ''}$('fileInput').onchange=()=>{const f=$('fileInput').files[0];if(!f)return;$('fileTitle').value=$('fileTitle').value||f.name.replace(/\.[^.]+$/,'');const guess=guessSubject(f.name+' '+$('fileTitle').value);if(guess){$('fileSubject').value=guess;toast('Gợi ý môn học: '+guess)}else toast('Chưa nhận diện được môn; bạn chọn thủ công nhé')};$('addFile').onclick=()=>{let f=$('fileInput').files[0],title=$('fileTitle').value.trim()||(f&&f.name);if(!f||!title)return toast('Hãy chọn tệp và nhập tên tài liệu');let ext=f.name.split('.').pop().toLowerCase(),type=['html'].includes(ext)?'HTML':['pdf'].includes(ext)?'PDF':['doc','docx'].includes(ext)?'Word':['ppt','pptx'].includes(ext)?'PowerPoint':['png','jpg','jpeg','webp'].includes(ext)?'Hình ảnh':'Tài liệu';docs.unshift({title,subject:$('fileSubject').value,cat:$('fileCat').value,grade:$('fileGrade').value,type,icon:fileIcon(type),meta:'Tệp vừa chọn · bản xem thử',date:new Date().toISOString().slice(0,10),url:'#'});$('uploadModal').classList.remove('open');$('fileInput').value='';$('fileTitle').value='';renderAll();toast('Đã thêm vào bản xem thử')};
 if(currentUser&&!readUsers()[currentUser]){currentUser='';localStorage.removeItem('studyhub-current-user')}loadUserData();updateAccountButton();setAuthMode('login');renderSubjects();renderAll();clock();
-$('ownerUnlock').onclick=()=>{if($('ownerPass').value===OWNER_PASSWORD){sessionStorage.setItem('studyhub-owner','1');$('ownerModal').classList.remove('open');$('ownerDockBtn').style.display='inline-flex';go('owner');toast('Đã mở cập nhật đề cương');pushActivity('Đã mở cập nhật đề cương')}else{const inp=$('ownerPass');inp.classList.remove('pass-wrong');void inp.offsetWidth;inp.classList.add('pass-wrong');const m=$('ownerPassMsg');if(m){m.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';m.classList.add('show')}const d=document.querySelector('#ownerModal .dialog');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}toast('Mật khẩu không đúng')}};
-$('ownerLogout')&&($('ownerLogout').onclick=()=>{sessionStorage.removeItem('studyhub-owner');$('ownerDockBtn').style.display='none';go('home');toast('Đã thoát')});
-$('ownerPass')&&($('ownerPass').onkeydown=e=>{if(e.key==='Enter')$('ownerUnlock').click()});
-unlockApp();$('loginModal').classList.remove('open','required');document.body.classList.remove('locked');if(currentUser){startPresence();if($('ownerDockBtn'))$('ownerDockBtn').style.display='inline-flex'}
+$('ownerLogout')&&($('ownerLogout').onclick=()=>{go('home')});
+unlockApp();$('loginModal').classList.remove('open','required');document.body.classList.remove('locked');if(currentUser){startPresence();if($('ownerDockBtn'))$('ownerDockBtn').style.display='none'}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -606,6 +590,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   let myBusyChallenge=null, tempBanData=null, tempBanListeningUid='', tempBanTimer=null;
   let pomoEndsAt=Number(localStorage.getItem('sh_pomo_ends')||0)||0, prevPomoMembers={};
   let challengeListeningUid='', challengeTarget=null, challengeDur=15, incomingChallengeId='', incomingTimer=null;
+  let chalFromData={}, chalToData={}, chalFromRef=null, chalToRef=null;
   let chalSummaryShown=false, chalSummaryRef=null, chalSummaryOpp=null;
   let chalSummaryId='', chalSummaryDone=false;
   let ownerLoaded={profiles:false,presence:false}, ownerLoadError='';
@@ -688,6 +673,17 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     if(!b)return;
     if(!b.querySelector('.dock-label'))
       b.innerHTML='<span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span>';
+    const owner=isOwner();
+    b.style.display=owner?'inline-flex':'none';
+    if(!owner){
+      ownerUnlocked=false;
+      const ov=$('ownerView');
+      if(ov&&ov.classList.contains('active')){
+        document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+        $('homeView').classList.add('active');
+        document.querySelectorAll('.dock [data-go]').forEach(x=>x.classList.toggle('active',x.dataset.go==='home'));
+      }
+    }
   }
 
   const origSetAuthMode=setAuthMode;
@@ -976,11 +972,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     };
     $('chalInModal').classList.add('open');
   }
-  function startChallengeListener(){
-    if(!fbUser||challengeListeningUid===fbUser.uid)return;
-    challengeListeningUid=fbUser.uid;
-    fbDb.ref('challenges').on('value',snap=>{
-      const all=snap.val()||{},now=Date.now(),me=fbUser.uid;
+  function handleChallenges(){
+      if(!fbUser)return;
+      const all=Object.assign({},chalFromData,chalToData),now=Date.now(),me=fbUser.uid;
       myBusyChallenge=null;
       Object.keys(all).forEach(id=>{
         const c=all[id]||{};
@@ -1021,7 +1015,18 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
           else toast('💪 '+(oppName||'Đối thủ')+' thắng '+opp.score+' - '+mine.score+', phục thù sau nha'+timeTxt);
         }
       });
-    },()=>{});
+  }
+  function startChallengeListener(){
+    if(!fbUser||challengeListeningUid===fbUser.uid)return;
+    challengeListeningUid=fbUser.uid;
+    const me=fbUser.uid;
+    if(chalFromRef)chalFromRef.off();
+    if(chalToRef)chalToRef.off();
+    chalFromData={};chalToData={};
+    chalFromRef=fbDb.ref('challenges').orderByChild('fromUid').equalTo(me);
+    chalToRef=fbDb.ref('challenges').orderByChild('toUid').equalTo(me);
+    chalFromRef.on('value',snap=>{chalFromData=snap.val()||{};handleChallenges();},()=>{});
+    chalToRef.on('value',snap=>{chalToData=snap.val()||{};handleChallenges();},()=>{});
   }
   function buildChalSummaryModal(){
     if($('chalSummaryModal'))return;
@@ -1464,23 +1469,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
 
 
-  function resetOwnerPass(){
-    const input=$('ownerPass');
-    input.value='';
-    input.classList.remove('pass-wrong');
-    const msg=$('ownerPassMsg');
-    if(msg){msg.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';msg.classList.add('show');}
-    const dialog=document.querySelector('#ownerModal .dialog');
-    if(dialog)dialog.classList.remove('shake');
-  }
-  function showOwnerGate(){
-    resetOwnerPass();
-    openOwnerGate();
-  }
   function enterOwner(){
+    if(!isOwner()){ownerUnlocked=false;toast('🔒 Khu này chỉ tài khoản chủ web mới vào được');return;}
     ownerUnlocked=true;
-    try{sessionStorage.setItem('studyhub-owner','1');}catch(e){}
-    $('ownerModal').classList.remove('open');
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     $('ownerView').classList.add('active');
     document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go==='owner'));
@@ -1495,7 +1486,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   go=function(name){
     if(name==='owner'){
       if(isOwner())enterOwner();
-      else showOwnerGate();
+      else{ownerUnlocked=false;toast('🔒 Khu này chỉ tài khoản chủ web mới vào được');}
       return;
     }
     if(name!=='home'&&name!=='study'&&name!=='library')name='home';
@@ -1682,7 +1673,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
 
   renderOwner=function(){
-    if(!ownerUnlocked)return;
+    if(!ownerUnlocked||!isOwner())return;
     const uids=new Set([...Object.keys(profilesData),...Object.keys(presenceData)]);
     const people=[...uids].map(uid=>{
       const p=profilesData[uid]||{}, pr=presenceData[uid]||{}, bv=blockedData[uid];
@@ -1728,7 +1719,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         +'</div>').join('');
       list.querySelectorAll('[data-fb-block]').forEach(btn=>{
         btn.onclick=async()=>{
-          const uid=btn.dataset.fbBlock, bv=blockedData[uid];
+          if(!isOwner())return toast('Chỉ chủ web mới chặn được nha');const uid=btn.dataset.fbBlock, bv=blockedData[uid];
           const nowBlocked=bv===true||(bv&&bv.blocked===true);
           btn.disabled=true;
           try{await fbDb.ref('blocked/'+uid).set(!nowBlocked);}
@@ -1737,10 +1728,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         };
       });
       list.querySelectorAll('[data-fb-unban]').forEach(btn=>{
-        btn.onclick=async()=>{
-          btn.disabled=true;
-          try{
-            await fbDb.ref('profiles/'+btn.dataset.fbUnban+'/tempBan').remove();
+        btn.onclick=async()=>{if(!isOwner())return toast('Chỉ chủ web mới gỡ cấm được nha');btn.disabled=true;try{await fbDb.ref('profiles/'+btn.dataset.fbUnban+'/tempBan').remove();
             toast('Đã gỡ cấm 15 phút rồi ✅');
           }catch(e){toast('Chưa gỡ được, kiểm tra Rules nha');}
           finally{btn.disabled=false;}
@@ -1950,6 +1938,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
 
   function reportSeenList(){try{return JSON.parse(localStorage.getItem('studyhub-report-seen')||'[]')}catch(e){return[]}}
   function renderReports(){
+    if(!isOwner())return;
     const box=$('ownerReportsList');if(!box)return;
     const seen=new Set(reportSeenList());const rows=[];
     Object.keys(reportsData||{}).forEach(uid=>{
@@ -1990,6 +1979,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     box.querySelectorAll('[data-report-person]').forEach(b=>b.onclick=()=>openPerson(b.dataset.reportPerson));
   }
   function startOwnerListeners(force){
+    if(!isOwner())return;
     if(ownerListening&&!force)return;
     if(force){
       try{fbDb.ref('profiles').off();fbDb.ref('presence').off();fbDb.ref('blocked').off();fbDb.ref('history').off();}catch(e){}
@@ -2146,28 +2136,12 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       }
     }catch(e){}
     ownerUnlocked=false;
-    sessionStorage.removeItem('studyhub-owner');
+    
     cacheProfile(null);
     $('loginModal').classList.remove('open');
     await fbAuth.signOut();
   };
 
-  $('ownerUnlock').onclick=()=>{
-    if(isOwner()||$('ownerPass').value.trim()===OWNER_PASSWORD){enterOwner();return;}
-    const input=$('ownerPass');
-    const msg=$('ownerPassMsg');
-    const dialog=document.querySelector('#ownerModal .dialog');
-    input.classList.remove('pass-wrong');
-    if(dialog)dialog.classList.remove('shake');
-    void input.offsetWidth;
-    input.classList.add('pass-wrong');
-    if(dialog)dialog.classList.add('shake');
-    if(msg){
-      msg.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';
-      msg.classList.add('show');
-    }
-    input.select();
-  };
   $('ownerDockBtn').addEventListener('click',()=>go('owner'));
   if($('ownerReload'))$('ownerReload').onclick=()=>{startOwnerListeners(true);renderOwner();toast('Đang tải lại danh sách trực tuyến');};
   let customDocs=[];
@@ -2179,7 +2153,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       +esc(d.cat)+' · '+esc(d.subject)+' · '+esc(d.url)+'</span></div>'
       +'<button type="button" class="btn" data-doc-del="'+d._id+'" style="padding:6px 12px">Xóa</button></div>').join('')
       :'<div class="muted" style="font-size:12px">Chưa đăng bài nào từ đây.</div>';
-    box.querySelectorAll('[data-doc-del]').forEach(b=>b.onclick=async()=>{
+    box.querySelectorAll('[data-doc-del]').forEach(b=>b.onclick=async()=>{if(!isOwner())return toast('Chỉ chủ web mới xóa được nha');
       try{await fbDb.ref('docs/'+b.dataset.docDel).remove();toast('Đã xóa bài khỏi web');}
       catch(e){toast('Chưa xóa được, thử lại nha');}
     });
@@ -2339,7 +2313,7 @@ function renderOwnerQuizzes(){
        +'<a class="btn" style="padding:8px 0;width:64px;flex:0 0 64px;justify-content:center;text-decoration:none" target="_blank" href="'+esc(d.url)+'">Mở</a>'
        +'<button type="button" class="btn" data-quiz-del="'+esc(d._id)+'" style="padding:8px 0;width:64px;flex:0 0 64px;justify-content:center">Xóa</button></div>').join('')
        :'<div class="muted" style="font-size:12px">Kho đề đang trống.</div>';
-     box.querySelectorAll('[data-quiz-del]').forEach(b=>b.onclick=async()=>{
+     box.querySelectorAll('[data-quiz-del]').forEach(b=>b.onclick=async()=>{if(!isOwner())return toast('Chỉ chủ web mới xóa được nha');
        if(!confirm('Xóa đề này khỏi kho nha?'))return;
        try{await fbDb.ref('quizzes/'+b.dataset.quizDel).remove();toast('Đã xóa đề khỏi kho');}
        catch(e){toast('Chưa xóa được, thử lại nha');}
@@ -2509,6 +2483,9 @@ function renderOwnerQuizzes(){
         if(!q.ans.length)return null;
       }else return null;
       q.sec=q.sec||'tn';
+      const note=String(q.note||q.explain||q.explanation||q.why||q.solution||q.loiGiai||'').trim();
+      if(note)q.note=note;else delete q.note;
+      delete q.explain;delete q.explanation;delete q.loiGiai;
       return q;
     }
     function htmlQuizParse(html,fileName){
@@ -2540,6 +2517,109 @@ function renderOwnerQuizzes(){
       return {exams,subject,cat,grade,fileName:fileName||''};
     }
     function htmlQuizHash(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
+    function htmlQuizPlain(t){
+      let x=String(t==null?'':t);
+      x=x.replace(/<img\b[^>]*>/gi,' [hình ảnh] ').replace(/data:image\/[^\s"')]+/gi,' [hình ảnh] ');
+      x=x.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,' ');
+      const ta=document.createElement('textarea');ta.innerHTML=x;x=ta.value;
+      return x.replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim().slice(0,2500);
+    }
+    function htmlQuizCorrectText(q){
+      const L='ABCDEFGH';
+      if(q.type==='tf')return (q.items||[]).map((it,k)=>'abcdefgh'[k]+') '+(it.correct?'Đúng':'Sai')).join('; ');
+      if(q.type==='fill')return (q.ans||[]).join(' / ');
+      const arr=Array.isArray(q.correct)?q.correct:[q.correct];
+      return arr.map(v=>L[v]+'. '+htmlQuizPlain((q.a||[])[v]||'')).join('; ');
+    }
+    function htmlQuizQuestionForAi(q,raw){
+      const lines=[];
+      const groupText=q.group&&raw&&raw.groups&&raw.groups[q.group]?htmlQuizPlain(raw.groups[q.group].text||raw.groups[q.group]):'';
+      if(groupText)lines.push('Đoạn/dữ kiện chung: '+groupText);
+      if(q.ctx)lines.push('Ngữ cảnh: '+htmlQuizPlain(q.ctx));
+      lines.push('Câu hỏi: '+htmlQuizPlain(q.q));
+      if(q.type==='single'||q.type==='multi')lines.push('Phương án:\n'+(q.a||[]).map((a,k)=>'ABCDEFGH'[k]+'. '+htmlQuizPlain(a)).join('\n'));
+      else if(q.type==='tf')lines.push('Các ý:\n'+(q.items||[]).map((it,k)=>'abcdefgh'[k]+') '+htmlQuizPlain(it.t)).join('\n'));
+      lines.push('Đáp án đúng đã chốt: '+htmlQuizCorrectText(q));
+      return lines.join('\n');
+    }
+    function htmlQuizCleanNote(t){
+      return String(t==null?'':t).replace(/<[^>]+>/g,' ').replace(/\*\*/g,'').replace(/`/g,'')
+        .replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,1400);
+    }
+    function htmlQuizParseAiNotes(text){
+      let x=String(text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+      const a=x.indexOf('['),b=x.lastIndexOf(']');
+      if(a<0||b<=a)throw new Error('ai-format');
+      const data=JSON.parse(x.slice(a,b+1));
+      if(!Array.isArray(data))throw new Error('ai-format');
+      const out={};
+      data.forEach(row=>{
+        if(!row||typeof row!=='object')return;
+        const i=+row.i,note=htmlQuizCleanNote(row.note||row.explain||row.explanation||row.loiGiai||'');
+        if(Number.isInteger(i)&&note)out[i]=note;
+      });
+      return out;
+    }
+    async function htmlQuizAiExplain(prepared,subject,grade,btn){
+      const status=$('htmlQuizExplainStatus');
+      const missing=[];
+      prepared.forEach(item=>item.ex.questions.forEach(q=>{if(!String(q.note||'').trim())missing.push({q:q,raw:item.ex.raw});}));
+      if(!missing.length){if(status)status.textContent='✅ Tất cả câu đã có lời giải sẵn, AI không cần tạo thêm.';return {done:0,total:0,failed:0};}
+      const key=(($('aiKey')&&$('aiKey').value)||localStorage.getItem('sh_gemini_key')||'').trim();
+      if(!key){
+        if(status)status.textContent='⚠️ Chưa có khóa Gemini ở mục AI bên dưới nên chưa tạo được lời giải.';
+        return {done:0,total:missing.length,failed:missing.length,noKey:true};
+      }
+      const batches=[];let cur=[],chars=0;
+      missing.forEach(entry=>{
+        const text=htmlQuizQuestionForAi(entry.q,entry.raw);entry.text=text;
+        if(cur.length&&(cur.length>=8||chars+text.length>9500)){batches.push(cur);cur=[];chars=0;}
+        cur.push(entry);chars+=text.length;
+      });
+      if(cur.length)batches.push(cur);
+      let done=0,failed=0,lastError='';
+      const guide='Bạn là giáo viên Việt Nam viết lời giải ngắn cho học sinh '+grade+', môn '+subject+'. '
+        +'Đáp án đúng đã chốt là chuẩn, tuyệt đối không tự đổi đáp án. Giải thích vì sao đáp án đó đúng, chỉ ra bẫy hoặc lí do loại phương án sai chính nếu cần. '
+        +'Toán/Lí/Hoá: nêu công thức, thay số và đơn vị khi có. Tiếng Anh: nêu nghĩa hoặc cấu trúc. Sử/Địa/GDQP: nêu mốc, sự kiện hoặc định nghĩa cốt lõi. Công Nghệ: nêu nguyên lí hoặc quy trình. '
+        +'Câu Đúng/Sai: giải thích lần lượt từng ý a, b, c, d. Câu trả lời ngắn: nêu cách ra đáp án. Nếu câu hỏi có [hình ảnh] mà không nhìn thấy hình, chỉ giải thích dựa trên dữ kiện chữ và đáp án đúng, không bịa chi tiết trong hình. '
+        +'Mỗi lời giải 2 đến 4 câu, tối đa khoảng 90 từ, dễ hiểu, không mở đầu bằng "Đáp án đúng là" vì trang đã hiện đáp án. Không dùng HTML, không dùng bảng Markdown. '
+        +'Chỉ trả về duy nhất một mảng JSON hợp lệ dạng [{"i":1,"note":"lời giải"}] với i đúng số thứ tự được đưa, không thêm chữ nào ngoài JSON.';
+      async function runBatch(batch){
+        const prompt=guide+'\n\n'+batch.map((entry,k)=>'--- Câu i='+(k+1)+' ---\n'+entry.text).join('\n\n');
+        let notes=null;
+        try{notes=htmlQuizParseAiNotes(await callGemini(key,[],prompt));}
+        catch(e){
+          lastError=e&&e.message?e.message:String(e);
+          if(e&&(e.status===400||e.status===401||e.status===403||e.status===429))throw e;
+          notes=null;
+        }
+        const remain=[];
+        batch.forEach((entry,k)=>{
+          const note=notes&&notes[k+1];
+          if(note){entry.q.note=note;done++;}
+          else remain.push(entry);
+        });
+        if(remain.length&&batch.length>1){
+          const mid=Math.ceil(remain.length/2);
+          await runBatch(remain.slice(0,mid));
+          if(remain.length>mid)await runBatch(remain.slice(mid));
+        }else if(remain.length)failed+=remain.length;
+      }
+      try{
+        for(let bi=0;bi<batches.length;bi++){
+          if(status)status.textContent='🤖 AI đang tạo lời giải: '+done+'/'+missing.length+' câu...';
+          if(btn)btn.textContent='🤖 AI tạo lời giải '+done+'/'+missing.length+'...';
+          await runBatch(batches[bi]);
+        }
+      }catch(e){
+        lastError=e&&e.message?e.message:String(e);
+        failed=missing.length-done;
+      }
+      if(status)status.textContent=failed
+        ?('⚠️ AI tạo được '+done+'/'+missing.length+' lời giải, còn '+failed+' câu chưa có'+(lastError?' ('+lastError.slice(0,160)+')':'')+'. Đề vẫn được đăng, đăng lại sau để bổ sung.')
+        :('✅ AI đã tạo xong '+done+'/'+missing.length+' lời giải.');
+      return {done:done,total:missing.length,failed:failed,error:lastError};
+    }
     function initHtmlQuizUpload(){
       const fileEl=$('htmlQuizFile');if(!fileEl)return;
       const subjEl=$('htmlQuizSubject'),catEl=$('htmlQuizCat');
@@ -2547,7 +2627,7 @@ function renderOwnerQuizzes(){
       catEl.innerHTML='<option value="">Chọn mục</option>'+cats.map(x=>'<option value="'+x[0]+'">'+x[0]+' · '+esc(x[1])+'</option>').join('');
       fileEl.onchange=async e=>{
         const f=e.target.files&&e.target.files[0];
-        pendingHtmlQuiz=null;$('htmlQuizPreview').style.display='none';
+        pendingHtmlQuiz=null;$('htmlQuizPreview').style.display='none';if($('htmlQuizExplainStatus'))$('htmlQuizExplainStatus').textContent='';
         if(!f)return;
         $('htmlQuizInfo').textContent='Đang đọc '+f.name+'...';
         try{
@@ -2577,22 +2657,41 @@ function renderOwnerQuizzes(){
         if(!cat)return toast('Chọn mục KTTX, KTGK hay KTCK đã');
         const btn=$('htmlQuizPublish');btn.disabled=true;btn.textContent='⏳ Đang đăng...';
         try{
-          const saved=[];
+          const prepared=[];
           for(let idx=0;idx<pendingHtmlQuiz.exams.length;idx++){
             const ex=pendingHtmlQuiz.exams[idx];
             const title=pendingHtmlQuiz.exams.length>1?ex.title:$('htmlQuizTitle').value.trim();
             if(!title)throw new Error('title');
             const minutes=pendingHtmlQuiz.exams.length>1?ex.minutes:Math.max(5,Math.min(180,+$('htmlQuizMinutes').value||45));
-            const id=quizSlug(title)+'-'+htmlQuizHash(title+JSON.stringify(ex.questions));
+            const idQuestions=ex.questions.map(q=>{const c=Object.assign({},q);delete c.note;return c;});
+            const id=quizSlug(title)+'-'+htmlQuizHash(title+JSON.stringify(idQuestions));
             let createdAt=TS;
-            try{const old=await fbDb.ref('quizzes/'+id).once('value');if(old.val()&&old.val().createdAt)createdAt=old.val().createdAt}catch(e){}
-            await fbDb.ref('quizzes/'+id).set({id,subject,cat,grade,published:true,title,minutes,shuffle:ex.shuffle,sections:ex.sections,questions:ex.questions,source:'html-upload',sourceFile:pendingHtmlQuiz.fileName,createdAt,updatedAt:TS});
-            saved.push(title);
+            try{
+              const oldSnap=await fbDb.ref('quizzes/'+id).once('value'),old=oldSnap.val();
+              if(old&&old.createdAt)createdAt=old.createdAt;
+              const oldQs=old?quizArr(old.questions):[];
+              ex.questions.forEach((q,k)=>{if(!q.note&&oldQs[k]&&oldQs[k].note)q.note=oldQs[k].note;});
+            }catch(e){}
+            prepared.push({ex:ex,title:title,minutes:minutes,id:id,createdAt:createdAt});
           }
-          $('htmlQuizInfo').textContent='Đăng xong: '+saved.join(' · ')+' · '+cat+' · '+subject+'. Ra trang chủ đúng mục đó là thấy, bấm vô làm bằng trang chung có báo sai với thách đấu.';
+          let aiResult=null;
+          const wantAi=!$('htmlQuizAiExplain')||$('htmlQuizAiExplain').checked;
+          if(wantAi){
+            aiResult=await htmlQuizAiExplain(prepared,subject,grade,btn);
+            if(aiResult&&aiResult.noKey&&!confirm('Chưa có khóa Gemini nên AI chưa tạo lời giải được. Vẫn đăng đề không có lời giải nha?'))throw new Error('ai-cancel');
+          }else if($('htmlQuizExplainStatus'))$('htmlQuizExplainStatus').textContent='';
+          btn.textContent='⏳ Đang đăng lên kho...';
+          const saved=[];
+          for(const item of prepared){
+            const ex=item.ex;
+            await fbDb.ref('quizzes/'+item.id).set({id:item.id,subject,cat,grade,published:true,title:item.title,minutes:item.minutes,shuffle:ex.shuffle,sections:ex.sections,questions:ex.questions,source:'html-upload',sourceFile:pendingHtmlQuiz.fileName,createdAt:item.createdAt,updatedAt:TS});
+            saved.push(item.title);
+          }
+          const aiText=aiResult&&aiResult.total?(' · AI lời giải '+aiResult.done+'/'+aiResult.total+(aiResult.failed?' (thiếu '+aiResult.failed+')':'')):'';
+          $('htmlQuizInfo').textContent='Đăng xong: '+saved.join(' · ')+' · '+cat+' · '+subject+aiText+'. Ra trang chủ đúng mục đó là thấy, bấm vô làm bằng trang chung có báo sai với thách đấu.';
           toast('Đã đăng đề lên kho');
           pendingHtmlQuiz=null;fileEl.value='';$('htmlQuizPreview').style.display='none';
-        }catch(err){toast(err.message==='title'?'Nhập tên đề đã':'Chưa đăng được, kiểm tra Rules mục quizzes nha')}
+        }catch(err){toast(err.message==='title'?'Nhập tên đề đã':err.message==='ai-cancel'?'Đã hủy đăng, dán khóa Gemini rồi đăng lại nha':'Chưa đăng được, kiểm tra Rules mục quizzes nha')}
         finally{btn.disabled=false;btn.textContent='Đăng lên kho, có báo sai + thách đấu'}
       };
     }
@@ -2616,14 +2715,7 @@ function renderOwnerQuizzes(){
     finally{btn.disabled=false;btn.textContent='Đăng lên';}
   };
   setOwnerDock();
-  $('ownerPass').addEventListener('input',()=>{
-    $('ownerPass').classList.remove('pass-wrong');
-    const msg=$('ownerPassMsg');
-    if(msg){msg.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';msg.classList.add('show');}
-  });
   $('ownerLogout').onclick=()=>{
-    ownerUnlocked=false;
-    sessionStorage.removeItem('studyhub-owner');
     go('home');
     setOwnerDock();
   };
@@ -2657,7 +2749,7 @@ function renderOwnerQuizzes(){
 
   // Bỏ phiên demo cũ, khách xem đề trước
   localStorage.removeItem('studyhub-current-user');
-  sessionStorage.removeItem('studyhub-owner');
+  
   currentUser='';
   lockApp();
 
