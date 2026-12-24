@@ -344,12 +344,16 @@ main.wrap{padding-bottom:104px}
   .user-chip{padding:5px 10px 5px 5px}
   .dock button{padding:7px 2px;font-size:10.5px}
 }
-</style></head>
+</style><style id="welcome-line-style">
+.welcome-line{display:inline-flex;align-items:center;max-width:100%;margin:0 0 12px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:clamp(13px,3.6vw,16px);font-weight:800;line-height:1.35;letter-spacing:.01em;text-shadow:0 1px 8px rgba(76,29,149,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.welcome-line span{color:#fde68a}
+</style>
+</head>
 <body><div class="bg"></div>
 <header class="wrap"><div class="brand"><div class="logo">🎓</div><div><strong>StudyHub</strong><small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="theme" aria-label="Đổi giao diện">◐</button><button class="btn" id="account">👤 <span class="label">Đăng nhập / Đăng ký</span></button></div></header>
 <main class="wrap">
 <section class="view active" id="homeView">
- <div class="hero glass"><div><div class="eyebrow">Learn · Practice · Improve</div><h1>Tri thức ở đây,<br><span style="color:var(--a)">tiến bộ mỗi ngày.</span></h1><p>Ôn tập và rèn luyện theo môn học. Cứ xem đề trước, đăng nhập khi muốn làm bài và lưu tiến trình nha.</p><div class="search"><input id="heroSearch" placeholder="Tìm tài liệu gì?"/><button class="btn primary" id="searchGo">⌕ Tìm kiếm</button></div></div><div class="hero-art"><div class="orb"><span class="book-float">📚</span></div><div class="float f1 glass">✨ Tài liệu chọn lọc</div><div class="float f2 glass">🎯 Học tập thông minh</div></div></div>
+ <div class="hero glass"><div><div class="welcome-line">👋 Chào Mừng Các Em Đến Với <span>Địa Bàn Của Anh</span></div><div class="eyebrow">Learn · Practice · Improve</div><h1>Tri thức ở đây,<br><span style="color:var(--a)">tiến bộ mỗi ngày.</span></h1><p>Ôn tập và rèn luyện theo môn học. Cứ xem đề trước, đăng nhập khi muốn làm bài và lưu tiến trình nha.</p><div class="search"><input id="heroSearch" placeholder="Tìm tài liệu gì?"/><button class="btn primary" id="searchGo">⌕ Tìm kiếm</button></div></div><div class="hero-art"><div class="orb"><span class="book-float">📚</span></div><div class="float f1 glass">✨ Tài liệu chọn lọc</div><div class="float f2 glass">🎯 Học tập thông minh</div></div></div>
  <div class="panel glass" id="publicOnlinePanel" style="margin-top:14px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
    <b>🟢 Đang online <span id="publicOnlineCount"></span></b>
