@@ -408,6 +408,16 @@ main.wrap{padding-bottom:104px}
 <div id="ownerDocsList" style="display:grid;gap:8px;margin-top:12px"></div>
 </div>
 <div class="panel glass" style="margin-bottom:12px">
+<b>📚 Kho đề Firebase</b>
+<p class="muted" style="font-size:12px;margin:4px 0 10px">Đường mới nè: nạp file JSON của đề, bấm đăng là trang chủ tự hiện bài đúng môn đúng mục, bấm vô mở trang làm bài chung. Khỏi up file HTML lên GitHub nữa.</p>
+<div style="display:grid;gap:8px">
+<input class="field" type="file" id="quizJsonFile" accept=".json,application/json">
+<div class="muted" id="quizJsonInfo" style="font-size:12px">Chưa chọn file đề nào.</div>
+<button type="button" class="btn primary" id="quizJsonPublish" disabled>Đăng đề lên kho</button>
+</div>
+<div id="ownerQuizzesList" style="display:grid;gap:8px;margin-top:12px"></div>
+</div>
+<div class="panel glass" style="margin-bottom:12px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><b>🚩 Báo sai &amp; lời nhắn bị chặn <span id="reportCount"></span></b><span class="muted" style="font-size:12px">Báo sai trong bài và lời nhắn lúc bị chặn hiện ở đây</span></div>
 <div id="ownerReportsList" style="display:grid;gap:8px"><div class="muted" style="font-size:13px">Đang tải báo cáo…</div></div>
 </div>
@@ -465,7 +475,7 @@ function newestDoc(){let best=null;docs.forEach(d=>{if(d.updatedAt&&(!best||d.up
 function isNewDoc(d){let n=newestDoc();return !!(n&&d.updatedAt&&d.updatedAt===n.updatedAt)}
 function newBadge(){return '<span style="background:#ef4444;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;letter-spacing:.04em">NEW</span>'}
 function card(d,i){return `<article class="doc glass" data-open="${i}" style="cursor:pointer"><div class="doc-top"><div class="fileicon">${d.icon||fileIcon(d.type)}</div><span style="display:flex;gap:6px;align-items:center">${isNewDoc(d)?newBadge():''}<span class="tag">${d.cat||'KTCK'}</span></span></div><h3>${d.title}</h3><p>${d.subject} · ${d.grade}${d.updatedAt?'<br>Cập nhật: '+fmtDT(d.updatedAt):''}</p><div class="doc-foot"><span>${d.meta||'Tài liệu học tập'}</span><button class="star ${favs.has(d.title)?'on':''}" data-fav="${i}">${favs.has(d.title)?'★':'☆'}</button></div></article>`}
-function bindStars(root){root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();let d=docs[+b.dataset.fav];favs.has(d.title)?favs.delete(d.title):favs.add(d.title);saveUserData();renderAll();toast('Đã cập nhật yêu thích')});root.querySelectorAll('[data-open]').forEach(c=>c.onclick=()=>{let d=docs[+c.dataset.open];if(d&&d.url&&d.url!=='#'){let logged=currentUser||(typeof fbUser!=='undefined'&&fbUser);if(!logged){toast('Đăng nhập rồi mới làm bài được nha');$('account').click();return}window.open(/^https?:\/\//.test(d.url)?d.url:d.url.split('/').map(encodeURIComponent).join('/'),'_blank')}else toast('Bài này chưa gắn file làm bài trắc nghiệm')})}
+function bindStars(root){root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();let d=docs[+b.dataset.fav];favs.has(d.title)?favs.delete(d.title):favs.add(d.title);saveUserData();renderAll();toast('Đã cập nhật yêu thích')});root.querySelectorAll('[data-open]').forEach(c=>c.onclick=()=>{let d=docs[+c.dataset.open];if(d&&d.url&&d.url!=='#'){let logged=currentUser||(typeof fbUser!=='undefined'&&fbUser);if(!logged){toast('Đăng nhập rồi mới làm bài được nha');$('account').click();return}window.open(/^https?:\/\//.test(d.url)?d.url:d.url.split('?').map((p,i)=>i?p:p.split('/').map(encodeURIComponent).join('/')).join('?'),'_blank')}else toast('Bài này chưa gắn file làm bài trắc nghiệm')})}
 function renderHomeCats(){let newest=newestDoc();$('homeCats').innerHTML=cats.map(([c,label])=>{let sub=docs.filter(d=>(d.cat||'KTCK')===c);let isNew=newest&&(newest.cat||'KTCK')===c;let subjIn=[...new Set(sub.map(d=>d.subject))];return `<div class="panel glass" data-catgo="${c}" style="cursor:pointer;padding:18px"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:22px;letter-spacing:.02em">${c}</b>${isNew?newBadge():''}<span class="muted" style="font-size:12px">${label} · ${sub.length} bài</span><span style="margin-left:auto;font-weight:800;color:var(--a)">Vào mục →</span></div>${isNew?`<div style="margin-top:8px;font-size:13px">🆕 Mới nhất: <b>${newest.subject}</b> · ${newest.title}<br><span class="muted" style="font-size:12px">Cập nhật ${fmtDT(newest.updatedAt)}</span></div>`:''}<div class="muted" style="margin-top:8px;font-size:12px">${subjIn.length?'Môn trong mục: '+subjIn.join(' · '):'Chưa có bài mục này'}</div></div>`}).join('');$('homeCats').querySelectorAll('[data-catgo]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.catgo;activeSubject='Tất cả';go('library');renderLibrary()})}
 function renderFilters(){}
 function renderCatFilters(){$('catFilters').innerHTML=['Tất cả',...cats.map(c=>c[0])].map(c=>`<button class="${c===activeCat?'active':''}" data-cat="${c}">${c==='Tất cả'?'Tất cả mục':c}</button>`).join('');$('catFilters').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;renderLibrary()})}
@@ -806,7 +816,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
   let waitingChallengeId='';
   function chalUrl(url,id){
-    const base=/^https?:\/\//.test(url)?url:url.split('/').map(encodeURIComponent).join('/');
+    const base=/^https?:\/\//.test(url)?url:url.split('?').map((p,i)=>i?p:p.split('/').map(encodeURIComponent).join('/')).join('?');
     return base+(base.includes('?')?'&':'?')+'challenge='+encodeURIComponent(id);
   }
   function goChallenge(c,id){
@@ -2142,7 +2152,84 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       applyCustomDocs();
     },()=>{});
   }catch(e){}
-  if($('docPublish'))$('docPublish').onclick=async()=>{
+  
+   /* ===== KHO DE FIREBASE ===== */
+   let quizDocs=[], pendingQuiz=null;
+   const quizArr=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).sort((a,b)=>(+a)-(+b)).map(k=>v[k]):[]);
+   const quizIcon=name=>{const f=subjects.find(x=>x[1]===name);return f?f[0]:'📚'};
+   function renderOwnerQuizzes(){
+     const box=$('ownerQuizzesList');if(!box)return;
+     box.innerHTML=quizDocs.length?quizDocs.map(d=>
+       '<div class="glass" style="padding:10px 12px;border-radius:14px;display:flex;gap:10px;align-items:center">'
+       +'<div style="flex:1;min-width:0;font-size:13px"><b>'+esc(d.title)+'</b><br><span class="muted" style="font-size:12px">'
+       +esc(d.cat)+' · '+esc(d.subject)+' · '+esc(d.meta)+'</span></div>'
+       +'<a class="btn" style="padding:6px 12px;text-decoration:none" target="_blank" href="'+esc(d.url)+'">Mở</a>'
+       +'<button type="button" class="btn" data-quiz-del="'+esc(d._id)+'" style="padding:6px 12px">Xóa</button></div>').join('')
+       :'<div class="muted" style="font-size:12px">Kho đề đang trống.</div>';
+     box.querySelectorAll('[data-quiz-del]').forEach(b=>b.onclick=async()=>{
+       if(!confirm('Xóa đề này khỏi kho nha?'))return;
+       try{await fbDb.ref('quizzes/'+b.dataset.quizDel).remove();toast('Đã xóa đề khỏi kho');}
+       catch(e){toast('Chưa xóa được, thử lại nha');}
+     });
+   }
+   function applyQuizDocs(){
+     docs=[...quizDocs,...docs.filter(d=>!d._quiz)];
+     renderAll();renderOwnerQuizzes();
+   }
+   try{
+     fbDb.ref('quizzes').on('value',snap=>{
+       const v=snap.val()||{};
+       quizDocs=Object.keys(v).filter(id=>v[id]&&v[id].published!==false).map(id=>{
+         const q=v[id], n=quizArr(q.questions).length;
+         return {_quiz:true,_id:id,title:q.title||'Bài trắc nghiệm',subject:q.subject||'Công Nghệ',
+           cat:q.cat||'KTCK',grade:q.grade||'Lớp 11',type:'HTML',icon:quizIcon(q.subject),
+           meta:n+' câu · '+(+q.minutes||45)+' phút',date:'',
+           url:'lam-bai.html?id='+encodeURIComponent(id),
+           updatedAt:q.updatedAt||q.createdAt||0};
+       }).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+       applyQuizDocs();
+     },()=>{});
+   }catch(e){}
+   function quizSlug(t){
+     return String(t||'de').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+       .replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()
+       .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'de';
+   }
+   if($('quizJsonFile'))$('quizJsonFile').onchange=async e=>{
+     const f=e.target.files&&e.target.files[0];
+     pendingQuiz=null;$('quizJsonPublish').disabled=true;
+     if(!f)return;
+     try{
+       const q=JSON.parse(await f.text());
+       const n=quizArr(q.questions).length;
+       if(!q.title||!q.subject||!q.cat||!n)throw new Error('thieu');
+       if(!subjects.some(x=>x[1]===q.subject))throw new Error('mon');
+       if(!cats.some(x=>x[0]===q.cat))throw new Error('muc');
+       if(!q.id||!/^[A-Za-z0-9_-]+$/.test(q.id))q.id=quizSlug(q.title)+'-'+Date.now().toString(36);
+       pendingQuiz=q;
+       $('quizJsonInfo').textContent='Sẵn sàng đăng: '+q.title+' · '+q.cat+' · '+q.subject+' · '+n+' câu';
+       $('quizJsonPublish').disabled=false;
+     }catch(err){
+       $('quizJsonInfo').textContent='File này chưa đúng dạng đề JSON, kiểm tra lại nha.';
+     }
+   };
+   if($('quizJsonPublish'))$('quizJsonPublish').onclick=async()=>{
+     if(!isOwner())return toast('Chỉ chủ web mới đăng đề được nha');
+     if(!pendingQuiz)return toast('Chọn file đề JSON trước đã');
+     const btn=$('quizJsonPublish');btn.disabled=true;btn.textContent='⏳ Đang đăng…';
+     try{
+       const data=JSON.parse(JSON.stringify(pendingQuiz));
+       data.published=true;
+       if(!data.createdAt)data.createdAt=TS;
+       data.updatedAt=TS;
+       await fbDb.ref('quizzes/'+data.id).set(data);
+       toast('Đã đăng đề lên kho, trang chủ hiện rồi đó');
+       pendingQuiz=null;$('quizJsonFile').value='';
+       $('quizJsonInfo').textContent='Chưa chọn file đề nào.';
+     }catch(e){toast('Chưa đăng được, kiểm tra Rules mục quizzes nha');}
+     finally{btn.textContent='Đăng đề lên kho';btn.disabled=!pendingQuiz;}
+   };
+   if($('docPublish'))$('docPublish').onclick=async()=>{
     if(!isOwner())return toast('Chỉ chủ web mới đăng được nha');
     const title=$('docTitle').value.trim(), url=$('docUrl').value.trim();
     if(!title)return toast('Nhập tên bài đã');
@@ -2307,7 +2394,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   var typeMap={html:'HTML',pdf:'PDF',docx:'Word',doc:'Word',pptx:'PowerPoint',png:'Hình ảnh',jpg:'Hình ảnh',jpeg:'Hình ảnh'};
   function saveGithubCache(){
     try{
-      var keep=docs.filter(function(d){return !d._custom&&d.url&&!/^https?:/.test(d.url)}).map(function(d){
+      var keep=docs.filter(function(d){return !d._custom&&!d._quiz&&d.url&&!/^https?:/.test(d.url)}).map(function(d){
         return {title:d.title,subject:d.subject,cat:d.cat,grade:d.grade,type:d.type,icon:d.icon,meta:d.meta,date:d.date||'',url:d.url,updatedAt:d.updatedAt||0,_sha:d._sha||''};
       });
       localStorage.setItem('sh_github_docs_v1',JSON.stringify(keep));
@@ -2317,7 +2404,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     var cached=JSON.parse(localStorage.getItem('sh_github_docs_v1')||'[]');
     if(Array.isArray(cached)){
       cached.forEach(function(d){
-        if(d&&d.url&&d.url!=='lam-bai.html'&&!docs.some(function(x){return x.url===d.url}))docs.push(d);
+        if(d&&d.url&&d.url.indexOf('lam-bai.html')!==0&&!docs.some(function(x){return x.url===d.url}))docs.push(d);
       });
       if(cached.length&&typeof renderAll==='function')renderAll();
     }
@@ -2330,7 +2417,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       list.forEach(function(f){if(f&&f.type==='file'){names[f.name]=1;shas[f.name]=f.sha||''}});
       if(!Object.keys(names).length)return;
       var before=docs.length;
-      docs=docs.filter(function(d){return d._custom||d.url==='#'||/^https?:/.test(d.url||'')||names[d.url]});
+      docs=docs.filter(function(d){return d._custom||d._quiz||d.url==='#'||/^https?:/.test(d.url||'')||names[d.url]});
       var added=0;
       list.forEach(function(f){
         if(!f||f.type!=='file')return;
@@ -2349,7 +2436,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       if((added||docs.length!==before)&&typeof renderAll==='function')renderAll();
       saveGithubCache();
       docs.forEach(function(d){
-        if(d._custom||!d.url||/^https?:/.test(d.url))return;
+        if(d._custom||d._quiz||!d.url||/^https?:/.test(d.url))return;
         if(d.updatedAt&&!d._shaChanged)return;
         fetch('https://api.github.com/repos/'+owner+'/'+repo+'/commits?path='+encodeURIComponent(d.url)+'&per_page=1')
           .then(function(r){return r.ok?r.json():[]})
