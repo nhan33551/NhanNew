@@ -532,7 +532,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
   };
 
 
-  let enterLoggedUid='', detailUid='', detailRef=null;
+  let enterLoggedUid='', detailUid='', detailRef=null, detailOpenFolders={};
   function logHistory(type,data){
     if(!fbUser||!fbProfile)return;
     try{
@@ -572,9 +572,63 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
       return '🚩 <b>Báo đáp án sai · Câu '+esc(ev.questionNo||'?')+'</b>'+title+subj
         +(ev.question?'<br>'+esc(ev.question):'')
         +(ev.correctAnswer?'<br>Đáp án web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b>':'')
+        +(ev.selectedAnswer?'<br><span class="muted">Bạn đó đã chọn: '+esc(ev.selectedAnswer)+'</span>':'')
         +(ev.note?'<br>💬 '+esc(ev.note):'');
     }
     return '• '+esc(ev.activity||ev.type||'Hoạt động')+subj;
+  }
+
+  function subjectKey(s){
+    return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ');
+  }
+  function canonSubject(s){
+    const map={'toan':'Toán','van':'Văn','su':'Sử','dia':'Địa','li':'Lí','ly':'Lí','hoa':'Hoá','quoc phong':'Quốc Phòng','tieng anh':'Tiếng Anh','anh':'Tiếng Anh','cong nghe':'Công Nghệ'};
+    return map[subjectKey(s)]||String(s||'').trim();
+  }
+  function eventCat(ev){
+    if(ev.type==='report_question')return 'report';
+    if(ev.type==='submit')return 'submit';
+    if(ev.type==='start')return 'start';
+    if(ev.type==='open'||ev.type==='enter_quiz')return 'open';
+    if(ev.type==='enter')return 'enter';
+    return 'other';
+  }
+  const EVENT_CATS=[
+    ['report','🚩','Báo đáp án sai'],
+    ['submit','✅','Nộp bài'],
+    ['start','▶️','Bắt đầu làm'],
+    ['open','📂','Mở / vào tab bài'],
+    ['enter','🚪','Vào web'],
+    ['other','•','Hoạt động khác']
+  ];
+  function eventRowsHTML(events){
+    if(!events.length)return '<div class="muted" style="font-size:13px;padding:6px 2px">Chưa có mục nào.</div>';
+    return '<div style="display:grid;gap:0">'
+      +events.map(ev=>'<div style="padding:9px 2px;border-top:1px solid var(--line);font-size:13px;line-height:1.55">'
+        +'<span class="muted" style="font-size:12px">'+esc(fmtDateTime(ev.at))+'</span><br>'
+        +historyLine(ev)+'</div>').join('')
+      +'</div>';
+  }
+  function folderHTML(key,icon,title,sub,count,inner){
+    const open=!!detailOpenFolders[key];
+    return '<div style="margin-top:8px">'
+      +'<button type="button" class="glass" data-folder="'+esc(key)+'" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:16px;color:inherit;font:inherit;cursor:pointer">'
+      +'<span style="font-size:20px;line-height:1">'+icon+'</span>'
+      +'<span style="flex:1;min-width:0"><b style="font-size:14px">'+esc(title)+'</b>'
+      +(sub?'<br><span class="muted" style="font-size:12px">'+esc(sub)+'</span>':'')+'</span>'
+      +(count!==null&&count!==undefined?'<span class="muted" style="font-size:12px;white-space:nowrap">'+esc(count)+'</span>':'')
+      +'<span data-chev style="font-size:16px;line-height:1">'+(open?'▾':'▸')+'</span>'
+      +'</button>'
+      +'<div class="folder-body" style="display:'+(open?'block':'none')+';margin-left:10px;padding:2px 0 2px 10px;border-left:1px solid var(--line)">'+inner+'</div>'
+      +'</div>';
+  }
+  function catFoldersHTML(prefix,events){
+    const groups={};
+    events.forEach(ev=>{const c=eventCat(ev);(groups[c]=groups[c]||[]).push(ev);});
+    const html=EVENT_CATS.filter(c=>groups[c[0]]&&groups[c[0]].length)
+      .map(c=>folderHTML(prefix+'|'+c[0],'📁',c[1]+' '+c[2],'Gần nhất: '+fmtDateTime(groups[c[0]][0].at),groups[c[0]].length+' mục',eventRowsHTML(groups[c[0]])))
+      .join('');
+    return html||'<div class="muted" style="font-size:13px;padding:8px 2px">Chưa có hoạt động nào.</div>';
   }
   function openPerson(uid){
     const panel=$('personDetail');
@@ -613,38 +667,49 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
       const bySubject={};
       events.forEach(ev=>{
         if(!ev.subject||ev.subject==='Trang chủ')return;
-        if(['open','enter_quiz','start','submit'].indexOf(ev.type)<0)return;
-        const g=bySubject[ev.subject]=bySubject[ev.subject]||{subject:ev.subject,subs:0,starts:0,best:null,sum:0,last:0};
+        if(['open','enter_quiz','start','submit','report_question'].indexOf(ev.type)<0)return;
+        const key=subjectKey(ev.subject);
+        const g=bySubject[key]=bySubject[key]||{key:key,subject:canonSubject(ev.subject),subs:0,starts:0,reports:0,best:null,sum:0,last:0,events:[]};
+        g.events.push(ev);
         if(ev.at>g.last)g.last=ev.at;
         if(ev.type==='start')g.starts++;
+        if(ev.type==='report_question')g.reports++;
         if(ev.type==='submit'){g.subs++;g.sum+=(+ev.score||0);if(g.best===null||(+ev.score||0)>g.best)g.best=(+ev.score||0);}
       });
       const subjectRows=Object.values(bySubject).sort((a,b)=>b.last-a.last);
-      const subjectHTML=subjectRows.length
-        ?'<b>📚 Từng môn đã làm</b><div style="display:grid;gap:8px;margin:8px 0 14px">'
-          +subjectRows.map(g=>'<div class="glass" style="padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.55">'
-            +'<b style="font-size:14px">'+esc(g.subject)+'</b>'
-            +(g.subs
-              ?' · '+g.subs+' lần nộp · Cao nhất <b>'+g.best+'</b> · Trung bình <b>'+(Math.round(g.sum/g.subs*100)/100)+'</b>'
-              :' · Chưa nộp lần nào'+(g.starts?' · Đã bắt đầu '+g.starts+' lần':''))
-            +'<br><span class="muted" style="font-size:12px">Gần nhất: '+esc(fmtDateTime(g.last))+'</span></div>').join('')
-          +'</div>'
-        :'';
+      const subjectsInner=subjectRows.length
+        ?subjectRows.map(g=>{
+            const sub=(g.subs
+              ?g.subs+' lần nộp · Cao nhất '+g.best+' · Trung bình '+(Math.round(g.sum/g.subs*100)/100)
+              :'Chưa nộp lần nào'+(g.starts?' · Đã bắt đầu '+g.starts+' lần':''))
+              +(g.reports?' · 🚩 '+g.reports+' báo sai':'')
+              +' · Gần nhất: '+fmtDateTime(g.last);
+            return folderHTML(uid+'|subject|'+g.key,'📁',g.subject,sub,g.events.length+' mục',
+              catFoldersHTML(uid+'|subject|'+g.key,g.events));
+          }).join('')
+        :'<div class="muted" style="font-size:13px;padding:8px 2px">Chưa làm môn nào.</div>';
       body.classList.remove('muted');
       body.innerHTML=
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:12px">'
-        +'<div class="stat glass"><strong>'+enters+'</strong><span class="muted" style="font-size:12px">Lần vào web</span></div>'
-        +'<div class="stat glass"><strong>'+subs.length+'</strong><span class="muted" style="font-size:12px">Lần nộp bài</span></div>'
-        +'<div class="stat glass"><strong>'+(subs.length?best:'—')+'</strong><span class="muted" style="font-size:12px">Điểm cao nhất</span></div>'
-        +'<div class="stat glass"><strong>'+(subs.length?(Math.round(avg*100)/100):'—')+'</strong><span class="muted" style="font-size:12px">Điểm trung bình</span></div>'
+        '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px">'
+        +'<div class="stat glass" style="padding:10px 6px;text-align:center"><strong style="display:block;font-size:18px">'+enters+'</strong><span class="muted" style="font-size:11px">Lần vào web</span></div>'
+        +'<div class="stat glass" style="padding:10px 6px;text-align:center"><strong style="display:block;font-size:18px">'+subs.length+'</strong><span class="muted" style="font-size:11px">Lần nộp bài</span></div>'
+        +'<div class="stat glass" style="padding:10px 6px;text-align:center"><strong style="display:block;font-size:18px">'+(subs.length?best:'—')+'</strong><span class="muted" style="font-size:11px">Điểm cao nhất</span></div>'
+        +'<div class="stat glass" style="padding:10px 6px;text-align:center"><strong style="display:block;font-size:18px">'+(subs.length?(Math.round(avg*100)/100):'—')+'</strong><span class="muted" style="font-size:11px">Điểm trung bình</span></div>'
         +'</div>'
-        +subjectHTML
-        +'<b>🕘 Lịch sử chi tiết</b> <span class="muted" style="font-size:12px">(mới nhất ở trên, tự cập nhật trực tiếp)</span>'
-        +'<div style="display:grid;gap:0;margin-top:8px">'
-        +events.map(ev=>'<div style="padding:9px 2px;border-top:1px solid var(--line);font-size:13px;line-height:1.55">'
-          +'<span class="muted" style="font-size:12px">'+esc(fmtDateTime(ev.at))+'</span><br>'
-          +historyLine(ev)+'</div>').join('')
-        +'</div>';
+        +folderHTML(uid+'|subjects','📚','Từng môn đã làm','Bấm vô môn để xem tiếp',subjectRows.length+' môn',subjectsInner)
+        +folderHTML(uid+'|history','🕘','Lịch sử chi tiết','Chia theo loại hoạt động, mới nhất ở trên',events.length+' mục',
+            catFoldersHTML(uid+'|history',events));
+      body.querySelectorAll('[data-folder]').forEach(btn=>{
+        btn.onclick=()=>{
+          const key=btn.dataset.folder;
+          const box=btn.nextElementSibling;
+          const open=!detailOpenFolders[key];
+          detailOpenFolders[key]=open;
+          if(box)box.style.display=open?'block':'none';
+          const chev=btn.querySelector('[data-chev]');
+          if(chev)chev.textContent=open?'▾':'▸';
+        };
+      });
     },err=>{
       const body=$('personBody');
       if(body)body.innerHTML='Chưa đọc được lịch sử. Kiểm tra lại Rules của Firebase, cần thêm mục <b>history</b> cho chủ web đọc nha.';
