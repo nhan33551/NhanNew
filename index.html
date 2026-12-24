@@ -49,6 +49,31 @@ body.locked main,body.locked .dock{pointer-events:none;opacity:.35}
 #ownerView .section-head{margin-bottom:8px}
 @media(max-width:500px){.owner-stats{grid-template-columns:1fr}}
 
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avatar .ava-emoji{font-size:1.15em;line-height:1}
+@property --bossA{syntax:'<angle>';initial-value:0deg;inherits:false}
+.rank-row.boss{border:2px solid transparent;color:#fff;
+ background:linear-gradient(120deg,rgba(26,16,54,.96),rgba(64,28,102,.96)) padding-box,
+ conic-gradient(from var(--bossA),#f5c542,#ff4ecd,#7c3aed,#22d3ee,#22c55e,#f5c542) border-box;
+ animation:bossSpin 3s linear infinite,bossGlow 1.8s ease-in-out infinite}
+@keyframes bossSpin{to{--bossA:360deg}}
+@keyframes bossGlow{0%,100%{box-shadow:0 0 14px rgba(245,197,66,.5)}50%{box-shadow:0 0 30px rgba(255,78,205,.7)}}
+.boss-name{font-size:15px;font-weight:900;background:linear-gradient(90deg,#f5c542,#ff4ecd,#22d3ee,#f5c542);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bossText 2.4s linear infinite}
+@keyframes bossText{to{background-position:200% 0}}
+.boss-badge{background:linear-gradient(90deg,#f5c542,#ff8a00);color:#3a2400;font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px;letter-spacing:.08em}
+.boss .avatar{box-shadow:0 0 0 2px #f5c542,0 0 14px rgba(245,197,66,.8)}
+.ava-grid{display:flex;flex-wrap:wrap;gap:6px}
+.ava-grid button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass2);font-size:20px;cursor:pointer;display:grid;place-items:center;padding:0}
+.ava-grid button.sel{outline:3px solid #7c3aed}
+.rank-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:16px}
+.rank-row.top1{background:linear-gradient(120deg,rgba(245,197,66,.28),rgba(245,197,66,.08));border:1px solid rgba(245,197,66,.55)}
+.rank-row.me{outline:2px solid rgba(34,197,94,.65)}
+.rank-medal{font-size:20px;width:34px;text-align:center;flex:0 0 auto}
+.rank-score{margin-left:auto;font-weight:800;font-size:17px;white-space:nowrap}
+.public-online-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;min-width:210px;flex:1 1 210px}
+.public-online-chip .avatar{position:relative;flex:0 0 auto}
+.public-online-chip .dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--bg,#fff);animation:onlinePulse 1.6s infinite}
+@keyframes onlinePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 #fbBlockedBanner{position:fixed;left:14px;right:14px;bottom:92px;z-index:9999;pointer-events:auto;display:none;
  padding:13px 15px;border-radius:16px;background:rgba(239,68,68,.92);color:#fff;
  font-weight:700;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35)}
@@ -146,12 +171,48 @@ button,input,select,a{touch-action:manipulation}
 main.wrap{padding-bottom:104px}
 .catsec{margin:16px 0 22px}.cathead{display:flex;align-items:baseline;gap:8px;margin:0 2px 9px}.cathead b{font-size:17px;letter-spacing:.02em}.cathead span{color:var(--sub);font-size:12px}.catempty{padding:16px}
 @media(max-width:700px){.subjects{grid-template-columns:repeat(3,1fr)}.subject{padding:12px 10px;min-height:92px}}
+
+/* Điện thoại hiện hết như máy tính, không ẩn mục nào */
+@media(max-width:700px){
+  .hero{grid-template-columns:1fr}
+  .hero-art{display:flex!important;min-height:150px;margin-top:4px}
+  .orb{width:128px;height:128px;font-size:56px}
+  .float{display:block}
+  .f1{top:4px;left:2px}
+  .f2{bottom:4px;right:2px}
+  .head-actions .label{display:inline!important}
+  #publicOnlinePanel{display:block!important}
+  .public-online-chip{min-width:0;flex:1 1 100%}
+  .dock button{font-size:11px}
+}
+@media(max-width:390px){
+  .head-actions .label{display:inline!important;font-size:12px}
+  .brand strong{font-size:16px}
+  .brand small{font-size:9px}
+  .logo{width:40px;height:40px}
+  .user-chip{padding:5px 10px 5px 5px}
+  .dock button{padding:7px 2px;font-size:10.5px}
+}
 </style></head>
 <body><div class="bg"></div>
 <header class="wrap"><div class="brand"><div class="logo">🎓</div><div><strong>StudyHub</strong><small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="theme" aria-label="Đổi giao diện">◐</button><button class="btn" id="account">👤 <span class="label">Đăng nhập / Đăng ký</span></button></div></header>
 <main class="wrap">
 <section class="view active" id="homeView">
  <div class="hero glass"><div><div class="eyebrow">Learn · Practice · Improve</div><h1>Tri thức ở đây,<br><span style="color:var(--a)">tiến bộ mỗi ngày.</span></h1><p>Ôn tập và rèn luyện theo môn học. Cứ xem đề trước, đăng nhập khi muốn làm bài và lưu tiến trình nha.</p><div class="search"><input id="heroSearch" placeholder="Tìm tài liệu gì?"/><button class="btn primary" id="searchGo">⌕ Tìm kiếm</button></div></div><div class="hero-art"><div class="orb">📚</div><div class="float f1 glass">✨ Tài liệu chọn lọc</div><div class="float f2 glass">🎯 Học tập thông minh</div></div></div>
+ <div class="panel glass" id="publicOnlinePanel" style="margin-top:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+   <b>🟢 Đang online <span id="publicOnlineCount"></span></b>
+   <span class="muted" style="font-size:12px">Ai đang học cùng nè</span>
+  </div>
+  <div id="publicOnlineList" style="display:flex;gap:8px;flex-wrap:wrap"><div class="muted" style="font-size:13px">Đang kiểm tra...</div></div>
+ </div>
+ <div class="panel glass" id="leaderboardPanel" style="margin-top:12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+   <b>🏆 Bảng phong thần</b>
+   <span class="muted" style="font-size:12px">Điểm cao nhất mỗi môn cộng lại</span>
+  </div>
+  <div id="leaderboardList" style="display:grid;gap:8px"><div class="muted" style="font-size:13px">Đang kiểm tra...</div></div>
+ </div>
  <div class="section-head"><div><h2>Chọn mục ôn tập</h2><p>Bấm vô mục, trong đó có từng môn</p></div></div>
  <div id="homeCats" style="display:grid;gap:12px"></div>
 </section>
@@ -174,7 +235,7 @@ main.wrap{padding-bottom:104px}
 <div id="ownerDocsList" style="display:grid;gap:8px;margin-top:12px"></div>
 </div>
 <div class="panel glass" style="margin-bottom:12px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><b>🚩 Báo đáp án sai <span id="reportCount"></span></b><span class="muted" style="font-size:12px">Học sinh bấm 🚩 Báo sai trong bài là hiện ở đây</span></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><b>🚩 Báo sai &amp; lời nhắn bị chặn <span id="reportCount"></span></b><span class="muted" style="font-size:12px">Báo sai trong bài và lời nhắn lúc bị chặn hiện ở đây</span></div>
 <div id="ownerReportsList" style="display:grid;gap:8px"><div class="muted" style="font-size:13px">Đang tải báo cáo…</div></div>
 </div>
 <div class="owner-stats">
@@ -187,7 +248,19 @@ main.wrap{padding-bottom:104px}
 </section>
 </main>
 <nav class="dock glass"><button class="active" data-go="home"><span class="dock-ic">⌂</span>Trang chủ</button><button data-go="study"><span class="dock-ic">◷</span>Học tập</button><button data-go="owner" id="ownerDockBtn" style="display:none"><span class="dock-ic">📝</span>Cập nhật đề cương</button></nav><div class="toast" id="toast"></div><div class="modal" id="ownerModal"><div class="dialog glass" style="background:var(--bg)"><div class="eyebrow">ĐỀ CƯƠNG</div><h2>Cập nhật đề cương</h2><p class="muted" style="font-size:13px">Nhập mật khẩu để tiếp tục.</p><div id="ownerPassMsg" class="owner-pass-msg show">Tìm Kiếm Gì Ở Đây Thế Bạn<br>Sao Không Học</div><div class="formrow"><label>Mật khẩu</label><input id="ownerPass" type="password" placeholder="••••••••" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="dialog-actions"><button class="btn" data-close="ownerModal">Hủy</button><button class="btn primary" id="ownerUnlock">Vào</button></div><div class="notice">Không phận sự miễn vào.</div></div></div>
-<div class="modal" id="loginModal"><div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" data-close="loginModal" aria-label="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><button class="btn" id="logoutBtn" style="display:none;width:100%;margin-top:10px">Đăng xuất</button></div></div>
+<div class="modal" id="loginModal"><div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" data-close="loginModal" aria-label="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><div id="avatarBox" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span id="avatarPreview"></span><div><b>Đổi avatar</b><div class="muted" style="font-size:12px">Hiện ở góc phải, sảnh online với bảng phong thần</div></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button class="btn" id="avatarUploadBtn" type="button">📷 Tải ảnh lên</button>
+<button class="btn" id="avatarRemoveBtn" type="button">Xóa avatar</button>
+<input id="avatarFile" type="file" accept="image/*" style="display:none">
+</div>
+<div class="muted" style="font-size:12px;margin-bottom:6px">Hoặc chọn emoji:</div>
+<div class="ava-grid" id="avatarEmojiGrid" style="margin-bottom:10px"></div>
+<div class="muted" style="font-size:12px;margin-bottom:6px">Màu nền:</div>
+<div class="ava-grid" id="avatarBgGrid"></div>
+</div>
+<button class="btn" id="logoutBtn" style="display:none;width:100%;margin-top:10px">Đăng xuất</button></div></div>
 <div class="modal" id="uploadModal"><div class="dialog"><h2>Thêm bài xem thử</h2><p>Chọn tệp và thông tin để xem cách tài liệu xuất hiện trong bài ôn.</p><div class="formrow"><label>Chọn tệp</label><input id="fileInput" type="file" accept=".html,.pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp"></div><div class="formrow"><label>Tên tài liệu</label><input id="fileTitle" placeholder="Ví dụ: Đề cương ôn tập học kỳ I"></div><div class="formrow"><label>Môn học (có thể tự nhận diện theo tên file)</label><select id="fileSubject"><option>Toán</option><option>Văn</option><option>Sử</option><option>Địa</option><option>Lí</option><option>Hoá</option><option>Quốc Phòng</option><option>Tiếng Anh</option><option>Công Nghệ</option></select></div><div class="formrow"><label>Mục kiểm tra</label><select id="fileCat"><option>KTTX</option><option>KTGK</option><option selected>KTCK</option></select></div><div class="formrow"><label>Khối lớp</label><select id="fileGrade"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select></div><div class="dialog-actions"><button class="btn" data-close="uploadModal">Hủy</button><button class="btn primary" id="addFile">Thêm bản xem thử</button></div><div class="notice">Tệp xem thử chỉ hiện trên máy này.</div></div></div>
 <script>
 const subjects=[['📐','Toán'],['📖','Văn'],['📜','Sử'],['🌏','Địa'],['⚛️','Lí'],['🧪','Hoá'],['🛡️','Quốc Phòng'],['🔤','Tiếng Anh'],['⚙️','Công Nghệ']];
@@ -245,7 +318,7 @@ const readLocalBlocked=()=>{try{return JSON.parse(localStorage.getItem('studyhub
 const writeLocalBlocked=m=>localStorage.setItem('studyhub-blocked-local',JSON.stringify(m));
 function renderOwner(){if(!sessionStorage.getItem('studyhub-owner'))return;const map=readPresence();const now=Date.now();const entries=Object.values(map).sort((a,b)=>b.lastSeen-a.lastSeen);const online=entries.filter(e=>now-e.lastSeen<60000);const todayStart=new Date();todayStart.setHours(0,0,0,0);const today=entries.filter(e=>e.lastSeen>=todayStart.getTime()).length;const accounts=Object.keys(readUsers()).length;$('owOnline').textContent=online.length;$('owToday').textContent=today;$('owAccounts').textContent=accounts;const list=$('onlineList');if(!entries.length){list.innerHTML='<div class="muted" style="font-size:13px">Chưa có ai online.</div>'}else{list.innerHTML=entries.map(e=>{const on=now-e.lastSeen<60000;const ago=Math.max(0,Math.round((now-e.lastSeen)/1000));const agoText=on?'Vừa xong':(ago<3600?(Math.floor(ago/60)+' phút trước'):(Math.floor(ago/3600)+' giờ trước'));const since=e.activitySince||e.lastSeen||0;const blocked=!!readLocalBlocked()[e.email];return `<div class="online-card glass"><span class="avatar" style="background:${avatarColor(e.email||e.name)};width:52px;height:52px;font-size:19px">${initials(e.name)}<i class="dot ${on?'':'off'}"></i></span><div class="meta"><b>${e.name||e.email}${blocked?' · ⛔':''}</b><span style="display:block">${on?(e.subject||'—'):('Hoạt động '+agoText)}</span></div><span class="${on?'badge-live':'badge-idle'}">${on?'Online':'Offline'}</span>${e.email===currentUser?'':`<button type="button" class="btn fb-block-btn" data-local-block="${e.email}" style="width:auto;min-height:40px;padding:8px 14px">${blocked?'Bỏ chặn':'Chặn'}</button>`}</div>`}).join('')}list.querySelectorAll('[data-local-block]').forEach(btn=>{btn.onclick=()=>{const m=readLocalBlocked();const em=btn.dataset.localBlock;m[em]=!m[em];writeLocalBlocked(m);toast(m[em]?'Đã chặn làm bài':'Đã bỏ chặn');renderOwner()}});const log=readActivity();if($('activityLog'))$('activityLog').innerHTML=log.length?log.slice(0,20).map(x=>`<div>• ${new Date(x.t).toLocaleString('vi-VN')} — ${x.text}</div>`).join(''):'Chưa có hoạt động.';$('ownerDockBtn')&&($('ownerDockBtn').style.display='inline-flex')}
 
-function requireAuth(){document.body.classList.add('locked');$('loginModal').classList.add('open','required');setAuthMode(Object.keys(readUsers()).length?'login':'signup');toast('Hãy đăng ký / đăng nhập để sử dụng StudyHub')}
+function requireAuth(){document.body.classList.remove('locked');$('loginModal').classList.remove('open','required')}
 function unlockApp(){document.body.classList.remove('locked');$('loginModal').classList.remove('required');}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if($('loginModal').classList.contains('required')&&!currentUser){toast('Cần đăng nhập để tiếp tục');return}$(b.dataset.close).classList.remove('open')});$('account').onclick=()=>{setAuthMode('login');$('loginModal').classList.add('open')};$('authSwitch').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');$('authSubmit').onclick=async()=>{const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value; if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Email chưa hợp lệ');if(password.length<8)return toast('Mật khẩu cần ít nhất 8 ký tự');try{const users=readUsers(),hash=await digestPassword(password);if(authMode==='signup'){const name=$('authName').value.trim();if(!name)return toast('Hãy nhập tên hiển thị');if($('authConfirm').value!==password)return toast('Mật khẩu nhập lại chưa khớp');if(users[email])return toast('Email này đã có tài khoản trên thiết bị');users[email]={name,hash,createdAt:new Date().toISOString()};localStorage.setItem('studyhub-demo-users',JSON.stringify(users));currentUser=email;localStorage.setItem('studyhub-current-user',email);favs=new Set();completed=0;minutes=0;goal=2;saveUserData();toast('Tạo tài khoản thành công')}else{if(!users[email]||users[email].hash!==hash)return toast('Email hoặc mật khẩu không đúng');currentUser=email;localStorage.setItem('studyhub-current-user',email);loadUserData();toast('Đăng nhập thành công')}$('loginModal').classList.remove('open');unlockApp();updateAccountButton();renderAll();startPresence();pushActivity((readUsers()[currentUser]?.name||currentUser)+' đã đăng nhập');heartbeat()}catch(e){toast(e.message||'Không thể xử lý tài khoản')}};$('logoutBtn').onclick=()=>{saveUserData();currentUser='';localStorage.removeItem('studyhub-current-user');favs=new Set();completed=0;minutes=0;goal=2;updateAccountButton();renderAll();setAuthMode('login');stopPresence();toast('Đã đăng xuất');requireAuth()};$('theme').onclick=()=>{let d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;localStorage.setItem('studyhub-theme',d)};document.documentElement.dataset.theme=localStorage.getItem('studyhub-theme')||'light';
 $('heroSearch').onkeydown=e=>{if(e.key==='Enter'){$('query').value=e.target.value;activeSubject='Tất cả';go('library');renderLibrary()}};$('searchGo').onclick=()=>{$('query').value=$('heroSearch').value;activeSubject='Tất cả';go('library');renderLibrary()};['query'].forEach(id=>$(id).addEventListener('input',renderLibrary));if($('examDate')&&$('focusToggle')){const savedExam=localStorage.getItem('studyhub-exam')||'';$('examDate').value=savedExam;function updateExam(){let v=$('examDate').value;if(!v){$('examDays').textContent='Chọn ngày thi để bắt đầu';return}let n=Math.ceil((new Date(v+'T00:00:00')-new Date(new Date().toDateString()))/86400000);$('examDays').textContent=n>0?`Còn ${n} ngày nữa`:n===0?'Hôm nay là ngày thi!':'Ngày thi đã qua'}$('examDate').onchange=()=>{localStorage.setItem('studyhub-exam',$('examDate').value);updateExam()};updateExam();$('focusToggle').onclick=()=>{document.body.classList.toggle('focus-on');$('focusToggle').textContent=document.body.classList.contains('focus-on')?'🎯 Tắt tập trung':'🎯 Tập trung';toast(document.body.classList.contains('focus-on')?'Đã bật chế độ tập trung':'Đã tắt chế độ tập trung')};
@@ -258,7 +331,7 @@ if(currentUser&&!readUsers()[currentUser]){currentUser='';localStorage.removeIte
 $('ownerUnlock').onclick=()=>{if($('ownerPass').value===OWNER_PASSWORD){sessionStorage.setItem('studyhub-owner','1');$('ownerModal').classList.remove('open');$('ownerDockBtn').style.display='inline-flex';go('owner');toast('Đã mở cập nhật đề cương');pushActivity('Đã mở cập nhật đề cương')}else{const inp=$('ownerPass');inp.classList.remove('pass-wrong');void inp.offsetWidth;inp.classList.add('pass-wrong');const m=$('ownerPassMsg');if(m){m.textContent='Tìm Kiếm Gì Ở Đây Thế Bạn\nSao Không Học';m.classList.add('show')}const d=document.querySelector('#ownerModal .dialog');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}toast('Mật khẩu không đúng')}};
 $('ownerLogout')&&($('ownerLogout').onclick=()=>{sessionStorage.removeItem('studyhub-owner');$('ownerDockBtn').style.display='none';go('home');toast('Đã thoát')});
 $('ownerPass')&&($('ownerPass').onkeydown=e=>{if(e.key==='Enter')$('ownerUnlock').click()});
-if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockBtn'))$('ownerDockBtn').style.display='inline-flex'}
+unlockApp();$('loginModal').classList.remove('open','required');document.body.classList.remove('locked');if(currentUser){startPresence();if($('ownerDockBtn'))$('ownerDockBtn').style.display='inline-flex'}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -276,17 +349,49 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     appId:"1:963548364919:web:befcf1ec5bf2fe8ad2c672"
   });
   const fbAuth=firebase.auth();
+  try{fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
   const fbDb=firebase.database();
   const TS=firebase.database.ServerValue.TIMESTAMP;
   let fbUser=null, fbProfile=null, fbBlocked=false, pendingProfile=false;
+  let fbAuthReady=false;
+  let cachedProfile=null;
+  try{cachedProfile=JSON.parse(localStorage.getItem('studyhub-cached-profile')||'null');}catch(e){cachedProfile=null;}
+  function cacheProfile(profile,email){
+    if(!profile){cachedProfile=null;try{localStorage.removeItem('studyhub-cached-profile');}catch(e){}return;}
+    cachedProfile={name:profile.name||'',className:profile.className||'',email:(email||profile.email||'').toLowerCase(),avatar:profile.avatar||'',avatarEmoji:profile.avatarEmoji||'',avatarBg:profile.avatarBg||''};
+    try{localStorage.setItem('studyhub-cached-profile',JSON.stringify(cachedProfile));}catch(e){}
+  }
   let fbSubject='Trang chủ', fbActivity='Đang ở trang chủ';
   let fbActivitySince=Date.now(), fbOnlineSince=Date.now();
   let fbTimer=null, ownerUnlocked=false, ownerListening=false, blockedListeningUid='';
   let profilesData={}, presenceData={}, blockedData={}, reportsData={}, knownReportIds=null;
+  let publicPresenceData={}, publicListeningUid='';
+  let leaderboardData={}, leaderboardListeningUid='';
   let ownerLoaded={profiles:false,presence:false}, ownerLoadError='';
 
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const isOwner=()=>!!fbUser&&(fbUser.email||'').toLowerCase()===OWNER_EMAIL;
+  const AVATAR_BGS={
+    purple:'linear-gradient(135deg,#7c3aed,#4f46e5)',blue:'linear-gradient(135deg,#2563eb,#22d3ee)',
+    green:'linear-gradient(135deg,#16a34a,#84cc16)',pink:'linear-gradient(135deg,#ec4899,#f472b6)',
+    orange:'linear-gradient(135deg,#f97316,#facc15)',gold:'linear-gradient(135deg,#f5c542,#ff8a00)',
+    black:'linear-gradient(135deg,#111827,#4b5563)',rainbow:'conic-gradient(#f5c542,#ff4ecd,#7c3aed,#22d3ee,#22c55e,#f5c542)'};
+  const validAvatar=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(v)&&v.length<140000;
+  function avatarInner(p){
+    p=p||{};
+    if(validAvatar(p.avatar))return '<img src="'+p.avatar+'" alt="">';
+    if(p.avatarEmoji)return '<span class="ava-emoji">'+esc(String(p.avatarEmoji).slice(0,4))+'</span>';
+    return esc(initials(p.name||'?'));
+  }
+  function avatarHTML(p,seed,dot){
+    p=p||{};
+    const bg=AVATAR_BGS[p.avatarBg]||avatarColor(seed||p.name||'?');
+    return '<span class="avatar" style="background:'+bg+'">'+avatarInner(p)+(dot?'<i class="dot" title="Online"></i>':'')+'</span>';
+  }
+  function avatarFields(p){
+    p=p||{};
+    return {avatar:validAvatar(p.avatar)?p.avatar:'',avatarEmoji:p.avatarEmoji||'',avatarBg:AVATAR_BGS[p.avatarBg]?p.avatarBg:''};
+  }
 
   // Thêm ô Lớp vào form đăng ký của bản cũ
   $('authEmail').closest('.formrow').id='authEmailRow';
@@ -300,11 +405,33 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
   banner.id='fbBlockedBanner';
   banner.innerHTML='⛔ Đang bị tạm khóa<br><span style="font-weight:600">Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....</span>'
     +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">'
-    +'<a href="https://m.me/thanh.nhan.405547" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#fff;color:#0068ff;font-weight:850;text-decoration:none;pointer-events:auto;touch-action:manipulation">💬 Nhắn Messenger</a>'
-    +'<a href="https://www.facebook.com/share/192NYiT2d9/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#1877f2;color:#fff;font-weight:850;text-decoration:none;pointer-events:auto;touch-action:manipulation">👤 Facebook Nhàn Đẹp Zai</a>'
+    +'<a href="https://www.facebook.com/share/192NYiT2d9/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#1877f2;color:#fff;font-weight:850;text-decoration:none;pointer-events:auto;touch-action:manipulation">💬 Nhắn tin cho Nhàn Đẹp Zai</a>'
     +'</div>'
-    +'<div style="margin-top:8px;font-size:12px;font-weight:600;opacity:.92">Nút Messenger mở không đúng thì bấm Facebook rồi chọn Nhắn tin nha</div>';
+    +'<div style="margin-top:8px;font-size:12px;font-weight:600;opacity:.92">Hoặc nhắn ngay tại đây, Nhàn sẽ thấy trong web luôn, khỏi qua app nào hết</div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center">'
+    +'<input id="fbBlockedMsg" maxlength="500" placeholder="Ví dụ: Em bị chặn oan, mở cho em với..." style="flex:1;min-width:200px;padding:12px 14px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#111">'
+    +'<button type="button" id="fbBlockedSend" style="padding:12px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:850;cursor:pointer">Gửi lời nhắn</button>'
+    +'</div>'
+    +'<div id="fbBlockedStatus" style="margin-top:8px;font-size:12px;font-weight:700"></div>';
   document.body.appendChild(banner);
+  document.getElementById('fbBlockedSend').onclick=async()=>{
+    const inp=document.getElementById('fbBlockedMsg'),btn=document.getElementById('fbBlockedSend'),st=document.getElementById('fbBlockedStatus');
+    if(!fbUser){st.textContent='Đăng nhập rồi mới gửi được nha.';return;}
+    const note=(inp.value||'').trim()||'Em bị chặn, cho em hỏi lí do ạ';
+    btn.disabled=true;btn.textContent='Đang gửi...';
+    try{
+      await fbDb.ref('history/'+fbUser.uid).push({
+        type:'blocked_message',note:note.slice(0,500),subject:'Trang chủ',activity:'Nhắn khi bị chặn',at:TS,
+        name:(fbProfile&&fbProfile.name)||(fbUser.email||'').split('@')[0],
+        className:(fbProfile&&fbProfile.className)||'?',email:(fbUser.email||'').toLowerCase()
+      });
+      inp.value='';st.textContent='✅ Đã gửi cho Nhàn Đẹp Zai rồi, đợi xíu nha.';
+      btn.textContent='Đã gửi ✅';
+    }catch(e){
+      st.textContent='Chưa gửi được, kiểm tra mạng rồi thử lại nha.';
+      btn.disabled=false;btn.textContent='Gửi lời nhắn';
+    }
+  };
 
   function setOwnerDock(){
     const b=$('ownerDockBtn');
@@ -334,6 +461,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     }
     $('authNotice').textContent='Mỗi bạn dùng một tài khoản riêng nha.';
     $('logoutBtn').style.display=fbUser?'block':'none';
+    renderAvatarBox();
   };
 
   updateAccountButton=function(){
@@ -341,9 +469,15 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     if(btn){
       if(fbUser&&fbProfile){
         btn.className='user-chip';
-        btn.innerHTML='<span class="avatar" style="background:'+avatarColor(fbUser.email)+'">'
-          +esc(initials(fbProfile.name))+'<i class="dot" title="Online"></i></span>'
+        btn.innerHTML=avatarHTML(fbProfile,fbUser.email,true)
           +'<span class="label">'+esc(fbProfile.name)+'</span>';
+      }else if(!fbAuthReady&&cachedProfile&&cachedProfile.name){
+        btn.className='user-chip';
+        btn.innerHTML=avatarHTML(cachedProfile,cachedProfile.email||cachedProfile.name,true)
+          +'<span class="label">'+esc(cachedProfile.name)+'</span>';
+      }else if(!fbAuthReady){
+        btn.className='btn';
+        btn.innerHTML='⏳ <span class="label">Đang kiểm tra...</span>';
       }else{
         btn.className='btn';
         btn.innerHTML='👤 <span class="label">Đăng nhập / Đăng ký</span>';
@@ -351,20 +485,99 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     }
     setOwnerDock();
     const notice=$('accountNotice');
-    if(notice)notice.textContent=fbUser?'Đã đăng nhập. Chấm xanh là đang online.':'Chưa đăng nhập vẫn xem đề được, làm bài mới cần tài khoản.';
+    if(notice)notice.textContent=(fbUser||(!fbAuthReady&&cachedProfile))?'Đã đăng nhập. Chấm xanh là đang online.':(!fbAuthReady?'Đang kiểm tra đăng nhập...':'Chưa đăng nhập vẫn xem đề được, làm bài mới cần tài khoản.');
   };
+
+  function writePublicPresence(){
+    if(!fbUser||!fbProfile)return;
+    try{
+      fbDb.ref('presencePublic/'+fbUser.uid).update(Object.assign({
+        name:fbProfile.name, className:fbProfile.className,
+        subject:fbSubject, activity:fbActivity,
+        activitySince:fbActivitySince, onlineSince:fbOnlineSince,
+        online:true, lastSeen:TS
+      },avatarFields(fbProfile)));
+    }catch(e){}
+  }
+  function renderPublicOnline(){
+    const box=$('publicOnlineList'),cnt=$('publicOnlineCount');
+    if(!box)return;
+    if(!fbAuthReady){box.innerHTML='<div class="muted" style="font-size:13px">Đang kiểm tra...</div>';if(cnt)cnt.textContent='';return;}
+    if(!fbUser){box.innerHTML='<div class="muted" style="font-size:13px">Đăng nhập để xem ai đang online học cùng nha.</div>';if(cnt)cnt.textContent='';return;}
+    const now=Date.now();
+    const rows=Object.keys(publicPresenceData||{}).map(uid=>({uid:uid,p:publicPresenceData[uid]||{}}))
+      .filter(r=>r.p.online!==false&&r.p.lastSeen&&(now-r.p.lastSeen<60000))
+      .sort((a,b)=>{
+        if(fbUser&&a.uid===fbUser.uid)return -1;
+        if(fbUser&&b.uid===fbUser.uid)return 1;
+        return (a.p.onlineSince||0)-(b.p.onlineSince||0);
+      });
+    if(cnt)cnt.textContent=rows.length?'('+rows.length+' bạn)':'';
+    if(!rows.length){
+      box.innerHTML='<div class="muted" style="font-size:13px">Chưa thấy ai online. Nếu vừa gắn mục này, nhớ thêm presencePublic vô Rules Firebase rồi Publish nha.</div>';
+      return;
+    }
+    box.innerHTML=rows.map(r=>{
+      const p=r.p,self=fbUser&&r.uid===fbUser.uid;
+      const doing=p.activity||(p.subject?'Đang ở '+p.subject:'Đang online');
+      return '<div class="glass public-online-chip">'
+        +avatarHTML(p,p.name||r.uid,true)
+        +'<span style="min-width:0"><b style="font-size:13px">'+esc(p.name||'Bạn học')+(self?' <span style="color:#22c55e">(bạn)</span>':'')+'</b>'
+        +'<br><span class="muted" style="font-size:12px">Lớp '+esc(p.className||'?')+' · '+esc(doing)+'</span></span></div>';
+    }).join('');
+  }
+  setInterval(renderPublicOnline,15000);
+  function renderLeaderboard(){
+    const box=$('leaderboardList');
+    if(!box)return;
+    if(!fbAuthReady){box.innerHTML='<div class="muted" style="font-size:13px">Đang kiểm tra...</div>';return;}
+    const bossRec=Object.keys(leaderboardData||{}).map(uid=>({uid:uid,p:leaderboardData[uid]||{}})).find(r=>r.p.role==='owner');
+    const bossP=bossRec?bossRec.p:((fbUser&&isOwner()&&fbProfile)?fbProfile:{name:'Nhàn Đẹp Zai'});
+    const bossName=bossP.name||'Nhàn Đẹp Zai';
+    const bossHTML='<div class="rank-row boss">'
+      +'<span class="rank-medal">👑</span>'
+      +avatarHTML(bossP,bossName,false)
+      +'<span style="min-width:0"><span class="boss-name">'+esc(bossName)+'</span> <span class="boss-badge">BOSS</span>'
+      +'<br><span style="font-size:12px;opacity:.85">Chủ web · Trùm cuối · Không tính hạng</span></span>'
+      +'<span class="rank-score">👑</span></div>';
+    if(!fbUser){box.innerHTML=bossHTML+'<div class="muted" style="font-size:13px">Đăng nhập để xem ai đang đứng đầu bảng nha.</div>';return;}
+    const rows=Object.keys(leaderboardData||{}).map(uid=>{
+      const p=leaderboardData[uid]||{};
+      const subs=p.subjects||{};
+      const names=Object.keys(subs);
+      const total=names.reduce((sum,k)=>sum+(Number(subs[k]&&subs[k].best)||0),0);
+      return {uid:uid,p:p,total:Math.round(total*100)/100,count:names.length};
+    }).filter(r=>r.count>0&&r.p.role!=='owner')
+      .sort((a,b)=>(b.total-a.total)||((a.p.updatedAt||0)-(b.p.updatedAt||0)))
+      .slice(0,10);
+    if(!rows.length){
+      box.innerHTML=bossHTML+'<div class="muted" style="font-size:13px">Chưa có ai lên bảng. Làm bài nộp điểm là có tên liền. Nếu vừa gắn bảng này, nhớ thêm leaderboard vô Rules Firebase rồi Publish nha.</div>';
+      return;
+    }
+    const medals=['🥇','🥈','🥉'];
+    box.innerHTML=bossHTML+rows.map((r,i)=>{
+      const p=r.p,self=fbUser&&r.uid===fbUser.uid;
+      return '<div class="glass rank-row'+(i===0?' top1':'')+(self?' me':'')+'">'
+        +'<span class="rank-medal">'+(medals[i]||('#'+(i+1)))+'</span>'
+        +avatarHTML(p,p.name||r.uid,false)
+        +'<span style="min-width:0"><b style="font-size:13px">'+esc(p.name||'Bạn học')+(self?' <span style="color:#22c55e">(bạn)</span>':'')+'</b>'
+        +'<br><span class="muted" style="font-size:12px">Lớp '+esc(p.className||'?')+' · '+r.count+' môn</span></span>'
+        +'<span class="rank-score">'+r.total+' điểm</span></div>';
+    }).join('');
+  }
 
   function setFbActivity(subject,activity){
     if(subject!==fbSubject||activity!==fbActivity)fbActivitySince=Date.now();
     fbSubject=subject; fbActivity=activity;
     if(!fbUser||!fbProfile)return;
-    fbDb.ref('presence/'+fbUser.uid).update({
+    fbDb.ref('presence/'+fbUser.uid).update(Object.assign({
       name:fbProfile.name, className:fbProfile.className,
       email:(fbUser.email||'').toLowerCase(),
       subject:fbSubject, activity:fbActivity,
       activitySince:fbActivitySince, onlineSince:fbOnlineSince,
       online:true, lastSeen:TS
-    });
+    },avatarFields(fbProfile)));
+    writePublicPresence();
   }
 
 
@@ -417,9 +630,77 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     setAuthMode(mode||'login');
     $('loginModal').classList.add('open');
   }
+  const AVATAR_EMOJIS=['🦊','🐼','🐸','🐯','🦁','🐰','🐨','🐷','🤖','👾','🎮','⚽','🏀','🎧','🔥','⭐','🌸','🍓','🧋','🐙'];
+  function syncLeaderboardAvatar(){
+    if(!fbUser||!fbProfile)return;
+    const upd=Object.assign({name:fbProfile.name,className:fbProfile.className},avatarFields(fbProfile));
+    if(isOwner())upd.role='owner';
+    try{fbDb.ref('leaderboard/'+fbUser.uid).update(upd);}catch(e){}
+  }
+  function renderAvatarBox(){
+    const box=$('avatarBox');
+    if(!box)return;
+    const show=!!(fbUser&&fbProfile&&!pendingProfile);
+    box.style.display=show?'block':'none';
+    if(!show)return;
+    $('avatarPreview').innerHTML=avatarHTML(fbProfile,fbUser.email,false).replace('class="avatar"','class="avatar" style="width:56px;height:56px;font-size:24px;background:'+(AVATAR_BGS[fbProfile.avatarBg]||avatarColor(fbUser.email))+'"');
+    const eg=$('avatarEmojiGrid');
+    if(eg&&!eg.children.length){
+      eg.innerHTML=AVATAR_EMOJIS.map(e=>'<button type="button" data-ava-emoji="'+e+'">'+e+'</button>').join('');
+      eg.querySelectorAll('[data-ava-emoji]').forEach(b=>b.onclick=()=>saveAvatar({avatar:'',avatarEmoji:b.dataset.avaEmoji}));
+    }
+    const bg=$('avatarBgGrid');
+    if(bg&&!bg.children.length){
+      bg.innerHTML=Object.keys(AVATAR_BGS).map(k=>'<button type="button" data-ava-bg="'+k+'" title="'+k+'" style="background:'+AVATAR_BGS[k]+'"></button>').join('');
+      bg.querySelectorAll('[data-ava-bg]').forEach(b=>b.onclick=()=>saveAvatar({avatarBg:b.dataset.avaBg}));
+    }
+    if(eg)eg.querySelectorAll('[data-ava-emoji]').forEach(b=>b.classList.toggle('sel',b.dataset.avaEmoji===fbProfile.avatarEmoji&&!fbProfile.avatar));
+    if(bg)bg.querySelectorAll('[data-ava-bg]').forEach(b=>b.classList.toggle('sel',b.dataset.avaBg===fbProfile.avatarBg));
+  }
+  async function saveAvatar(patch){
+    if(!fbUser||!fbProfile)return;
+    fbProfile=Object.assign({},fbProfile,patch);
+    try{await fbDb.ref('profiles/'+fbUser.uid).update(patch);}catch(e){toast('Chưa lưu được avatar, thử lại nha');return;}
+    cacheProfile(fbProfile,fbUser.email);
+    updateAccountButton();
+    writePublicPresence();
+    syncLeaderboardAvatar();
+    renderAvatarBox();
+    renderPublicOnline();
+    renderLeaderboard();
+    toast('Đã đổi avatar ✨');
+  }
+  $('avatarUploadBtn').onclick=()=>$('avatarFile').click();
+  $('avatarRemoveBtn').onclick=()=>saveAvatar({avatar:'',avatarEmoji:'',avatarBg:''});
+  $('avatarFile').onchange=e=>{
+    const file=e.target.files&&e.target.files[0];
+    e.target.value='';
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const size=160,canvas=document.createElement('canvas');
+        canvas.width=size;canvas.height=size;
+        const ctx=canvas.getContext('2d');
+        const side=Math.min(img.width,img.height);
+        ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+        let url=canvas.toDataURL('image/jpeg',0.82);
+        if(url.length>90000)url=canvas.toDataURL('image/jpeg',0.65);
+        saveAvatar({avatar:url,avatarEmoji:''});
+      };
+      img.onerror=()=>toast('Ảnh này đọc không được, chọn ảnh khác nha');
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Gắn lại nút Đăng ký / Đăng nhập cho chắc chắn bấm ăn
   $('authSwitch').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
-  $('account').onclick=()=>openAuth(fbUser&&fbProfile?'login':'login');
+  $('account').onclick=()=>{
+    if(!fbAuthReady){toast('Đang kiểm tra đăng nhập, đợi xíu nha...');return;}
+    openAuth('login');
+  };
   document.querySelectorAll('[data-close="loginModal"]').forEach(b=>{
     b.onclick=()=>{
       if(pendingProfile){toast('Điền tên với lớp trước nha');return;}
@@ -485,6 +766,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
         activity:pr.activity||'Chưa rõ',
         online:pr.online===true&&pr.lastSeen&&(Date.now()-pr.lastSeen<45000),
         blocked:bv===true||(bv&&bv.blocked===true),
+        avatar:pr.avatar||p.avatar||'',avatarEmoji:pr.avatarEmoji||p.avatarEmoji||'',avatarBg:pr.avatarBg||p.avatarBg||'',
         activitySince:pr.activitySince||pr.onlineSince||pr.lastSeen||0,
         lastSeen:pr.lastSeen||0};
     }).sort((a,b)=>(b.online-a.online)||(b.lastSeen-a.lastSeen));
@@ -504,8 +786,8 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     }else{
       list.innerHTML=people.map(person=>
         '<div class="online-card glass">'
-        +'<button type="button" class="avatar" data-person="'+person.uid+'" title="Bấm để xem tất tần tật" style="background:'+avatarColor(person.email||person.uid)+';width:52px;height:52px;font-size:19px;border:0;cursor:pointer;padding:0;font-family:inherit">'
-        +esc(initials(person.name))+'<i class="dot'+(person.online?' on':'')+'"></i></button>'
+        +'<button type="button" class="avatar" data-person="'+person.uid+'" title="Bấm để xem tất tần tật" style="background:'+(AVATAR_BGS[person.avatarBg]||avatarColor(person.email||person.uid))+';width:52px;height:52px;font-size:19px;border:0;cursor:pointer;padding:0;font-family:inherit">'
+        +avatarInner(person)+'<i class="dot'+(person.online?' on':'')+'"></i></button>'
         +'<div class="meta"><b>'+esc(person.name)+' · '+esc(person.className)
         +(person.blocked?' · ⛔':'')+'</b>'
         +'<span>'+esc(person.online?person.subject:('Hoạt động '+agoText(person.lastSeen)))+'</span></div>'
@@ -573,6 +855,9 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
         +(ev.blank?' · Bỏ trống '+esc(ev.blank):'')
         +(ev.auto?' · Hết giờ tự nộp':'');
     }
+    if(ev.type==='blocked_message'){
+      return '⛔ <b>Nhắn khi bị chặn</b>'+title+subj+(ev.note?'<br>💬 '+esc(ev.note):'');
+    }
     if(ev.type==='report_question'){
       return '🚩 <b>Báo đáp án sai · Câu '+esc(ev.questionNo||'?')+'</b>'+title+subj
         +(ev.question?'<br>'+esc(ev.question):'')
@@ -591,7 +876,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     return map[subjectKey(s)]||String(s||'').trim();
   }
   function eventCat(ev){
-    if(ev.type==='report_question')return 'report';
+    if(ev.type==='report_question'||ev.type==='blocked_message')return 'report';
     if(ev.type==='submit')return 'submit';
     if(ev.type==='start')return 'start';
     if(ev.type==='open'||ev.type==='enter_quiz')return 'open';
@@ -599,7 +884,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     return 'other';
   }
   const EVENT_CATS=[
-    ['report','🚩','Báo đáp án sai'],
+    ['report','🚩','Báo sai / lời nhắn bị chặn'],
     ['submit','✅','Nộp bài'],
     ['start','▶️','Bắt đầu làm'],
     ['open','📂','Mở / vào tab bài'],
@@ -728,13 +1013,13 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     const seen=new Set(reportSeenList());const rows=[];
     Object.keys(reportsData||{}).forEach(uid=>{
       const evs=reportsData[uid]||{};
-      Object.keys(evs).forEach(id=>{const ev=evs[id];if(ev&&ev.type==='report_question')rows.push({uid:uid,id:id,ev:ev});});
+      Object.keys(evs).forEach(id=>{const ev=evs[id];if(ev&&(ev.type==='report_question'||ev.type==='blocked_message'))rows.push({uid:uid,id:id,ev:ev});});
     });
     rows.sort((a,b)=>(b.ev.at||0)-(a.ev.at||0));
     const ids=new Set(rows.map(r=>r.uid+'/'+r.id));
     if(knownReportIds){
       const fresh=rows.filter(r=>!knownReportIds.has(r.uid+'/'+r.id));
-      if(fresh.length)toast('🚩 Có '+fresh.length+' báo đáp án sai mới, vô Cập nhật đề cương coi nha');
+      if(fresh.length)toast('🚩 Có '+fresh.length+' báo sai/lời nhắn mới, vô Cập nhật đề cương coi nha');
     }
     knownReportIds=ids;
     const open=rows.filter(r=>!seen.has(r.uid+'/'+r.id));
@@ -742,13 +1027,13 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     const dock=$('ownerDockBtn');
     if(dock&&isOwner())dock.textContent='📝 Cập nhật đề cương'+(open.length?' 🚩'+open.length:'');
     if(!open.length){
-      box.innerHTML='<div class="muted" style="font-size:13px">Chưa có báo cáo nào chưa xem. Có bạn bấm 🚩 Báo sai trong bài là nó nhảy vô đây liền.</div>';
+      box.innerHTML='<div class="muted" style="font-size:13px">Chưa có mục nào chưa xem. Có bạn báo sai hoặc nhắn lúc bị chặn là nó nhảy vô đây liền.</div>';
       return;
     }
     box.innerHTML=open.slice(0,30).map(r=>{
       const ev=r.ev;
       return '<div class="glass" style="padding:11px 12px;border-radius:14px">'
-      +'<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">🚩 Câu '+esc(ev.questionNo||'?')+' · '+esc(ev.subject||'')+'</b><span class="muted" style="font-size:11px">'+esc(fmtDateTime(ev.at))+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">'+(ev.type==='blocked_message'?'⛔ Lời nhắn khi bị chặn':'🚩 Câu '+esc(ev.questionNo||'?'))+' · '+esc(ev.subject||'')+'</b><span class="muted" style="font-size:11px">'+esc(fmtDateTime(ev.at))+'</span></div>'
       +'<div class="muted" style="font-size:12px;margin:3px 0">'+esc(ev.name||'')+' · Lớp '+esc(ev.className||'?')+' · '+esc(ev.title||'')+'</div>'
       +'<div style="font-size:13px;line-height:1.5">'+esc(ev.question||'')+'</div>'
       +(ev.correctAnswer?'<div style="font-size:12px;margin-top:5px">Đáp án web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b></div>':'')
@@ -781,6 +1066,7 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
 
   function enterApp(){
     if(!fbUser||!fbProfile)return;
+    cacheProfile(fbProfile,fbUser.email);
     currentUser=(fbUser.email||'').toLowerCase();
     try{loadUserData();renderAll();}catch(e){}
     updateAccountButton();
@@ -798,8 +1084,21 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     });
     if(enterLoggedUid!==fbUser.uid){enterLoggedUid=fbUser.uid;logHistory('enter',{subject:'Trang chủ',activity:'Vào web'});}
     presenceRef.onDisconnect().update({online:false,lastSeen:TS});
+    writePublicPresence();
+    try{fbDb.ref('presencePublic/'+fbUser.uid).onDisconnect().update({online:false,lastSeen:TS});}catch(e){}
+    if(publicListeningUid!==fbUser.uid){
+      publicListeningUid=fbUser.uid;
+      fbDb.ref('presencePublic').on('value',snap=>{publicPresenceData=snap.val()||{};renderPublicOnline();},()=>renderPublicOnline());
+    }
+    renderPublicOnline();
+    if(leaderboardListeningUid!==fbUser.uid){
+      leaderboardListeningUid=fbUser.uid;
+      fbDb.ref('leaderboard').on('value',snap=>{leaderboardData=snap.val()||{};renderLeaderboard();},()=>renderLeaderboard());
+    }
+    renderLeaderboard();
+    syncLeaderboardAvatar();
     clearInterval(fbTimer);
-    fbTimer=setInterval(()=>presenceRef.update({online:true,lastSeen:TS}),15000);
+    fbTimer=setInterval(()=>{presenceRef.update({online:true,lastSeen:TS});writePublicPresence();},15000);
     if(blockedListeningUid!==fbUser.uid){
       blockedListeningUid=fbUser.uid;
       fbDb.ref('blocked/'+fbUser.uid).on('value',snap=>{
@@ -822,6 +1121,8 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     updateAccountButton();
     setOwnerDock();
     banner.style.display='none';
+    renderPublicOnline();
+    renderLeaderboard();
   }
 
   function authErrorText(e){
@@ -878,10 +1179,14 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
 
   $('logoutBtn').onclick=async()=>{
     try{
-      if(fbUser)await fbDb.ref('presence/'+fbUser.uid).update({online:false,lastSeen:TS});
+      if(fbUser){
+        await fbDb.ref('presence/'+fbUser.uid).update({online:false,lastSeen:TS});
+        await fbDb.ref('presencePublic/'+fbUser.uid).update({online:false,lastSeen:TS});
+      }
     }catch(e){}
     ownerUnlocked=false;
     sessionStorage.removeItem('studyhub-owner');
+    cacheProfile(null);
     $('loginModal').classList.remove('open');
     await fbAuth.signOut();
   };
@@ -966,14 +1271,15 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
     const sub=e.target.closest('[data-sub]');
     const doc=e.target.closest('.doc');
     const pomo=e.target.closest('#pomo');
-    if((!fbUser||!fbProfile)&&(sub||doc||pomo)){
+    if((!fbUser||!fbProfile)&&(doc||pomo)){
       e.preventDefault(); e.stopPropagation();
+      if(!fbAuthReady){toast('Đang kiểm tra đăng nhập, đợi xíu nha...');return;}
       openAuth('signup');
       toast('Đăng ký / đăng nhập để làm bài nha, xem đề thì khỏi');
       return;
     }
     if(!fbUser||!fbProfile)return;
-    if(fbBlocked&&(sub||doc||pomo)){
+    if(fbBlocked&&(doc||pomo)){
       e.preventDefault(); e.stopPropagation();
       toast('Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....');
       return;
@@ -995,8 +1301,10 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
   lockApp();
 
   fbAuth.onAuthStateChanged(async user=>{
+    fbAuthReady=true;
     fbUser=user;
-    if(!user){fbProfile=null;pendingProfile=false;lockApp();return;}
+    if(!user){fbProfile=null;pendingProfile=false;cacheProfile(null);lockApp();return;}
+    updateAccountButton();
     let profile=null;
     for(let i=0;i<6&&!profile;i++){
       try{
