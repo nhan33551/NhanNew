@@ -345,8 +345,8 @@ main.wrap{padding-bottom:104px}
   .dock button{padding:7px 2px;font-size:10.5px}
 }
 
-#quizJsonFile{width:100%;min-width:0;max-width:100%;font-size:13px}
-#quizJsonFile::file-selector-button{border:0;border-radius:999px;padding:8px 14px;margin-right:10px;background:linear-gradient(120deg,#7c3aed,#6d28d9);color:#fff;font-weight:800;cursor:pointer}
+#quizJsonFile,#htmlQuizFile{width:100%;min-width:0;max-width:100%;font-size:13px}
+#quizJsonFile::file-selector-button,#htmlQuizFile::file-selector-button{border:0;border-radius:999px;padding:8px 14px;margin-right:10px;background:linear-gradient(120deg,#7c3aed,#6d28d9);color:#fff;font-weight:800;cursor:pointer}
 #quizJsonPublish{width:100%;min-width:0}
 
 #aiImages{width:100%;min-width:0;max-width:100%;font-size:13px}
@@ -419,9 +419,28 @@ main.wrap{padding-bottom:104px}
 </div>
 <div class="panel glass" style="margin-bottom:12px">
 <b>📚 Kho đề Firebase</b>
-<p class="muted" style="font-size:12px;margin:4px 0 10px">Tạo đề bằng AI từ ảnh, hoặc nạp file JSON. Bấm đăng là trang chủ tự hiện bài đúng môn đúng mục, khỏi up file HTML lên GitHub nữa.</p>
+<p class="muted" style="font-size:12px;margin:4px 0 10px">Nạp file HTML trắc nghiệm là đường chính. Web tự rút câu hỏi, tự nhận môn với mục, đăng xong học sinh làm bằng trang chung nên có báo sai, thách đấu với chặn. File gốc không cần gắn gì thêm.</p>
 <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:14px">
-<b>🤖 Tạo đề bằng AI</b>
+<b>📄 Nạp file HTML trắc nghiệm</b>
+<p class="muted" style="font-size:12px;margin:0">Chọn file .html của đề. Nó tự hiện tên đề, môn, mục, lớp với số câu. Đoán sai chỗ nào thì sửa ngay trước khi đăng.</p>
+<input class="field" type="file" id="htmlQuizFile" accept=".html,.htm,text/html" style="width:100%;min-width:0;max-width:100%">
+<div class="muted" id="htmlQuizInfo" style="font-size:12px">Chưa chọn file HTML nào.</div>
+<div id="htmlQuizPreview" style="display:none;grid-template-columns:minmax(0,1fr);gap:8px">
+<input class="field" type="text" id="htmlQuizTitle" placeholder="Tên đề" style="width:100%;min-width:0">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<select class="field" id="htmlQuizSubject" style="min-width:0"></select>
+<select class="field" id="htmlQuizCat" style="min-width:0"></select>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<input class="field" type="number" id="htmlQuizMinutes" min="5" max="180" value="45" placeholder="Số phút" style="min-width:0">
+<select class="field" id="htmlQuizGrade" style="min-width:0"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select>
+</div>
+<div class="muted" id="htmlQuizMeta" style="font-size:12px"></div>
+<button type="button" class="btn primary" id="htmlQuizPublish" style="width:100%;min-width:0">Đăng lên kho, có báo sai + thách đấu</button>
+</div>
+</div>
+<div style="border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:14px">
+<b>🤖 Tạo đề bằng AI <span class="muted" style="font-size:12px">(dự phòng khi chỉ có ảnh đề)</span></b>
 <p class="muted" style="font-size:12px;margin:0">Chọn ảnh đề rõ nét từng trang. Đáp án khoanh, tô màu hoặc highlight thì AI lấy theo dấu đó, không có dấu thì AI tự giải. Khóa Gemini chỉ lưu trên máy này, không đưa lên web.</p>
 <input class="field" type="password" id="aiKey" placeholder="Dán khóa Gemini API vào đây" autocomplete="off" style="width:100%;min-width:0">
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -2446,7 +2465,7 @@ function renderOwnerQuizzes(){loadLatestAiDraft();
      });
    }
    function applyQuizDocs(){
-     docs=[...quizDocs,...docs.filter(d=>!d._quiz)];
+     window.__shQuizSourceFiles=quizDocs.map(q=>q.sourceFile).filter(Boolean);docs=[...quizDocs,...docs.filter(d=>!d._quiz&&!window.__shQuizSourceFiles.includes(d.url))];
      renderAll();renderOwnerQuizzes();
    }
    try{
@@ -2457,7 +2476,7 @@ function renderOwnerQuizzes(){loadLatestAiDraft();
          return {_quiz:true,_id:id,title:q.title||'Bài trắc nghiệm',subject:q.subject||'Công Nghệ',
            cat:q.cat||'KTCK',grade:q.grade||'Lớp 11',type:'HTML',icon:quizIcon(q.subject),
            meta:n+' câu · '+(+q.minutes||45)+' phút',date:'',
-           url:'lam-bai.html?id='+encodeURIComponent(id),
+           url:'lam-bai.html?id='+encodeURIComponent(id),sourceFile:q.sourceFile||'',
            updatedAt:q.updatedAt||q.createdAt||0};
        }).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
        applyQuizDocs();
@@ -2468,6 +2487,236 @@ function renderOwnerQuizzes(){loadLatestAiDraft();
        .replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()
        .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'de';
    }
+
+    /* ===== Nap file HTML trac nghiem: tu rut cau hoi, tu nhan mon/muc/lop ===== */
+    let pendingHtmlQuiz=null;
+    function htmlNorm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+    function htmlSubjectAlias(t){
+      const n=' '+htmlNorm(t)+' ';
+      if(/ cong nghe | nong nghiep /.test(n))return 'Công Nghệ';
+      if(/ quoc phong | gdqp /.test(n))return 'Quốc Phòng';
+      if(/ tieng anh | english /.test(n))return 'Tiếng Anh';
+      if(/ lich su /.test(n))return 'Sử';
+      if(/ dia li | dia ly /.test(n))return 'Địa';
+      if(/ vat li | vat ly /.test(n))return 'Lí';
+      if(/ hoa hoc /.test(n))return 'Hoá';
+      if(/ ngu van | van hoc /.test(n))return 'Văn';
+      if(/ toan hoc | dai so | hinh hoc /.test(n))return 'Toán';
+      const tok=n.trim().split(' ');
+      const one={toan:'Toán',van:'Văn',su:'Sử',dia:'Địa',li:'Lí',ly:'Lí',hoa:'Hoá',anh:'Tiếng Anh'};
+      for(const w of tok)if(one[w]&&(tok.length<=8||w==='toan'))return one[w];
+      if(/ toan /.test(n))return 'Toán';
+      return '';
+    }
+    function htmlCatAlias(t){
+      const n=' '+htmlNorm(t)+' ';
+      if(/ kttx | thuong xuyen | kiem tra 15 | 15 phut /.test(n))return 'KTTX';
+      if(/ ktgk | giua ki | giua ky | giua hoc ki | giua hoc ky /.test(n))return 'KTGK';
+      if(/ ktck | cuoi ki | cuoi ky | cuoi hoc ki | cuoi hoc ky | thi hoc ki | thi hoc ky /.test(n))return 'KTCK';
+      if(/ hoc ki [12] | hoc ky [12] /.test(n))return 'KTCK';
+      const tok=n.trim().split(' ');
+      if(tok.some(w=>/^gk[12]?$/.test(w)))return 'KTGK';
+      if(tok.some(w=>/^ck[12]?$/.test(w)))return 'KTCK';
+      if(tok.some(w=>/^tx[0-9]?$/.test(w)))return 'KTTX';
+      return '';
+    }
+    function htmlGradeAlias(t){
+      const n=htmlNorm(t);
+      let m=n.match(/\b(?:lop|khoi|class)\s*(10|11|12)\b/);if(m)return 'Lớp '+m[1];
+      m=n.match(/\b(?:toan|van|su|dia|li|ly|hoa|anh|cong nghe|quoc phong|lich su|ngu van|vat li|vat ly|hoa hoc|tieng anh)\s*(10|11|12)\b/);if(m)return 'Lớp '+m[1];
+      m=String(t||'').match(/(?:^|[-_ ])(10|11|12)(?:[-_. ]|$)/);if(m)return 'Lớp '+m[1];
+      return '';
+    }
+    function htmlBalanced(src,start){
+      let depth=0,inStr='',esc=false,line=false,block=false;
+      for(let i=start;i<src.length;i++){
+        const c=src[i],d=src[i+1]||'';
+        if(line){if(c==='\n')line=false;continue}
+        if(block){if(c==='*'&&d==='/'){block=false;i++}continue}
+        if(inStr){if(esc)esc=false;else if(c==='\\')esc=true;else if(c===inStr)inStr='';continue}
+        if(c==='/'&&d==='/'){line=true;i++;continue}
+        if(c==='/'&&d==='*'){block=true;i++;continue}
+        if(c==='"'||c==="'"||c==='`'){inStr=c;continue}
+        if(c==='['||c==='{')depth++;
+        if(c===']'||c==='}'){depth--;if(depth===0)return src.slice(start,i+1)}
+      }
+      return '';
+    }
+    function htmlLiteralParse(src){
+      let i=0;const n=src.length;
+      function skip(){while(i<n){const c=src[i];if(/\s/.test(c)){i++;continue}if(c==='/'&&src[i+1]==='/'){while(i<n&&src[i]!=='\n')i++;continue}if(c==='/'&&src[i+1]==='*'){i+=2;while(i<n&&!(src[i]==='*'&&src[i+1]==='/'))i++;i+=2;continue}break}}
+      function str(){
+        const q=src[i++];let out='';
+        while(i<n){const c=src[i++];
+          if(c===q)return out;
+          if(q==='`'&&c==='$'&&src[i]==='{')throw new Error('template');
+          if(c!=='\\'){out+=c;continue}
+          const e=src[i++];
+          if(e==='n')out+='\n';else if(e==='r')out+='\r';else if(e==='t')out+='\t';
+          else if(e==='b')out+='\b';else if(e==='f')out+='\f';else if(e==='v')out+='\v';
+          else if(e==='0')out+='\0';
+          else if(e==='x'){out+=String.fromCharCode(parseInt(src.slice(i,i+2),16));i+=2}
+          else if(e==='u'&&src[i]==='{'){const j=src.indexOf('}',i);out+=String.fromCodePoint(parseInt(src.slice(i+1,j),16));i=j+1}
+          else if(e==='u'){out+=String.fromCharCode(parseInt(src.slice(i,i+4),16));i+=4}
+          else if(e==='\n'){}
+          else out+=e;
+        }
+        throw new Error('string');
+      }
+      function val(){
+        skip();const c=src[i];
+        if(c==='"'||c==="'"||c==='`')return str();
+        if(c==='['){i++;const a=[];skip();if(src[i]===']'){i++;return a}
+          while(i<n){a.push(val());skip();if(src[i]===','){i++;skip();if(src[i]===']'){i++;return a}continue}if(src[i]===']'){i++;return a}throw new Error('array')}}
+        if(c==='{'){i++;const o={};skip();if(src[i]==='}'){i++;return o}
+          while(i<n){skip();let k;
+            if(src[i]==='"'||src[i]==="'"||src[i]==='`')k=str();
+            else{const m=src.slice(i).match(/^[A-Za-z_$][\w$]*|^[0-9]+/);if(!m)throw new Error('key');k=m[0];i+=m[0].length}
+            skip();if(src[i]!==':')throw new Error('colon');i++;o[k]=val();skip();
+            if(src[i]===','){i++;skip();if(src[i]==='}'){i++;return o}continue}
+            if(src[i]==='}'){i++;return o}throw new Error('object')}}
+        const m=src.slice(i).match(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|^true\b|^false\b|^null\b|^undefined\b|^NaN\b|^-?Infinity\b/);
+        if(!m)throw new Error('value');i+=m[0].length;
+        if(m[0]==='true')return true;if(m[0]==='false')return false;
+        if(m[0]==='null'||m[0]==='undefined')return null;
+        return Number(m[0]);
+      }
+      const out=val();skip();if(i<n)throw new Error('tail');return out;
+    }
+    function htmlExtractExams(html){
+      const names=['EXAMS','EXAM','SAMPLE_QUIZ','QUIZ','EXAM_DATA','QUESTIONS','questions'];
+      for(const name of names){
+        const re=new RegExp('(?:^|[^\\w$])(?:(?:const|let|var)\\s+|window\\.)?'+name+'\\s*=\\s*([\\[{])','g');
+        let m;
+        while((m=re.exec(html))){
+          const start=m.index+m[0].length-1;
+          const lit=htmlBalanced(html,start);if(!lit)continue;
+          try{
+            const data=htmlLiteralParse(lit);
+            if(Array.isArray(data)&&data.length&&data[0]&&typeof data[0]==='object'&&Array.isArray(data[0].questions))return data;
+            if(Array.isArray(data)&&data.length&&data[0]&&typeof data[0]==='object'&&(data[0].q||data[0].question))return [{questions:data}];
+            if(data&&typeof data==='object'&&Array.isArray(data.questions))return [data];
+          }catch(e){}
+        }
+      }
+      const jm=html.match(/<script[^>]+type=["']application\/json["'][^>]*>([\s\S]*?)<\/script>/i);
+      if(jm){try{const data=JSON.parse(jm[1]);if(Array.isArray(data)&&data[0]&&data[0].questions)return data;if(data&&data.questions)return [data]}catch(e){}}
+      return [];
+    }
+    function htmlNormalizeQuestion(raw){
+      if(!raw||typeof raw!=='object')return null;
+      const q=JSON.parse(JSON.stringify(raw));
+      q.q=String(q.q||q.question||q.text||q.cau||'').trim();
+      if(!q.q)return null;
+      if(!q.type)q.type=Array.isArray(q.items)?'tf':((q.ans!==undefined||q.answer!==undefined)&&!q.a&&!q.options?'fill':'single');
+      if(q.type==='single'||q.type==='multi'){
+        q.a=(q.a||q.options||[]).map(x=>String(x==null?'':x));
+        delete q.options;
+        const conv=v=>typeof v==='string'&&/^[A-Ha-h]$/.test(v.trim())?v.trim().toUpperCase().charCodeAt(0)-65:+v;
+        if(Array.isArray(q.correct))q.correct=q.correct.map(conv).filter(v=>Number.isFinite(v));
+        else if(q.correct!==undefined)q.correct=conv(q.correct);
+        else if(q.answer!==undefined)q.correct=conv(q.answer);
+        else if(q.correctIndex!==undefined)q.correct=+q.correctIndex;
+        if(q.type==='single'&&Array.isArray(q.correct))q.correct=q.correct[0];
+        if(q.a.length<2||q.correct===undefined||(Array.isArray(q.correct)&&!q.correct.length))return null;
+      }else if(q.type==='tf'){
+        q.items=(q.items||[]).map(it=>typeof it==='string'?{t:it,correct:true}:{t:String(it.t||it.text||it.q||''),correct:it.correct===true||it.correct==='true'||htmlNorm(it.correct)==='dung'});
+        if(!q.items.length||q.items.some(it=>!it.t))return null;
+      }else if(q.type==='fill'){
+        let ans=q.ans!==undefined?q.ans:(q.answer!==undefined?q.answer:q.correctAnswer);
+        q.ans=(Array.isArray(ans)?ans:[ans]).map(x=>String(x==null?'':x)).filter(Boolean);
+        if(!q.ans.length)return null;
+      }else return null;
+      q.sec=q.sec||'tn';
+      return q;
+    }
+    function htmlQuizParse(html,fileName){
+      const rawExams=htmlExtractExams(html);
+      if(!rawExams.length)throw new Error('no-data');
+      const titleTag=(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||'';
+      const cleanTitle=titleTag.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+      const exams=rawExams.map((raw,idx)=>{
+        const questions=(raw.questions||raw.cauHoi||raw.cau_hoi||[]).map(htmlNormalizeQuestion).filter(Boolean);
+        if(!questions.length)throw new Error('no-questions');
+        const title=String(raw.title||raw.name||cleanTitle||String(fileName||'Đề trắc nghiệm').replace(/\.[^.]+$/,'')).trim();
+        const minutes=Math.max(5,Math.min(180,+raw.minutes||+raw.time||+raw.duration||45));
+        let sections=Array.isArray(raw.sections)&&raw.sections.length?JSON.parse(JSON.stringify(raw.sections)):[{id:'tn',title:title,short:'Ôn tập',desc:questions.length+' câu hỏi.',min:minutes,on:true}];
+        const secIds=new Set(sections.map(x=>x.id));
+        questions.forEach(q=>{if(!secIds.has(q.sec))q.sec=sections[0].id});
+        return {raw,title,minutes,shuffle:!!raw.shuffle,sections,questions};
+      });
+      const first=exams[0],raw=first.raw;
+      const secText=exams.map(e=>e.sections.map(x=>(x.title||'')+' '+(x.desc||'')).join(' ')).join(' ');
+      const headText=[fileName,first.title,cleanTitle,secText].join(' ');
+      const subjVar=(html.match(/(?:var|let|const)\s+SUBJECT\s*=\s*(["'])(.*?)\1/)||html.match(/window\.__shSubject\s*=\s*(["'])(.*?)\1/)||[])[2]||'';
+      let subject=htmlSubjectAlias(raw.subject||'')||htmlSubjectAlias(subjVar)||htmlSubjectAlias(fileName)||htmlSubjectAlias(first.title)||htmlSubjectAlias(cleanTitle)||htmlSubjectAlias(secText);
+      if(!subject){
+        const qText=exams.flatMap(e=>e.questions.slice(0,40).map(q=>q.q)).join(' ');
+        subject=htmlSubjectAlias(qText);
+      }
+      const cat=htmlCatAlias(raw.cat||raw.category||'')||htmlCatAlias(fileName)||htmlCatAlias(first.title)||htmlCatAlias(cleanTitle)||htmlCatAlias(secText);
+      const grade=htmlGradeAlias(raw.grade||raw.class||'')||htmlGradeAlias(first.title)||htmlGradeAlias(fileName)||htmlGradeAlias(cleanTitle)||'Lớp 11';
+      return {exams,subject,cat,grade,fileName:fileName||''};
+    }
+    function htmlQuizHash(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
+    function initHtmlQuizUpload(){
+      const fileEl=$('htmlQuizFile');if(!fileEl)return;
+      const subjEl=$('htmlQuizSubject'),catEl=$('htmlQuizCat');
+      subjEl.innerHTML='<option value="">Chọn môn</option>'+subjects.map(x=>'<option value="'+esc(x[1])+'">'+x[0]+' '+esc(x[1])+'</option>').join('');
+      catEl.innerHTML='<option value="">Chọn mục</option>'+cats.map(x=>'<option value="'+x[0]+'">'+x[0]+' · '+esc(x[1])+'</option>').join('');
+      fileEl.onchange=async e=>{
+        const f=e.target.files&&e.target.files[0];
+        pendingHtmlQuiz=null;$('htmlQuizPreview').style.display='none';
+        if(!f)return;
+        $('htmlQuizInfo').textContent='Đang đọc '+f.name+'...';
+        try{
+          if(f.size>8*1024*1024)throw new Error('big');
+          const parsed=htmlQuizParse(await f.text(),f.name);
+          pendingHtmlQuiz=parsed;
+          const total=parsed.exams.reduce((a,x)=>a+x.questions.length,0);
+          const counts={};parsed.exams.forEach(x=>x.questions.forEach(q=>counts[q.type]=(counts[q.type]||0)+1));
+          const typeText=[['single','một đáp án'],['multi','nhiều đáp án'],['tf','Đúng/Sai'],['fill','trả lời ngắn']].filter(x=>counts[x[0]]).map(x=>counts[x[0]]+' câu '+x[1]).join(', ');
+          $('htmlQuizTitle').value=parsed.exams.length>1?parsed.exams[0].title+' (+'+(parsed.exams.length-1)+' đề nữa trong file)':parsed.exams[0].title;
+          $('htmlQuizTitle').disabled=parsed.exams.length>1;
+          $('htmlQuizMinutes').value=parsed.exams[0].minutes;
+          $('htmlQuizMinutes').disabled=parsed.exams.length>1;
+          subjEl.value=parsed.subject||'';catEl.value=parsed.cat||'';$('htmlQuizGrade').value=parsed.grade;
+          $('htmlQuizInfo').textContent='Đọc được '+total+' câu từ '+f.name+'.';
+          $('htmlQuizMeta').innerHTML='Tự nhận: <b>'+esc(parsed.subject||'chưa rõ môn')+' · '+esc(parsed.cat||'chưa rõ mục')+' · '+esc(parsed.grade)+'</b> · '+esc(typeText)+'. Sai chỗ nào sửa ngay ở trên rồi mới đăng.';
+          $('htmlQuizPreview').style.display='grid';
+        }catch(err){
+          $('htmlQuizInfo').textContent=err.message==='big'?'File hơi nặng, trên 8MB. Gửi file đó cho tui coi trước nha.':'File này tui chưa rút được câu hỏi. Nó cần có dữ liệu đề kiểu EXAMS, EXAM hoặc questions. Gửi file đó qua chat, tui gắn thêm dạng của nó.';
+        }
+      };
+      $('htmlQuizPublish').onclick=async()=>{
+        if(!isOwner())return toast('Chỉ chủ web mới đăng đề được nha');
+        if(!pendingHtmlQuiz)return toast('Chọn file HTML trước đã');
+        const subject=subjEl.value,cat=catEl.value,grade=$('htmlQuizGrade').value;
+        if(!subject)return toast('Chọn môn cho đề đã');
+        if(!cat)return toast('Chọn mục KTTX, KTGK hay KTCK đã');
+        const btn=$('htmlQuizPublish');btn.disabled=true;btn.textContent='⏳ Đang đăng...';
+        try{
+          const saved=[];
+          for(let idx=0;idx<pendingHtmlQuiz.exams.length;idx++){
+            const ex=pendingHtmlQuiz.exams[idx];
+            const title=pendingHtmlQuiz.exams.length>1?ex.title:$('htmlQuizTitle').value.trim();
+            if(!title)throw new Error('title');
+            const minutes=pendingHtmlQuiz.exams.length>1?ex.minutes:Math.max(5,Math.min(180,+$('htmlQuizMinutes').value||45));
+            const id=quizSlug(title)+'-'+htmlQuizHash(title+JSON.stringify(ex.questions));
+            let createdAt=TS;
+            try{const old=await fbDb.ref('quizzes/'+id).once('value');if(old.val()&&old.val().createdAt)createdAt=old.val().createdAt}catch(e){}
+            await fbDb.ref('quizzes/'+id).set({id,subject,cat,grade,published:true,title,minutes,shuffle:ex.shuffle,sections:ex.sections,questions:ex.questions,source:'html-upload',sourceFile:pendingHtmlQuiz.fileName,createdAt,updatedAt:TS});
+            saved.push(title);
+          }
+          $('htmlQuizInfo').textContent='Đăng xong: '+saved.join(' · ')+' · '+cat+' · '+subject+'. Ra trang chủ đúng mục đó là thấy, bấm vô làm bằng trang chung có báo sai với thách đấu.';
+          toast('Đã đăng đề lên kho');
+          pendingHtmlQuiz=null;fileEl.value='';$('htmlQuizPreview').style.display='none';
+        }catch(err){toast(err.message==='title'?'Nhập tên đề đã':'Chưa đăng được, kiểm tra Rules mục quizzes nha')}
+        finally{btn.disabled=false;btn.textContent='Đăng lên kho, có báo sai + thách đấu'}
+      };
+    }
+    initHtmlQuizUpload();
+    /* ===== Het nap file HTML ===== */
    if($('quizJsonFile'))$('quizJsonFile').onchange=async e=>{
      const f=e.target.files&&e.target.files[0];
      pendingQuiz=null;$('quizJsonPublish').disabled=true;
@@ -2690,12 +2939,12 @@ function renderOwnerQuizzes(){loadLatestAiDraft();
       list.forEach(function(f){if(f&&f.type==='file'){names[f.name]=1;shas[f.name]=f.sha||''}});
       if(!Object.keys(names).length)return;
       var before=docs.length;
-      docs=docs.filter(function(d){return d._custom||d._quiz||d.url==='#'||/^https?:/.test(d.url||'')||names[d.url]});
+      docs=docs.filter(function(d){return d._custom||d._quiz||((d.url==='#'||/^https?:/.test(d.url||'')||names[d.url])&&!(window.__shQuizSourceFiles||[]).includes(d.url))});
       var added=0;
       list.forEach(function(f){
         if(!f||f.type!=='file')return;
         var ext=(f.name.split('.').pop()||'').toLowerCase();
-        if(!typeMap[ext]||f.name.toLowerCase()==='index.html'||f.name.toLowerCase()==='lam-bai.html')return;
+        if(!typeMap[ext]||f.name.toLowerCase()==='index.html'||f.name.toLowerCase()==='lam-bai.html'||(window.__shQuizSourceFiles||[]).includes(f.name))return;
         var exist=null;
         docs.forEach(function(d){if(d.url===f.name)exist=d});
         if(exist){
