@@ -547,6 +547,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   let pomoEndsAt=Number(localStorage.getItem('sh_pomo_ends')||0)||0, prevPomoMembers={};
   let challengeListeningUid='', challengeTarget=null, challengeDur=15, incomingChallengeId='', incomingTimer=null;
   let chalSummaryShown=false, chalSummaryRef=null, chalSummaryOpp=null;
+  let chalSummaryId='', chalSummaryDone=false;
   let ownerLoaded={profiles:false,presence:false}, ownerLoadError='';
 
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -979,6 +980,13 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     const close=()=>{
       m.classList.remove('open');
       if(chalSummaryRef){chalSummaryRef.off();chalSummaryRef=null;}
+      if(chalSummaryId&&chalSummaryDone){
+        try{
+          localStorage.setItem('sh_chal_summary_closed_'+chalSummaryId,'1');
+          localStorage.setItem('sh_chal_seen_'+chalSummaryId,'1');
+        }catch(e){}
+      }
+      chalSummaryId='';chalSummaryDone=false;
     };
     $('chalSummaryClose').onclick=close;
     m.addEventListener('click',e=>{if(e.target===m)close();});
@@ -989,8 +997,19 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       openChallenge(chalSummaryOpp.uid,chalSummaryOpp.name,boss);
     };
   }
+  function stripSummaryParam(){
+    try{
+      const url=new URL(location.href);
+      if(url.searchParams.has('summary')){
+        url.searchParams.delete('summary');
+        history.replaceState(null,'',url.pathname+url.search+url.hash);
+      }
+    }catch(e){}
+  }
   function showChalSummary(id){
     if(!fbUser||!id)return;
+    chalSummaryId=id;chalSummaryDone=false;
+    stripSummaryParam();
     buildChalSummaryModal();
     $('chalSummaryModal').classList.add('open');
     $('chalSummaryBody').innerHTML='<div class="muted" style="text-align:center">Đang tải kết quả...</div>';
@@ -1015,6 +1034,10 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     $('chalSummarySub').textContent=(c.subject?c.subject+' · ':'')+(c.title||'')+(c.durationMin?' · '+c.durationMin+' phút':'');
     const res=c.results||{},prog=c.progress||{};
     const mine=res[me],theirs=res[oppUid];
+    chalSummaryDone=!!(mine&&theirs);
+    if(chalSummaryDone&&chalSummaryId){
+      try{localStorage.setItem('sh_chal_seen_'+chalSummaryId,'1');}catch(e){}
+    }
     const durMs=r=>r.durationSec!=null?Number(r.durationSec)*1000:Math.max(0,(r.submittedAt||0)-(c.startedAt||0));
     const clock=ts=>ts?new Date(ts).toLocaleTimeString('vi-VN',{hour12:false}):'--:--:--';
     const row=(label,r,pr)=>{
@@ -1611,6 +1634,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         activity:pr.activity||'Chưa rõ',
         online:pr.online===true&&pr.lastSeen&&(Date.now()-pr.lastSeen<45000),
         blocked:bv===true||(bv&&bv.blocked===true),
+        tempBanUntil:(p.tempBan&&Number(p.tempBan.until))||0,
         avatar:pr.avatar||p.avatar||'',avatarEmoji:pr.avatarEmoji||p.avatarEmoji||'',avatarBg:pr.avatarBg||p.avatarBg||'',avatarFrame:pr.avatarFrame||p.avatarFrame||'',
         activitySince:pr.activitySince||pr.onlineSince||pr.lastSeen||0,
         lastSeen:pr.lastSeen||0};
@@ -1634,9 +1658,11 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         +'<button type="button" class="avatar'+(AVATAR_FRAMES[person.avatarFrame]?' frame-'+person.avatarFrame:'')+'" data-person="'+person.uid+'" title="Bấm để xem tất tần tật" style="background:'+(AVATAR_BGS[person.avatarBg]||avatarColor(person.email||person.uid))+';width:52px;height:52px;font-size:19px;border:0;cursor:pointer;padding:0;font-family:inherit">'
         +avatarInner(person)+avatarDeco(person.avatarFrame)+'<i class="dot'+(person.online?' on':'')+'"></i></button>'
         +'<div class="meta"><b>'+esc(person.name)+' · '+esc(person.className)
-        +(person.blocked?' · ⛔':'')+'</b>'
+        +(person.blocked?' · ⛔':'')
+        +(person.tempBanUntil>Date.now()?' · 😵 cấm còn '+fmtClock(person.tempBanUntil-Date.now()):'')+'</b>'
         +'<span>'+esc(person.online?person.subject:('Hoạt động '+agoText(person.lastSeen)))+'</span></div>'
         +'<span class="'+(person.online?'badge-live':'badge-idle')+'">'+(person.online?'Online':'Offline')+'</span>'
+        +(person.tempBanUntil>Date.now()?'<button type="button" class="btn" data-fb-unban="'+person.uid+'" style="width:auto;min-height:40px;padding:8px 14px;background:#f59e0b;color:#fff;border:0;font-weight:850">Gỡ cấm 15p</button>':'')
         +(person.uid===fbUser.uid?'':'<button type="button" class="btn fb-block-btn" data-fb-block="'+person.uid+'" style="width:auto;min-height:40px;padding:8px 14px">'
           +(person.blocked?'Bỏ chặn':'Chặn')+'</button>')
         +'</div>').join('');
@@ -1647,6 +1673,16 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
           btn.disabled=true;
           try{await fbDb.ref('blocked/'+uid).set(!nowBlocked);}
           catch(e){toast('Chưa đổi được, thử lại nha');}
+          finally{btn.disabled=false;}
+        };
+      });
+      list.querySelectorAll('[data-fb-unban]').forEach(btn=>{
+        btn.onclick=async()=>{
+          btn.disabled=true;
+          try{
+            await fbDb.ref('profiles/'+btn.dataset.fbUnban+'/tempBan').remove();
+            toast('Đã gỡ cấm 15 phút rồi ✅');
+          }catch(e){toast('Chưa gỡ được, kiểm tra Rules nha');}
           finally{btn.disabled=false;}
         };
       });
@@ -1950,7 +1986,13 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     startTempBanListener();
     startChallengeListener();
     const summaryId=new URLSearchParams(location.search).get('summary');
-    if(summaryId&&!chalSummaryShown){chalSummaryShown=true;showChalSummary(summaryId);}
+    if(summaryId&&!chalSummaryShown){
+      chalSummaryShown=true;
+      let summaryClosed=false;
+      try{summaryClosed=!!localStorage.getItem('sh_chal_summary_closed_'+summaryId);}catch(e){}
+      if(summaryClosed)stripSummaryParam();
+      else showChalSummary(summaryId);
+    }
     renderPomodoro();
     renderWrongs();
     syncLeaderboardAvatar();
