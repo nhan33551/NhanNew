@@ -2305,12 +2305,30 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     return m?'Lớp '+m[1]:'Lớp 11';
   }
   var typeMap={html:'HTML',pdf:'PDF',docx:'Word',doc:'Word',pptx:'PowerPoint',png:'Hình ảnh',jpg:'Hình ảnh',jpeg:'Hình ảnh'};
+  function saveGithubCache(){
+    try{
+      var keep=docs.filter(function(d){return !d._custom&&d.url&&!/^https?:/.test(d.url)}).map(function(d){
+        return {title:d.title,subject:d.subject,cat:d.cat,grade:d.grade,type:d.type,icon:d.icon,meta:d.meta,date:d.date||'',url:d.url,updatedAt:d.updatedAt||0,_sha:d._sha||''};
+      });
+      localStorage.setItem('sh_github_docs_v1',JSON.stringify(keep));
+    }catch(e){}
+  }
+  try{
+    var cached=JSON.parse(localStorage.getItem('sh_github_docs_v1')||'[]');
+    if(Array.isArray(cached)){
+      cached.forEach(function(d){
+        if(d&&d.url&&d.url!=='lam-bai.html'&&!docs.some(function(x){return x.url===d.url}))docs.push(d);
+      });
+      if(cached.length&&typeof renderAll==='function')renderAll();
+    }
+  }catch(e){}
   fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/')
-    .then(function(r){return r.ok?r.json():[]})
+    .then(function(r){if(!r.ok)throw new Error('GitHub '+r.status);return r.json()})
     .then(function(list){
-      if(!Array.isArray(list))return;
-      var names={};
-      list.forEach(function(f){if(f&&f.type==='file')names[f.name]=1});
+      if(!Array.isArray(list)||!list.length)return;
+      var names={},shas={};
+      list.forEach(function(f){if(f&&f.type==='file'){names[f.name]=1;shas[f.name]=f.sha||''}});
+      if(!Object.keys(names).length)return;
       var before=docs.length;
       docs=docs.filter(function(d){return d._custom||d.url==='#'||/^https?:/.test(d.url||'')||names[d.url]});
       var added=0;
@@ -2318,13 +2336,21 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         if(!f||f.type!=='file')return;
         var ext=(f.name.split('.').pop()||'').toLowerCase();
         if(!typeMap[ext]||f.name.toLowerCase()==='index.html'||f.name.toLowerCase()==='lam-bai.html')return;
-        if(docs.some(function(d){return d.url===f.name}))return;
-        docs.unshift({title:pretty(f.name),subject:subjectOf(f.name),cat:catOf(f.name),grade:gradeOf(f.name),type:typeMap[ext],icon:ext==='html'?'🌐':'📄',meta:ext==='html'?'Bài làm trắc nghiệm':'Tài liệu học tập',date:'',url:f.name});
+        var exist=null;
+        docs.forEach(function(d){if(d.url===f.name)exist=d});
+        if(exist){
+          if(exist._sha&&shas[f.name]&&exist._sha!==shas[f.name])exist._shaChanged=1;
+          exist._sha=shas[f.name]||exist._sha||'';
+          return;
+        }
+        docs.unshift({title:pretty(f.name),subject:subjectOf(f.name),cat:catOf(f.name),grade:gradeOf(f.name),type:typeMap[ext],icon:ext==='html'?'🌐':'📄',meta:ext==='html'?'Bài làm trắc nghiệm':'Tài liệu học tập',date:'',url:f.name,_sha:shas[f.name]||'',_shaChanged:1});
         added++;
       });
       if((added||docs.length!==before)&&typeof renderAll==='function')renderAll();
+      saveGithubCache();
       docs.forEach(function(d){
         if(d._custom||!d.url||/^https?:/.test(d.url))return;
+        if(d.updatedAt&&!d._shaChanged)return;
         fetch('https://api.github.com/repos/'+owner+'/'+repo+'/commits?path='+encodeURIComponent(d.url)+'&per_page=1')
           .then(function(r){return r.ok?r.json():[]})
           .then(function(cs){
@@ -2332,6 +2358,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
               var t=Date.parse(cs[0].commit.committer.date);
               if(t&&t!==(d.updatedAt||0)){d.updatedAt=t;if(typeof renderAll==='function')renderAll();}
             }
+            d._shaChanged=0;saveGithubCache();
           }).catch(function(){});
       });
     })
