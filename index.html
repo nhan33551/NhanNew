@@ -49,7 +49,7 @@ body.locked main,body.locked .dock{pointer-events:none;opacity:.35}
 #ownerView .section-head{margin-bottom:8px}
 @media(max-width:500px){.owner-stats{grid-template-columns:1fr}}
 
-#fbBlockedBanner{position:fixed;left:14px;right:14px;bottom:92px;z-index:55;display:none;
+#fbBlockedBanner{position:fixed;left:14px;right:14px;bottom:92px;z-index:9999;pointer-events:auto;display:none;
  padding:13px 15px;border-radius:16px;background:rgba(239,68,68,.92);color:#fff;
  font-weight:700;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .fb-block-btn{flex:0 0 auto;background:#ef4444!important;color:#fff!important;border:0!important;font-weight:850;min-height:46px;padding:11px 16px}
@@ -300,8 +300,10 @@ if(!currentUser){requireAuth()}else{unlockApp();startPresence();if($('ownerDockB
   banner.id='fbBlockedBanner';
   banner.innerHTML='⛔ Đang bị tạm khóa<br><span style="font-weight:600">Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....</span>'
     +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">'
-    +'<a href="https://m.me/thanh.nhan.405547" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:999px;background:#fff;color:#0068ff;font-weight:850;text-decoration:none">💬 Messenger</a>'
-    +'</div>';
+    +'<a href="https://m.me/thanh.nhan.405547" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#fff;color:#0068ff;font-weight:850;text-decoration:none;pointer-events:auto;touch-action:manipulation">💬 Nhắn Messenger</a>'
+    +'<a href="https://www.facebook.com/share/192NYiT2d9/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#1877f2;color:#fff;font-weight:850;text-decoration:none;pointer-events:auto;touch-action:manipulation">👤 Facebook Nhàn Đẹp Zai</a>'
+    +'</div>'
+    +'<div style="margin-top:8px;font-size:12px;font-weight:600;opacity:.92">Nút Messenger mở không đúng thì bấm Facebook rồi chọn Nhắn tin nha</div>';
   document.body.appendChild(banner);
 
   function setOwnerDock(){
