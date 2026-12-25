@@ -195,6 +195,21 @@ body.locked main,body.locked .dock{pointer-events:none;opacity:.35}
 .lb-tabs button{flex:1;border:1px solid var(--line);background:var(--glass2);color:inherit;border-radius:12px;padding:9px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .lb-tabs button.on{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border-color:transparent}
 .rank-lv{font-size:11.5px;font-weight:800;color:#a78bfa}
+.online-meta{display:block;margin-top:2px;font-size:12.5px;color:var(--sub);font-weight:650;line-height:1.4}
+.online-activity{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin-top:5px;padding:5px 9px;border-radius:99px;background:rgba(108,77,255,.13);border:1px solid rgba(108,77,255,.20);font-size:12.5px;font-weight:850;line-height:1.35}
+.rank-row{flex-wrap:wrap}
+.rank-lv{display:block;margin-top:2px;font-size:12.5px}
+.lb-subjects{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.lb-subject-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:99px;background:var(--glass2);border:1px solid var(--line);font-size:12px;font-weight:850;line-height:1.2;white-space:nowrap}
+.lb-subject-chip b{color:var(--a)}
+.lb-more-btn{font:inherit;color:var(--a);cursor:pointer}
+.lb-more-btn:active{transform:scale(.96)}
+.lb-subject-grid{display:none;flex-basis:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px}
+.lb-subject-grid.open{display:grid}
+.lb-subject-cell{padding:8px 6px;border-radius:12px;background:rgba(108,77,255,.09);border:1px solid rgba(108,77,255,.15);text-align:center;font-size:12px;font-weight:750;line-height:1.3;min-width:0}
+.lb-subject-cell .ic{display:block;font-size:17px;line-height:1.2}
+.lb-subject-cell b{display:block;color:var(--a);font-size:13px;margin-top:1px}
+@media(max-width:380px){.lb-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .badge-icons{font-size:13px;letter-spacing:1px}
 .pomo-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .pomo-btns button{flex:1;min-width:90px;border:1px solid var(--line);background:var(--glass2);color:inherit;border-radius:14px;padding:11px 8px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
@@ -341,6 +356,13 @@ main.wrap{padding-bottom:104px}
 .ai-msg{max-width:92%;padding:10px 12px;border-radius:16px;line-height:1.55;font-size:14px;white-space:pre-wrap;word-break:break-word}
 .ai-msg.user{justify-self:end;background:linear-gradient(120deg,#7c3aed,#6d28d9);color:#fff;border-bottom-right-radius:6px}
 .ai-msg.ai{justify-self:start;background:rgba(255,255,255,.06);border:1px solid var(--line);border-bottom-left-radius:6px}
+.ai-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;align-items:stretch}
+.ai-actions .btn{width:100%;height:54px;min-height:54px;padding:0 14px;border-radius:17px;font-size:15.5px;font-weight:850;white-space:nowrap;line-height:1}
+#aiRun{border-radius:17px}
+#aiRun.is-running,#htmlQuizPublish.is-running{background:linear-gradient(120deg,#db2777,#7c3aed);color:#fff}
+#htmlQuizPublish{height:54px;min-height:54px;border-radius:17px;font-size:16px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn:disabled:active{transform:none}
 </style><style id="welcome-line-style">
 .welcome-line{display:inline-flex;align-items:center;max-width:100%;margin:0 0 12px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:clamp(13px,3.6vw,16px);font-weight:800;line-height:1.35;letter-spacing:.01em;text-shadow:0 1px 8px rgba(76,29,149,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .welcome-line span{color:#fde68a}
@@ -423,9 +445,9 @@ main.wrap{padding-bottom:104px}
 <select class="field" id="htmlQuizGrade" style="min-width:0"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select>
 </div>
 <div class="muted" id="htmlQuizMeta" style="font-size:12px"></div>
-<label style="display:flex;gap:9px;align-items:flex-start;background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.4);border-radius:13px;padding:10px 12px;cursor:pointer"><input type="checkbox" id="htmlQuizAiExplain" checked style="width:19px;height:19px;margin-top:1px;flex:0 0 19px"><span style="font-size:13px;line-height:1.45"><b>🤖 AI tạo lời giải sẵn cho từng câu</b><br><span class="muted">Dùng khóa Gemini ở mục AI bên dưới, tạo 1 lần lúc đăng rồi lưu vô đề. Học sinh nộp bài xong là xem lời giải miễn phí, không cần khóa riêng. Câu nào đã có lời giải sẵn thì giữ nguyên.</span></span></label>
+<label style="display:flex;gap:9px;align-items:flex-start;background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.4);border-radius:13px;padding:10px 12px;cursor:pointer"><input type="checkbox" id="htmlQuizAiExplain" checked style="width:19px;height:19px;margin-top:1px;flex:0 0 19px"><span style="font-size:13px;line-height:1.45"><b>🤖 AI tạo lời giải sẵn cho từng câu</b><br><span class="muted">Dùng khóa Gemini ở mục AI bên dưới, tạo 1 lần lúc đăng rồi lưu vô đề. Học sinh nộp bài xong là xem lời giải miễn phí, không cần khóa riêng. Câu nào đã có lời giải sẵn thì giữ nguyên.<br>Đang tạo mà muốn dừng: bấm nút Đăng Lên Kho lần nữa, hoặc bỏ tick ô này.</span></span></label>
 <div class="muted" id="htmlQuizExplainStatus" style="font-size:12px"></div>
-<button type="button" class="btn primary" id="htmlQuizPublish" style="width:100%;min-width:0">Đăng lên kho, có báo sai + thách đấu</button>
+<button type="button" class="btn primary" id="htmlQuizPublish" style="width:100%;min-width:0">Đăng Lên Kho</button>
 </div>
 </div>
 <div style="border-top:1px solid var(--line);padding-top:12px;margin-top:4px"><b>🗑️ Đề đã đăng trong kho</b> <span class="muted" style="font-size:12px">xóa đề nào bấm Xóa ngay đây</span></div>
@@ -444,9 +466,9 @@ main.wrap{padding-bottom:104px}
 <textarea class="field" id="aiQuestion" rows="3" placeholder="Hỏi gì cũng được, vd: Giải câu này cho tui, tóm tắt bài này, câu nào đúng..."></textarea>
 <input class="field" type="file" id="aiImages" accept="image/*" multiple style="width:100%;min-width:0;max-width:100%">
 <div class="muted" id="aiImgInfo" style="font-size:12px">Chưa kèm ảnh nào. Kèm tối đa 6 ảnh một lần.</div>
-<div style="display:flex;gap:8px">
-<button type="button" class="btn" id="aiClear" style="flex:1">Xóa đoạn chat</button>
-<button type="button" class="btn primary" id="aiRun" style="flex:2">Chạy</button>
+<div class="ai-actions">
+<button type="button" class="btn" id="aiClear">🗑️ Xóa chat</button>
+<button type="button" class="btn primary" id="aiRun">▶ Chạy</button>
 </div>
 <div class="muted" id="aiStatus" style="font-size:12px"></div>
 </div>
@@ -755,6 +777,39 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       },avatarFields(fbProfile)));
     }catch(e){}
   }
+  const SUBJECT_ICON_MAP={'Toán':'📐','Văn':'📖','Sử':'📜','Địa':'🌏','Lí':'⚛️','Hoá':'🧪','Quốc Phòng':'🛡️','Tiếng Anh':'🔤','Công Nghệ':'⚙️'};
+  let lbExpandedSubjects=new Set();
+  function normalizeSubjectName(name){
+    const raw=String(name||'').trim();
+    const map={'hóa':'Hoá','hoá':'Hoá','lý':'Lí','lí':'Lí','vật lí':'Lí','vật lý':'Lí','anh':'Tiếng Anh','english':'Tiếng Anh','qp':'Quốc Phòng','quốc phòng an ninh':'Quốc Phòng','ngữ văn':'Văn','lịch sử':'Sử','địa lí':'Địa','địa lý':'Địa'};
+    return map[raw.toLowerCase()]||raw;
+  }
+  function subjectIconFor(name,activity){
+    const subj=normalizeSubjectName(name);
+    if(SUBJECT_ICON_MAP[subj])return SUBJECT_ICON_MAP[subj];
+    const text=(String(name||'')+' '+String(activity||'')).toLowerCase();
+    for(const k of Object.keys(SUBJECT_ICON_MAP))if(text.includes(k.toLowerCase()))return SUBJECT_ICON_MAP[k];
+    if(text.includes('pomodoro'))return '🍅';
+    if(text.includes('thách đấu'))return '⚔️';
+    if(text.includes('cập nhật'))return '📝';
+    if(text.includes('trang chủ'))return '🏠';
+    if(text.includes('học tập')||text.includes('bài ôn'))return '📚';
+    return '🟢';
+  }
+  function subjectShortName(name){
+    const subj=normalizeSubjectName(name);
+    return {'Quốc Phòng':'Q.Phòng','Tiếng Anh':'Anh','Công Nghệ':'C.Nghệ'}[subj]||subj;
+  }
+  function fmtLbScore(n){return String(Math.round((Number(n)||0)*100)/100).replace('.',',');}
+  function lbEntriesFor(map){
+    const merged={};
+    Object.keys(map||{}).forEach(k=>{
+      const name=normalizeSubjectName(k);
+      const best=Number(map[k]&&map[k].best)||0;
+      if(!merged[name]||best>merged[name].best)merged[name]={name:name,best:best};
+    });
+    return Object.values(merged).sort((a,b)=>(b.best-a.best)||a.name.localeCompare(b.name,'vi'));
+  }
   function renderPublicOnline(){
     const box=$('publicOnlineList'),cnt=$('publicOnlineCount');
     if(!box)return;
@@ -776,12 +831,14 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     box.innerHTML=rows.map(r=>{
       const p=r.p,self=fbUser&&r.uid===fbUser.uid,boss=p.role==='owner';
       const doing=p.activity||(p.subject?'Đang ở '+p.subject:'Đang online');
+      const actIcon=subjectIconFor(p.subject,doing);
       return '<div class="glass public-online-chip">'
         +avatarHTML(p,p.name||r.uid,true)
-        +'<span style="min-width:0;flex:1"><b style="font-size:13px"'+(boss?' class="boss-name"':'')+'>'+esc(p.name||'Bạn học')+'</b>'
+        +'<span style="min-width:0;flex:1"><b style="font-size:14px"'+(boss?' class="boss-name"':'')+'>'+esc(p.name||'Bạn học')+'</b>'
         +(boss?' <span class="boss-badge">BOSS</span>':'')
         +(self?' <span style="color:#22c55e;font-size:12px">(bạn)</span>':'')
-        +'<br><span class="muted" style="font-size:12px">Lớp '+esc(p.className||'?')+' · '+esc(doing)+'</span></span>'
+        +'<span class="online-meta">🎓 Lớp '+esc(p.className||'?')+'</span>'
+        +'<span class="online-activity">'+actIcon+' '+esc(doing)+'</span></span>'
         +(self?'':'<button type="button" class="cheer-btn" data-chal="'+r.uid+'" data-chal-name="'+esc(p.name||'Bạn học')+'" data-chal-boss="'+(boss?'1':'')+'" title="'+(boss?'Thách đấu BOSS 👑':'Thách đấu 1v1')+'">⚔️</button>'
         +'<button type="button" class="cheer-btn" data-cheer="'+r.uid+'" data-cheer-name="'+esc(p.name||'Bạn học')+'">💌 Cổ vũ</button>')
         +'</div>';
@@ -1181,7 +1238,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       +'<span class="rank-medal">👑</span>'
       +avatarHTML(bossP,bossName,false)
       +'<span style="min-width:0"><span class="boss-name">'+esc(bossName)+'</span> <span class="boss-badge">BOSS</span>'
-      +'<br><span style="font-size:12px;opacity:.85">Chủ web · Trùm cuối · Không tính hạng</span></span>'
+      +'<span class="online-meta" style="color:rgba(255,255,255,.88)">👑 Chủ web · 🔥 Trùm cuối · 🚫 Không tính hạng</span></span>'
       +'<span class="rank-score">👑</span></div>';
     if(!fbUser){box.innerHTML=bossHTML;return;}
     const wk=weekKeyOf();
@@ -1194,7 +1251,8 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       const wnames=Object.keys(wsubs);
       const wTotal=Math.round(wnames.reduce((sum,k)=>sum+(Number(wsubs[k]&&wsubs[k].best)||0),0)*100)/100;
       return {uid:uid,p:p,allTotal:allTotal,allCount:names.length,
-        total:lbMode==='week'?wTotal:allTotal,count:lbMode==='week'?wnames.length:names.length};
+        total:lbMode==='week'?wTotal:allTotal,count:lbMode==='week'?wnames.length:names.length,
+        entries:lbEntriesFor(lbMode==='week'?wsubs:subs)};
     }).filter(r=>r.count>0&&r.p.role!=='owner')
       .sort((a,b)=>(b.total-a.total)||((a.p.updatedAt||0)-(b.p.updatedAt||0)))
       .slice(0,10);
@@ -1207,15 +1265,36 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       const p=r.p,self=fbUser&&r.uid===fbUser.uid;
       const lv=levelInfo(p,r.allTotal,r.allCount);
       const badges=badgesFor(p,r.allTotal,r.allCount);
+      const entries=r.entries||[];
+      const topEntries=entries.slice(0,3);
+      const moreCount=Math.max(0,entries.length-topEntries.length);
+      const expanded=lbExpandedSubjects.has(r.uid);
+      const chipsHTML=entries.length?'<span class="lb-subjects">'
+        +topEntries.map(e=>'<span class="lb-subject-chip" title="'+esc(e.name)+'">'+subjectIconFor(e.name)+' '+esc(subjectShortName(e.name))+' <b>'+fmtLbScore(e.best)+'</b></span>').join('')
+        +(moreCount?'<button type="button" class="lb-subject-chip lb-more-btn" data-lb-more="'+r.uid+'" data-lb-more-count="'+moreCount+'" aria-expanded="'+(expanded?'true':'false')+'">'+(expanded?'Thu gọn ▴':('+'+moreCount+' môn ▾'))+'</button>':'')
+        +'</span>':'';
+      const gridHTML=moreCount?'<div class="lb-subject-grid'+(expanded?' open':'')+'" id="lbSubjects-'+r.uid+'">'
+        +entries.map(e=>'<div class="lb-subject-cell" title="'+esc(e.name)+'"><span class="ic">'+subjectIconFor(e.name)+'</span>'+esc(subjectShortName(e.name))+'<b>'+fmtLbScore(e.best)+' điểm</b></div>').join('')
+        +'</div>':'';
       return '<div class="glass rank-row'+(i===0?' top1':'')+(self?' me':'')+'">'
         +'<span class="rank-medal">'+(medals[i]||('#'+(i+1)))+'</span>'
         +avatarHTML(p,p.name||r.uid,false)
-        +'<span style="min-width:0;flex:1"><b style="font-size:13px">'+esc(p.name||'Bạn học')+(self?' <span style="color:#22c55e">(bạn)</span>':'')+'</b>'
+        +'<span style="min-width:0;flex:1"><b style="font-size:14px">'+esc(p.name||'Bạn học')+(self?' <span style="color:#22c55e">(bạn)</span>':'')+'</b>'
         +(badges.length?' <span class="badge-icons">'+badges.map(b=>'<span title="'+esc(b[1])+'">'+b[0]+'</span>').join('')+'</span>':'')
-        +'<br><span class="muted" style="font-size:12px">Lớp '+esc(p.className||'?')+' · '+r.count+' môn</span>'
-        +'<br><span class="rank-lv">⭐ Lv.'+lv.lv+' '+esc(lv.title)+' · '+lv.xp+' XP</span></span>'
-        +'<span class="rank-score">'+r.total+' điểm</span></div>';
+        +'<span class="online-meta">🎓 Lớp '+esc(p.className||'?')+' · 📚 '+r.count+' môn</span>'
+        +'<span class="rank-lv">⭐ Lv.'+lv.lv+' '+esc(lv.title)+' · '+lv.xp+' XP</span>'
+        +chipsHTML+'</span>'
+        +'<span class="rank-score">'+fmtLbScore(r.total)+' điểm</span>'
+        +gridHTML+'</div>';
     }).join('');
+    box.querySelectorAll('[data-lb-more]').forEach(b=>b.onclick=()=>{
+      const grid=$('lbSubjects-'+b.dataset.lbMore);
+      if(!grid)return;
+      const open=grid.classList.toggle('open');
+      if(open)lbExpandedSubjects.add(b.dataset.lbMore);else lbExpandedSubjects.delete(b.dataset.lbMore);
+      b.textContent=open?'Thu gọn ▴':('+'+b.dataset.lbMoreCount+' môn ▾');
+      b.setAttribute('aria-expanded',open?'true':'false');
+    });
   }
 
   function fmtClock(ms){
@@ -2179,7 +2258,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
    const quizIcon=name=>{const f=subjects.find(x=>x[1]===name);return f?f[0]:'📚'};
    
 /* ===== AI hoi gi dap do (Gemini) ===== */
-let aiBusy=false, aiChatHistory=[];
+let aiBusy=false, aiChatHistory=[], aiAbort=null;
+function aiAbortError(){const e=new Error('Đã hủy');e.name='AbortError';return e;}
+function aiIsAbort(e,signal){return !!((signal&&signal.aborted)||(e&&e.name==='AbortError'));}
 function aiSetStatus(t){const el=$('aiStatus');if(el)el.textContent=t||'';}
 function aiFormat(t){
  return esc(t)
@@ -2197,20 +2278,20 @@ function aiAddMsg(role,text){
  return div;
 }
 function aiBuildPrompt(question){
- const history=aiChatHistory.slice(-8).map(m=>(m.role==='user'?'Người dùng: ':'AI: ')+String(m.text).slice(0,2000)).join('\n\n');
+ const history=aiChatHistory.slice(-4).map(m=>(m.role==='user'?'Người dùng: ':'AI: ')+String(m.text).slice(0,900)).join('\n\n');
  return 'Bạn là AI trợ học trong StudyHub. Trả lời bằng tiếng Việt, rõ ràng, đúng trọng tâm, dễ đọc trên điện thoại. '
   +'Nếu là bài tập hoặc trắc nghiệm, nêu đáp án trước rồi giải thích ngắn vì sao. Nếu có ảnh, đọc kỹ ảnh rồi mới trả lời. '
-  +'Chỗ nào mờ hoặc chưa chắc thì nói rõ là chưa chắc, đừng bịa. Hỏi gì đáp đó, không lan man.\n\n'
+  +'Chỗ nào mờ hoặc chưa chắc thì nói rõ là chưa chắc, đừng bịa. Ưu tiên gọn: câu dễ trả lời 2 đến 5 câu, chỉ giải dài khi câu khó hoặc được xin chi tiết.\n\n'
   +(history?'Đoạn chat trước:\n'+history+'\n\n':'')
   +'Câu hỏi mới: '+question;
 }
-function aiFileToJpeg(file){
+function aiFileToJpeg(file,maxDim){
  return new Promise((resolve,reject)=>{
   const url=URL.createObjectURL(file);const img=new Image();
-  img.onload=()=>{try{const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+  img.onload=()=>{try{const scale=Math.min(1,(maxDim||1400)/Math.max(img.naturalWidth,img.naturalHeight));
    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-   const dataUrl=c.toDataURL('image/jpeg',0.85);resolve({data:dataUrl.split(',')[1],mime:'image/jpeg',dataUrl});}catch(e){reject(e);}};
+   const dataUrl=c.toDataURL('image/jpeg',0.8);resolve({data:dataUrl.split(',')[1],mime:'image/jpeg',dataUrl});}catch(e){reject(e);}};
   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Không đọc được ảnh '+file.name));};
   img.src=url;
  });
@@ -2234,29 +2315,33 @@ async function aiFetchJson(url,opts){
   const err=new Error(msg);err.status=r.status;throw err;}
  return data;
 }
-async function callGemini(key,images,prompt){
- const models=['gemini-3.8-flash','gemini-3.6-flash'];let lastErr=null;
+async function callGemini(key,images,prompt,opts){
+ opts=opts||{};
+ const models=opts.models||['gemini-3.8-flash','gemini-3.6-flash'];let lastErr=null;
  for(const model of models){
   try{
    const data=await aiFetchJson('https://generativelanguage.googleapis.com/v1beta/interactions',{
-    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key,'Api-Revision':'2026-05-20'},
-    body:JSON.stringify({model,input:[{type:'text',text:prompt}].concat(images.map(im=>({type:'image',data:im.data,mime_type:im.mime})))})});
-   const text=aiExtractText(data);if(text)return text;throw new Error('AI trả về rỗng.');
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key,'Api-Revision':'2026-05-20'},signal:opts.signal,
+    body:JSON.stringify({model,input:[{type:'text',text:prompt}].concat(images.map(im=>({type:'image',data:im.data,mime_type:im.mime}))),
+     generation_config:{thinking_level:opts.thinking||'low',max_output_tokens:opts.maxTokens||3072}})});
+   const text=aiExtractText(data);if(text){if(opts.onModel)opts.onModel(model);return text;}throw new Error('AI trả về rỗng.');
   }catch(e){lastErr=e;
+   if(aiIsAbort(e,opts.signal))throw aiAbortError();
+   if(opts.onModelFail)opts.onModelFail(model,e);
    if(e instanceof TypeError||e.status===400){
     try{
      const data=await aiFetchJson('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',{
-      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-      body:JSON.stringify({model,messages:[{role:'user',content:[{type:'text',text:prompt}].concat(images.map(im=>({type:'image_url',image_url:{url:im.dataUrl}})))}]})});
-     const text=aiExtractText(data);if(text)return text;
-    }catch(e2){lastErr=e2;if(e2.status!==404)throw e2;}
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},signal:opts.signal,
+      body:JSON.stringify({model,max_tokens:opts.maxTokens||3072,messages:[{role:'user',content:[{type:'text',text:prompt}].concat(images.map(im=>({type:'image_url',image_url:{url:im.dataUrl}})))}]})});
+     const text=aiExtractText(data);if(text){if(opts.onModel)opts.onModel(model);return text;}
+    }catch(e2){lastErr=e2;if(aiIsAbort(e2,opts.signal))throw aiAbortError();if(e2.status!==404)throw e2;}
    }else if(e.status!==404)throw e;
   }
  }
  throw lastErr||new Error('Không gọi được AI.');
 }
 async function aiRunChat(){
- if(aiBusy)return;
+ if(aiBusy){if(aiAbort)aiAbort.abort();return;}
  const key=($('aiKey').value||'').trim();
  const files=[...$('aiImages').files];
  let question=$('aiQuestion').value.trim();
@@ -2264,12 +2349,31 @@ async function aiRunChat(){
  if(!question&&!files.length){aiSetStatus('Gõ câu hỏi hoặc kèm ảnh trước đã.');return;}
  if(files.length>6){aiSetStatus('Kèm tối đa 6 ảnh một lần thôi.');return;}
  if(!question)question='Giải bài trong ảnh này giúp tui, nêu đáp án rồi giải thích ngắn.';
- aiBusy=true;$('aiRun').disabled=true;$('aiRun').textContent='⏳ Đang chạy...';
- aiAddMsg('user',question+(files.length?'\n['+files.length+' ảnh kèm theo]':''));
+ const runBtn=$('aiRun'),clearBtn=$('aiClear');
+ const controller=new AbortController();aiAbort=controller;aiBusy=true;
+ runBtn.disabled=false;runBtn.classList.add('is-running');runBtn.textContent='⏹ Hủy';
+ if(clearBtn)clearBtn.disabled=true;
+ aiSetStatus('Đang trả lời... bấm Hủy nếu muốn dừng.');
+ const userMsg=aiAddMsg('user',question+(files.length?'\n['+files.length+' ảnh kèm theo]':''));
  const wait=aiAddMsg('ai','Đang nghĩ...');
  try{
-  const images=[];for(const f of files)images.push(await aiFileToJpeg(f));
-  const answer=(await callGemini(key,images,aiBuildPrompt(question))).trim();
+  const images=[];
+  for(const f of files){
+   if(controller.signal.aborted)throw aiAbortError();
+   images.push(await aiFileToJpeg(f,files.length>2?1200:1600));
+  }
+  if(controller.signal.aborted)throw aiAbortError();
+  const hard=files.length>1||question.length>700||/chứng minh|giải chi tiết|phân tích sâu|bài toán khó|viết đoạn văn|viết bài văn/i.test(question);
+  const liteOk=localStorage.getItem('sh_gemini_lite')!=='0';
+  const useLite=!hard&&!files.length&&question.length<=500&&liteOk;
+  const models=useLite?['gemini-3.5-flash-lite','gemini-3.8-flash']:['gemini-3.8-flash','gemini-3.6-flash'];
+  const answer=(await callGemini(key,images,aiBuildPrompt(question),{
+   signal:controller.signal,models:models,thinking:hard?'medium':'low',
+   maxTokens:useLite?1536:(hard?4096:2560),
+   onModel:m=>{if(m==='gemini-3.5-flash-lite')localStorage.setItem('sh_gemini_lite','1');},
+   onModelFail:(m,e)=>{if(m==='gemini-3.5-flash-lite'&&e&&e.status===404)localStorage.setItem('sh_gemini_lite','0');}
+  })).trim();
+  if(controller.signal.aborted)throw aiAbortError();
   if(!answer)throw new Error('AI trả về rỗng.');
   aiChatHistory.push({role:'user',text:question},{role:'ai',text:answer});
   if(wait)wait.innerHTML=aiFormat(answer);
@@ -2278,12 +2382,21 @@ async function aiRunChat(){
   $('aiImgInfo').textContent='Chưa kèm ảnh nào. Kèm tối đa 6 ảnh một lần.';
   aiSetStatus('');
  }catch(e){
-  if(wait)wait.remove();
-  let msg=e.message||String(e);
-  if(e instanceof TypeError)msg='Không kết nối được tới Gemini. Kiểm tra mạng rồi thử lại.';
-  aiSetStatus('Chưa chạy được: '+msg);
+  if(aiIsAbort(e,controller.signal)){
+   if(wait)wait.remove();
+   if(userMsg)userMsg.remove();
+   aiSetStatus('Đã hủy. Câu hỏi vẫn còn ở dưới, bấm Chạy lại khi muốn.');
+  }else{
+   if(wait)wait.remove();
+   let msg=e.message||String(e);
+   if(e instanceof TypeError)msg='Không kết nối được tới Gemini. Kiểm tra mạng rồi thử lại.';
+   aiSetStatus('Chưa chạy được: '+msg);
+  }
+ }finally{
+  if(aiAbort===controller)aiAbort=null;
+  aiBusy=false;runBtn.disabled=false;runBtn.classList.remove('is-running');runBtn.textContent='▶ Chạy';
+  if(clearBtn)clearBtn.disabled=false;
  }
- aiBusy=false;$('aiRun').disabled=false;$('aiRun').textContent='Chạy';
 }
 function initAiPanel(){
  const keyEl=$('aiKey');if(!keyEl||keyEl.dataset.ready)return;keyEl.dataset.ready='1';
@@ -2298,6 +2411,7 @@ function initAiPanel(){
  $('aiQuestion').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();aiRunChat();}});
  $('aiClear').addEventListener('click',()=>{
+  if(aiBusy)return;
   aiChatHistory=[];$('aiQuestion').value='';$('aiImages').value='';
   $('aiImgInfo').textContent='Chưa kèm ảnh nào. Kèm tối đa 6 ảnh một lần.';
   $('aiChatLog').innerHTML='<div class="muted" style="font-size:12px">Chưa hỏi gì. Gõ câu hỏi ở dưới rồi bấm Chạy.</div>';
@@ -2345,6 +2459,7 @@ function renderOwnerQuizzes(){
 
     /* ===== Nap file HTML trac nghiem: tu rut cau hoi, tu nhan mon/muc/lop ===== */
     let pendingHtmlQuiz=null;
+    let htmlQuizPublishing=false,htmlQuizAbort=null,htmlQuizPhase='';
     function htmlNorm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
     function htmlSubjectAlias(t){
       const n=' '+htmlNorm(t)+' ';
@@ -2560,7 +2675,7 @@ function renderOwnerQuizzes(){
       });
       return out;
     }
-    async function htmlQuizAiExplain(prepared,subject,grade,btn){
+    async function htmlQuizAiExplain(prepared,subject,grade,btn,signal){
       const status=$('htmlQuizExplainStatus');
       const missing=[];
       prepared.forEach(item=>item.ex.questions.forEach(q=>{if(!String(q.note||'').trim())missing.push({q:q,raw:item.ex.raw});}));
@@ -2573,7 +2688,7 @@ function renderOwnerQuizzes(){
       const batches=[];let cur=[],chars=0;
       missing.forEach(entry=>{
         const text=htmlQuizQuestionForAi(entry.q,entry.raw);entry.text=text;
-        if(cur.length&&(cur.length>=8||chars+text.length>9500)){batches.push(cur);cur=[];chars=0;}
+        if(cur.length&&(cur.length>=10||chars+text.length>12000)){batches.push(cur);cur=[];chars=0;}
         cur.push(entry);chars+=text.length;
       });
       if(cur.length)batches.push(cur);
@@ -2582,39 +2697,77 @@ function renderOwnerQuizzes(){
         +'Đáp án đúng đã chốt là chuẩn, tuyệt đối không tự đổi đáp án. Giải thích vì sao đáp án đó đúng, chỉ ra bẫy hoặc lí do loại phương án sai chính nếu cần. '
         +'Toán/Lí/Hoá: nêu công thức, thay số và đơn vị khi có. Tiếng Anh: nêu nghĩa hoặc cấu trúc. Sử/Địa/GDQP: nêu mốc, sự kiện hoặc định nghĩa cốt lõi. Công Nghệ: nêu nguyên lí hoặc quy trình. '
         +'Câu Đúng/Sai: giải thích lần lượt từng ý a, b, c, d. Câu trả lời ngắn: nêu cách ra đáp án. Nếu câu hỏi có [hình ảnh] mà không nhìn thấy hình, chỉ giải thích dựa trên dữ kiện chữ và đáp án đúng, không bịa chi tiết trong hình. '
-        +'Mỗi lời giải 2 đến 4 câu, tối đa khoảng 90 từ, dễ hiểu, không mở đầu bằng "Đáp án đúng là" vì trang đã hiện đáp án. Không dùng HTML, không dùng bảng Markdown. '
+        +'Mỗi lời giải 1 đến 3 câu, tối đa khoảng 65 từ (câu Đúng/Sai được 4 ý ngắn), dễ hiểu, không mở đầu bằng "Đáp án đúng là" vì trang đã hiện đáp án. Không dùng HTML, không dùng bảng Markdown. '
         +'Chỉ trả về duy nhất một mảng JSON hợp lệ dạng [{"i":1,"note":"lời giải"}] với i đúng số thứ tự được đưa, không thêm chữ nào ngoài JSON.';
-      async function runBatch(batch){
+      function updateProgress(){
+        if(status)status.textContent='🤖 AI đang tạo lời giải: '+done+'/'+missing.length+' câu... Muốn dừng thì bấm nút lần nữa hoặc bỏ tick ô AI.';
+        if(btn)btn.textContent='⏹ Hủy · AI lời giải '+done+'/'+missing.length;
+      }
+      function waitAbortable(ms){
+        return new Promise((resolve,reject)=>{
+          if(signal&&signal.aborted)return reject(aiAbortError());
+          const t=setTimeout(()=>{cleanup();resolve();},ms);
+          function onAbort(){cleanup();reject(aiAbortError());}
+          function cleanup(){clearTimeout(t);if(signal)signal.removeEventListener('abort',onAbort);}
+          if(signal)signal.addEventListener('abort',onAbort);
+        });
+      }
+      async function runBatch(batch,retried){
+        if(signal&&signal.aborted)throw aiAbortError();
         const prompt=guide+'\n\n'+batch.map((entry,k)=>'--- Câu i='+(k+1)+' ---\n'+entry.text).join('\n\n');
         let notes=null;
-        try{notes=htmlQuizParseAiNotes(await callGemini(key,[],prompt));}
-        catch(e){
+        try{
+          notes=htmlQuizParseAiNotes(await callGemini(key,[],prompt,{
+            signal:signal,models:['gemini-3.8-flash','gemini-3.6-flash'],thinking:'low',maxTokens:4096
+          }));
+        }catch(e){
+          if(aiIsAbort(e,signal))throw aiAbortError();
           lastError=e&&e.message?e.message:String(e);
-          if(e&&(e.status===400||e.status===401||e.status===403||e.status===429))throw e;
+          if(e&&(e.status===429||e.status===503)&&!retried){
+            await waitAbortable(3500);
+            return runBatch(batch,true);
+          }
+          if(e&&(e.status===400||e.status===401||e.status===403||e.status===429||e.status===503))throw e;
           notes=null;
         }
+        if(signal&&signal.aborted)throw aiAbortError();
         const remain=[];
         batch.forEach((entry,k)=>{
           const note=notes&&notes[k+1];
           if(note){entry.q.note=note;done++;}
           else remain.push(entry);
         });
+        updateProgress();
         if(remain.length&&batch.length>1){
           const mid=Math.ceil(remain.length/2);
-          await runBatch(remain.slice(0,mid));
-          if(remain.length>mid)await runBatch(remain.slice(mid));
+          await runBatch(remain.slice(0,mid),false);
+          if(remain.length>mid)await runBatch(remain.slice(mid),false);
         }else if(remain.length)failed+=remain.length;
       }
-      try{
-        for(let bi=0;bi<batches.length;bi++){
-          if(status)status.textContent='🤖 AI đang tạo lời giải: '+done+'/'+missing.length+' câu...';
-          if(btn)btn.textContent='🤖 AI tạo lời giải '+done+'/'+missing.length+'...';
-          await runBatch(batches[bi]);
+      updateProgress();
+      let nextBatch=0,fatal=null;
+      async function worker(){
+        while(nextBatch<batches.length&&!fatal){
+          if(signal&&signal.aborted)throw aiAbortError();
+          const batch=batches[nextBatch++];
+          try{await runBatch(batch,false);}
+          catch(e){
+            if(aiIsAbort(e,signal))throw aiAbortError();
+            fatal=e;lastError=e&&e.message?e.message:String(e);
+          }
+          updateProgress();
         }
-      }catch(e){
-        lastError=e&&e.message?e.message:String(e);
-        failed=missing.length-done;
       }
+      try{
+        await Promise.all(Array.from({length:Math.min(3,batches.length)},()=>worker()));
+      }catch(e){
+        if(aiIsAbort(e,signal)){
+          if(status)status.textContent='⏹ Đã hủy tạo lời giải ở '+done+'/'+missing.length+' câu, chưa đăng đề. Phần đã xong được giữ, tick ô AI rồi đăng lại là làm tiếp phần còn thiếu.';
+          return {done:done,total:missing.length,failed:missing.length-done,cancelled:true};
+        }
+        throw e;
+      }
+      if(fatal)failed=Math.max(failed,missing.length-done);
       if(status)status.textContent=failed
         ?('⚠️ AI tạo được '+done+'/'+missing.length+' lời giải, còn '+failed+' câu chưa có'+(lastError?' ('+lastError.slice(0,160)+')':'')+'. Đề vẫn được đăng, đăng lại sau để bổ sung.')
         :('✅ AI đã tạo xong '+done+'/'+missing.length+' lời giải.');
@@ -2625,6 +2778,13 @@ function renderOwnerQuizzes(){
       const subjEl=$('htmlQuizSubject'),catEl=$('htmlQuizCat');
       subjEl.innerHTML='<option value="">Chọn môn</option>'+subjects.map(x=>'<option value="'+esc(x[1])+'">'+x[0]+' '+esc(x[1])+'</option>').join('');
       catEl.innerHTML='<option value="">Chọn mục</option>'+cats.map(x=>'<option value="'+x[0]+'">'+x[0]+' · '+esc(x[1])+'</option>').join('');
+      const explainEl=$('htmlQuizAiExplain');
+      if(explainEl)explainEl.addEventListener('change',()=>{
+        if(htmlQuizPublishing&&htmlQuizPhase==='ai'&&!explainEl.checked&&htmlQuizAbort){
+          $('htmlQuizPublish').textContent='⏹ Đang hủy...';
+          htmlQuizAbort.abort();
+        }
+      });
       fileEl.onchange=async e=>{
         const f=e.target.files&&e.target.files[0];
         pendingHtmlQuiz=null;$('htmlQuizPreview').style.display='none';if($('htmlQuizExplainStatus'))$('htmlQuizExplainStatus').textContent='';
@@ -2650,15 +2810,28 @@ function renderOwnerQuizzes(){
         }
       };
       $('htmlQuizPublish').onclick=async()=>{
+        const btn=$('htmlQuizPublish');
+        if(htmlQuizPublishing){
+          if((htmlQuizPhase==='ai'||htmlQuizPhase==='prepare')&&htmlQuizAbort){
+            btn.textContent='⏹ Đang hủy...';
+            htmlQuizAbort.abort();
+          }else toast('Đang đăng nốt rồi, đợi xíu nha');
+          return;
+        }
         if(!isOwner())return toast('Chỉ chủ web mới đăng đề được nha');
         if(!pendingHtmlQuiz)return toast('Chọn file HTML trước đã');
         const subject=subjEl.value,cat=catEl.value,grade=$('htmlQuizGrade').value;
         if(!subject)return toast('Chọn môn cho đề đã');
         if(!cat)return toast('Chọn mục KTTX, KTGK hay KTCK đã');
-        const btn=$('htmlQuizPublish');btn.disabled=true;btn.textContent='⏳ Đang đăng...';
+        const controller=new AbortController();
+        htmlQuizPublishing=true;htmlQuizAbort=controller;htmlQuizPhase='prepare';
+        btn.disabled=false;btn.classList.add('is-running');btn.textContent='⏹ Hủy · Đang chuẩn bị...';
+        const lockEls=[fileEl,subjEl,catEl,$('htmlQuizTitle'),$('htmlQuizMinutes'),$('htmlQuizGrade')].filter(Boolean);
+        lockEls.forEach(el=>{el.disabled=true;});
         try{
           const prepared=[];
           for(let idx=0;idx<pendingHtmlQuiz.exams.length;idx++){
+            if(controller.signal.aborted)throw new Error('user-cancel');
             const ex=pendingHtmlQuiz.exams[idx];
             const title=pendingHtmlQuiz.exams.length>1?ex.title:$('htmlQuizTitle').value.trim();
             if(!title)throw new Error('title');
@@ -2672,15 +2845,21 @@ function renderOwnerQuizzes(){
               const oldQs=old?quizArr(old.questions):[];
               ex.questions.forEach((q,k)=>{if(!q.note&&oldQs[k]&&oldQs[k].note)q.note=oldQs[k].note;});
             }catch(e){}
+            if(controller.signal.aborted)throw new Error('user-cancel');
             prepared.push({ex:ex,title:title,minutes:minutes,id:id,createdAt:createdAt});
           }
+          if(controller.signal.aborted)throw new Error('user-cancel');
           let aiResult=null;
           const wantAi=!$('htmlQuizAiExplain')||$('htmlQuizAiExplain').checked;
           if(wantAi){
-            aiResult=await htmlQuizAiExplain(prepared,subject,grade,btn);
+            htmlQuizPhase='ai';
+            aiResult=await htmlQuizAiExplain(prepared,subject,grade,btn,controller.signal);
+            if(aiResult&&aiResult.cancelled)throw new Error('user-cancel');
             if(aiResult&&aiResult.noKey&&!confirm('Chưa có khóa Gemini nên AI chưa tạo lời giải được. Vẫn đăng đề không có lời giải nha?'))throw new Error('ai-cancel');
           }else if($('htmlQuizExplainStatus'))$('htmlQuizExplainStatus').textContent='';
-          btn.textContent='⏳ Đang đăng lên kho...';
+          if(controller.signal.aborted)throw new Error('user-cancel');
+          htmlQuizPhase='upload';
+          btn.disabled=true;btn.classList.remove('is-running');btn.textContent='⏳ Đang đăng lên kho...';
           const saved=[];
           for(const item of prepared){
             const ex=item.ex;
@@ -2691,8 +2870,12 @@ function renderOwnerQuizzes(){
           $('htmlQuizInfo').textContent='Đăng xong: '+saved.join(' · ')+' · '+cat+' · '+subject+aiText+'. Ra trang chủ đúng mục đó là thấy, bấm vô làm bằng trang chung có báo sai với thách đấu.';
           toast('Đã đăng đề lên kho');
           pendingHtmlQuiz=null;fileEl.value='';$('htmlQuizPreview').style.display='none';
-        }catch(err){toast(err.message==='title'?'Nhập tên đề đã':err.message==='ai-cancel'?'Đã hủy đăng, dán khóa Gemini rồi đăng lại nha':'Chưa đăng được, kiểm tra Rules mục quizzes nha')}
-        finally{btn.disabled=false;btn.textContent='Đăng lên kho, có báo sai + thách đấu'}
+        }catch(err){toast(err.message==='title'?'Nhập tên đề đã':err.message==='user-cancel'?'Đã hủy, chưa đăng đề nha':err.message==='ai-cancel'?'Đã hủy đăng, dán khóa Gemini rồi đăng lại nha':'Chưa đăng được, kiểm tra Rules mục quizzes nha')}
+        finally{
+          htmlQuizPublishing=false;htmlQuizAbort=null;htmlQuizPhase='';
+          btn.disabled=false;btn.classList.remove('is-running');btn.textContent='Đăng Lên Kho';
+          lockEls.forEach(el=>{el.disabled=!!(pendingHtmlQuiz&&pendingHtmlQuiz.exams.length>1&&(el.id==='htmlQuizTitle'||el.id==='htmlQuizMinutes'));});
+        }
       };
     }
     initHtmlQuizUpload();
