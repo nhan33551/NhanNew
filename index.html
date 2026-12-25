@@ -363,6 +363,59 @@ main.wrap{padding-bottom:104px}
 #htmlQuizPublish{height:54px;min-height:54px;border-radius:17px;font-size:16px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .btn:disabled:active{transform:none}
+
+/* Bảng phong thần: căn hàng cho thẳng, không rớt dòng lung tung */
+#leaderboardPanel .lb-tabs{gap:8px}
+#leaderboardPanel .lb-tabs button{height:48px;padding:0 10px;border-radius:14px;font-size:14px}
+#leaderboardList{gap:10px!important}
+#leaderboardList .rank-row{position:relative;display:grid;grid-template-columns:30px 44px minmax(0,1fr);align-items:center;column-gap:7px;padding:12px 14px;border-radius:18px;text-align:left}
+#leaderboardList .rank-medal{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:30px;height:30px;display:grid;place-items:center;font-size:22px;line-height:1;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#leaderboardList .rank-medal.rank-num{font-size:14px;font-weight:900}
+#leaderboardList .rank-row .avatar{grid-column:2;grid-row:1;width:44px;height:44px;font-size:18px;justify-self:center}
+#leaderboardList .rank-info{grid-column:3;grid-row:1;min-width:0}
+#leaderboardList .rank-name-line{display:flex;align-items:center;flex-wrap:wrap;column-gap:7px;row-gap:2px;line-height:1.25;padding-right:70px}
+#leaderboardList .boss .rank-name-line{padding-right:60px}
+#leaderboardList .boss .online-meta{font-size:11.5px}
+#leaderboardList .boss-badge{padding:2px 7px}
+#leaderboardList .rank-name-line>*{min-width:0}
+#leaderboardList .rank-name{font-size:15px;font-weight:900;overflow-wrap:anywhere}
+#leaderboardList .online-meta{display:flex;flex-wrap:nowrap;white-space:nowrap;column-gap:5px;margin-top:5px;font-size:11.5px;line-height:1.4}
+#leaderboardList .rank-lv{display:flex;flex-wrap:nowrap;white-space:nowrap;column-gap:5px;margin-top:2px;font-size:11.5px;line-height:1.4}
+#leaderboardList .lb-meta-item{white-space:nowrap}
+#leaderboardList .lb-subjects{margin-top:8px;gap:5px}
+#leaderboardList .lb-subject-chip{gap:5px;padding:4px 8px;font-size:11px}
+#leaderboardList .lb-subject-chip b{margin-left:1px;padding-left:6px;border-left:1px solid var(--line)}
+#leaderboardList .lb-subject-grid{grid-column:1/-1;width:100%}
+#leaderboardList .rank-score{position:absolute;top:10px;right:12px;margin-left:0;display:grid;justify-items:center;gap:1px;line-height:1.05;text-align:center;white-space:nowrap;padding:6px 8px;border-radius:13px;background:var(--glass2);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#leaderboardList .boss-score{display:grid;justify-items:end;gap:0;top:11px;transform:none;padding:5px 13px;background:rgba(245,197,66,.15);border-color:rgba(245,197,66,.5)}
+#leaderboardList .rank-score b{font-size:15.5px;font-weight:900}
+#leaderboardList .rank-score small{font-size:10px;font-weight:800;opacity:.72;letter-spacing:.06em}
+#leaderboardList .boss-score small{margin-top:3px}
+.boss-name,.owner-rainbow-name{background:linear-gradient(90deg,#ff004c,#ff8a00,#ffee00,#00e676,#00b0ff,#7c4dff,#ff00e5,#ff004c);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:bossRainbow 2.8s linear infinite;filter:drop-shadow(0 0 6px rgba(255,0,229,.35))}
+@keyframes bossRainbow{to{background-position:300% 0}}
+.owner-rainbow-name{font-weight:900}
+#leaderboardList .boss-name{font-size:16px}
+.rename-label{font-size:13px;font-weight:850;margin:2px 0 7px}
+.rename-row{display:flex;gap:8px;margin:0 0 6px}
+.rename-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--glass2);color:inherit;padding:12px 13px;border-radius:14px;font:inherit;font-weight:750;outline:none}
+.rename-row input:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(124,58,237,.22)}
+.rename-row button{flex:0 0 auto;min-height:48px;padding:0 16px}
+.rename-hint{font-size:12px;margin:0 0 14px}
+#leaderboardList .boss-score b{font-size:32px;line-height:.9;color:#f5c542;text-shadow:0 0 16px rgba(245,197,66,.65)}
+#leaderboardList .boss-score small{color:#f5c542;opacity:.95;letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:380px){
+ #leaderboardList .rank-row{grid-template-columns:28px 40px minmax(0,1fr);column-gap:6px;padding:11px 12px}
+ #leaderboardList .rank-medal{width:28px;height:28px;font-size:20px}
+ #leaderboardList .rank-name-line{padding-right:64px}
+ #leaderboardList .online-meta,#leaderboardList .rank-lv{font-size:11px}
+ #leaderboardList .boss .rank-name-line{padding-right:56px}
+ #leaderboardList .rank-score{top:10px;right:10px;padding:6px 9px}
+ #leaderboardList .rank-row .avatar{width:40px;height:40px;font-size:16px}
+ #leaderboardList .rank-name{font-size:14px}
+ #leaderboardList .boss-name{font-size:15px}
+ #leaderboardList .rank-score b{font-size:15.5px}
+ #leaderboardList .boss-score b{font-size:28px}
+}
 </style><style id="welcome-line-style">
 .welcome-line{display:inline-flex;align-items:center;max-width:100%;margin:0 0 12px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:clamp(13px,3.6vw,16px);font-weight:800;line-height:1.35;letter-spacing:.01em;text-shadow:0 1px 8px rgba(76,29,149,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .welcome-line span{color:#fde68a}
@@ -487,7 +540,10 @@ main.wrap{padding-bottom:104px}
 </section>
 </main>
 <nav class="dock glass"><button class="active" data-go="home"><span class="dock-ic">⌂</span><span class="dock-label">Trang chủ</span></button><button data-go="study"><span class="dock-ic">◷</span><span class="dock-label">Học tập</span></button><button data-go="owner" id="ownerDockBtn" style="display:none"><span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span></button></nav><div class="toast" id="toast"></div><div class="modal" id="loginModal"><div class="dialog"><div class="auth-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow" id="authEyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" id="authCloseBtn" data-close="loginModal" aria-label="Đóng" title="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" id="authActions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><div id="avatarBox" class="avatar-box" style="display:none">
-<div class="avatar-head"><span id="avatarPreview"></span><div><b style="font-size:18px">Đổi avatar</b><div class="muted" id="avatarFrameName" style="font-size:12px;margin-top:3px">Chưa đeo viền</div></div></div>
+<div class="avatar-head"><span id="avatarPreview"></span><div><b style="font-size:18px">Đổi tên &amp; avatar</b><div class="muted" id="avatarFrameName" style="font-size:12px;margin-top:3px">Chưa đeo viền</div></div></div>
+<div class="rename-label">✏️ Tên hiển thị</div>
+<div class="rename-row"><input id="renameInput" maxlength="30" autocomplete="name" placeholder="Nhập tên mới"><button class="btn primary" id="renameBtn" type="button">Đổi tên</button></div>
+<div class="muted rename-hint">Đổi xong bảng phong thần với danh sách online cập nhật theo luôn.</div>
 <div class="avatar-main-actions">
 <button class="btn primary" id="avatarUploadBtn" type="button">📷 Tải ảnh lên</button>
 <button class="btn" id="avatarRemoveBtn" type="button">Xóa ảnh</button>
@@ -746,7 +802,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       if(fbUser&&fbProfile){
         btn.className='user-chip';
         btn.innerHTML=avatarHTML(fbProfile,fbUser.email,true)
-          +'<span class="label">'+esc(fbProfile.name)+'</span>';
+          +'<span class="label'+(isOwner()?' owner-rainbow-name':'')+'">'+esc(fbProfile.name)+'</span>';
       }else if(!fbAuthReady&&cachedProfile&&cachedProfile.name){
         btn.className='user-chip';
         btn.innerHTML=avatarHTML(cachedProfile,cachedProfile.email||cachedProfile.name,true)
@@ -1209,7 +1265,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     const st=(p&&p.stats)||{};
     const xp=Math.round(total*10+count*15+(Number(st.submissions)||0)*2+(Number(st.wins)||0)*30+(Number(st.perfects)||0)*20);
     const lv=Math.floor(Math.sqrt(xp/50))+1;
-    const title=lv>=10?'Trùm cuối':lv>=7?'Đại cao thủ':lv>=5?'Cao thủ':lv>=3?'Học bá':lv>=2?'Chăm chỉ':'Tân binh';
+    const title=lv>=10?'🐺 Sói Cô Độc':lv>=7?'Đại cao thủ':lv>=5?'Cao thủ':lv>=3?'Học bá':lv>=2?'Chăm chỉ':'Tân binh';
     return {xp:xp,lv:lv,title:title};
   }
   function badgesFor(p,total,count){
@@ -1233,13 +1289,13 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     if(!fbAuthReady){box.innerHTML='<div class="muted" style="font-size:13px">Đang kiểm tra...</div>';return;}
     const bossRec=Object.keys(leaderboardData||{}).map(uid=>({uid:uid,p:leaderboardData[uid]||{}})).find(r=>r.p.role==='owner');
     const bossP=bossRec?bossRec.p:((fbUser&&isOwner()&&fbProfile)?fbProfile:{name:'Nhàn Đẹp Zai'});
-    const bossName=bossP.name||'Nhàn Đẹp Zai';
+    const bossName=(bossP.name&&!['Chủ web','Nhàn','Nhan'].includes(String(bossP.name).trim()))?bossP.name:'Nhàn Dep Zai';
     const bossHTML='<div class="rank-row boss">'
       +'<span class="rank-medal">👑</span>'
       +avatarHTML(bossP,bossName,false)
-      +'<span style="min-width:0"><span class="boss-name">'+esc(bossName)+'</span> <span class="boss-badge">BOSS</span>'
-      +'<span class="online-meta" style="color:rgba(255,255,255,.88)">👑 Chủ web · 🔥 Trùm cuối · 🚫 Không tính hạng</span></span>'
-      +'<span class="rank-score">👑</span></div>';
+      +'<span class="rank-info"><span class="rank-name-line"><span class="boss-name">'+esc(bossName)+'</span><span class="boss-badge">BOSS</span></span>'
+      +'<span class="online-meta" style="color:rgba(255,255,255,.88)"><span class="lb-meta-item">🐺 Sói Cô Độc</span><span aria-hidden="true">·</span><span class="lb-meta-item">Hạng vô cực</span></span></span>'
+      +'<span class="rank-score boss-score"><b>∞</b></span></div>';
     if(!fbUser){box.innerHTML=bossHTML;return;}
     const wk=weekKeyOf();
     const rows=Object.keys(leaderboardData||{}).map(uid=>{
@@ -1277,14 +1333,16 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         +entries.map(e=>'<div class="lb-subject-cell" title="'+esc(e.name)+'"><span class="ic">'+subjectIconFor(e.name)+'</span>'+esc(subjectShortName(e.name))+'<b>'+fmtLbScore(e.best)+' điểm</b></div>').join('')
         +'</div>':'';
       return '<div class="glass rank-row'+(i===0?' top1':'')+(self?' me':'')+'">'
-        +'<span class="rank-medal">'+(medals[i]||('#'+(i+1)))+'</span>'
+        +'<span class="rank-medal'+(medals[i]?'':' rank-num')+'">'+(medals[i]||('#'+(i+1)))+'</span>'
         +avatarHTML(p,p.name||r.uid,false)
-        +'<span style="min-width:0;flex:1"><b style="font-size:14px">'+esc(p.name||'Bạn học')+(self?' <span style="color:#22c55e">(bạn)</span>':'')+'</b>'
-        +(badges.length?' <span class="badge-icons">'+badges.map(b=>'<span title="'+esc(b[1])+'">'+b[0]+'</span>').join('')+'</span>':'')
-        +'<span class="online-meta">🎓 Lớp '+esc(p.className||'?')+' · 📚 '+r.count+' môn</span>'
-        +'<span class="rank-lv">⭐ Lv.'+lv.lv+' '+esc(lv.title)+' · '+lv.xp+' XP</span>'
+        +'<span class="rank-info"><span class="rank-name-line"><b class="rank-name">'+esc(p.name||'Bạn học')+'</b>'
+        +(self?'<span style="color:#22c55e;font-size:12px;font-weight:850">(bạn)</span>':'')
+        +(badges.length?'<span class="badge-icons">'+badges.map(b=>'<span title="'+esc(b[1])+'">'+b[0]+'</span>').join('')+'</span>':'')
+        +'</span>'
+        +'<span class="online-meta"><span class="lb-meta-item">🎓 Lớp '+esc(p.className||'?')+'</span><span aria-hidden="true">·</span><span class="lb-meta-item">'+r.count+' môn</span></span>'
+        +'<span class="rank-lv"><span class="lb-meta-item">⭐ Lv.'+lv.lv+' '+esc(lv.title)+'</span><span aria-hidden="true">·</span><span class="lb-meta-item">'+lv.xp+' XP</span></span>'
         +chipsHTML+'</span>'
-        +'<span class="rank-score">'+fmtLbScore(r.total)+' điểm</span>'
+        +'<span class="rank-score"><b>'+fmtLbScore(r.total)+'</b><small>điểm</small></span>'
         +gridHTML+'</div>';
     }).join('');
     box.querySelectorAll('[data-lb-more]').forEach(b=>b.onclick=()=>{
@@ -1599,6 +1657,15 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     $('avatarPreview').innerHTML=avatarHTML(fbProfile,fbUser.email,false,'width:64px;height:64px;font-size:27px');
     $('avatarFrameName').textContent=AVATAR_FRAMES[fbProfile.avatarFrame]
       ?('Đang đeo viền '+AVATAR_FRAMES[fbProfile.avatarFrame]):'Chưa đeo viền';
+    const renameInput=$('renameInput'),renameBtn=$('renameBtn');
+    if(renameInput&&document.activeElement!==renameInput)renameInput.value=fbProfile.name||'';
+    if(renameBtn&&!renameBtn.dataset.bound){
+      renameBtn.dataset.bound='1';
+      renameBtn.onclick=saveDisplayName;
+      if(renameInput)renameInput.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){e.preventDefault();saveDisplayName();}
+      });
+    }
     const tabs=$('avatarTabs');
     if(tabs&&!tabs.dataset.bound){
       tabs.dataset.bound='1';
@@ -1642,6 +1709,38 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     }
     if(eg)eg.querySelectorAll('[data-ava-emoji]').forEach(b=>b.classList.toggle('sel',b.dataset.avaEmoji===fbProfile.avatarEmoji&&!fbProfile.avatar));
     if(bg)bg.querySelectorAll('[data-ava-bg]').forEach(b=>b.classList.toggle('sel',b.dataset.avaBg===fbProfile.avatarBg));
+  }
+  async function saveDisplayName(){
+    if(!fbUser||!fbProfile)return;
+    const input=$('renameInput'),btn=$('renameBtn');
+    const name=String(input?input.value:'').trim().replace(/\s+/g,' ');
+    if(name.length<2)return toast('Tên ngắn quá, ít nhất 2 ký tự nha');
+    if(name.length>30)return toast('Tên dài quá, tối đa 30 ký tự thôi');
+    if(name===(fbProfile.name||''))return toast('Tên vẫn y như cũ mà 😄');
+    const reserved=['nhàn dep zai','nhan dep zai','nhàn đẹp zai','boss','sói cô độc','soi co doc'];
+    if(!isOwner()&&reserved.includes(name.toLowerCase()))
+      return toast('Tên này hàng độc quyền rồi, chọn tên khác nha 🐺');
+    if(btn){btn.disabled=true;btn.textContent='Đang lưu…';}
+    try{
+      await fbDb.ref('profiles/'+fbUser.uid).update({name:name});
+    }catch(e){
+      if(btn){btn.disabled=false;btn.textContent='Đổi tên';}
+      return toast('Chưa đổi được tên, thử lại nha');
+    }
+    fbProfile=Object.assign({},fbProfile,{name:name});
+    if(leaderboardData&&leaderboardData[fbUser.uid])leaderboardData[fbUser.uid].name=name;
+    if(publicPresenceData&&publicPresenceData[fbUser.uid])publicPresenceData[fbUser.uid].name=name;
+    if(profilesData&&profilesData[fbUser.uid])profilesData[fbUser.uid].name=name;
+    try{fbDb.ref('presence/'+fbUser.uid).update({name:name});}catch(e){}
+    cacheProfile(fbProfile,fbUser.email);
+    updateAccountButton();
+    writePublicPresence();
+    syncLeaderboardAvatar();
+    renderAvatarBox();
+    renderPublicOnline();
+    renderLeaderboard();
+    if(btn){btn.disabled=false;btn.textContent='Đổi tên';}
+    toast('Đã đổi tên thành '+name+' ✨');
   }
   async function saveAvatar(patch){
     if(!fbUser||!fbProfile)return;
