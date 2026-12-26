@@ -978,56 +978,89 @@ function reportAnsText(q,a,isCorrect){
     return "abcdefgh"[k]+") "+it.t+" → "+(v===null||v===undefined?"chưa chọn":v?"Đúng":"Sai");
   }).join(" | ");
 }
-async function reportQ(i){
+function reportQ(i,presetNote){
   const q=Q[i];if(!q)return;
-  const note=prompt("Câu "+(i+1)+" sai chỗ nào?\nGhi ngắn gọn đáp án bạn nghĩ đúng, hoặc để trống rồi bấm OK để gửi báo cáo.","");
-  if(note===null)return;
-  const btn=$("rp"+i);
-  if(btn){btn.disabled=true;btn.textContent="⏳ Đang gửi…";}
-  let res=false;
-  try{
-    res=window.__shReport?await window.__shReport({
-      type:"report_question",
-      subject:window.__shSubject||"",
-      title:EXAM.title,
-      activity:"Báo đáp án sai",
-      questionNo:i+1,
-      originalNo:(q.idx===undefined?i:q.idx)+1,
-      question:String(q.q||"").slice(0,1000),
-      correctAnswer:reportAnsText(q,ans[i],true).slice(0,1000),
-      selectedAnswer:reportAnsText(q,ans[i],false).slice(0,1000),
-      note:String(note||"").trim().slice(0,500),
-      url:location.pathname.split("/").pop() + (window.__shQuiz && window.__shQuiz.id ? "?id=" + encodeURIComponent(window.__shQuiz.id) : "")
-    }):false;
-  }catch(e){res=false;}
-  const ok=res===true||!!(res&&res.ok);
-  if(ok){
+  const subj=window.__shSubject||"";
+  const orig=(q.idx===undefined?i:q.idx)+1;
+  const chip=(txt,bg)=>'<span style="display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:'+bg+';color:#fff;font-size:12.5px;font-weight:800">'+txt+'</span>';
+  const chips='<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 6px">'
+    +chip('📚 '+esc(subj||"Chưa rõ môn"),'linear-gradient(90deg,#2563eb,#7c3aed)')
+    +chip('🔢 Câu '+(i+1)+(orig!==i+1?' · gốc '+orig:''),'linear-gradient(90deg,#f59e0b,#ef4444)')
+    +'</div><div style="text-align:center;font-weight:800;font-size:14.5px;line-height:1.4">📝 '+esc(EXAM.title||"")+'</div>';
+  const head=(icon,grad,title)=>'<style>@keyframes rpPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}.rp-pop{animation:rpPop .45s cubic-bezier(.32,.72,0,1)}</style>'
+    +'<div class="rp-pop" style="width:60px;height:60px;margin:4px auto 10px;border-radius:20px;background:'+grad+';display:flex;align-items:center;justify-content:center;font-size:31px;box-shadow:0 12px 24px -8px rgba(0,0,0,.45)">'+icon+'</div>'
+    +'<h3>'+title+'</h3>'+chips;
+  sheet(head('🚩','linear-gradient(135deg,#f59e0b,#ef4444)','Báo sai câu '+(i+1))
+    +'<div style="margin-top:12px;padding:11px 13px;border-radius:14px;background:rgba(127,127,127,.12);font-size:13.5px;line-height:1.55;opacity:.92">'+esc(String(q.q||"").slice(0,240))+'</div>'
+    +'<textarea id="rpNote" rows="2" maxlength="500" placeholder="Sai chỗ nào? Ghi đáp án bạn nghĩ đúng, để trống cũng được" style="width:100%;box-sizing:border-box;margin-top:10px;padding:12px 13px;border-radius:14px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.10);color:inherit;font:inherit;font-size:14.5px;resize:none"></textarea>'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="rpCancel" class="btn soft" style="flex:1;margin-top:0">Hủy</button>'
+    +'<button type="button" id="rpSend" class="btn" style="flex:2;margin-top:0;background:linear-gradient(90deg,#f59e0b,#ef4444)">🚩 Gửi báo sai</button></div>',[]);
+  $("rpNote").value=presetNote||"";
+  $("rpCancel").onclick=()=>closeSheet();
+  $("rpSend").onclick=async()=>{
+    const note=$("rpNote").value.trim().slice(0,500);
+    const btn=$("rp"+i);
+    if(btn){btn.disabled=true;btn.textContent="⏳ Đang gửi…";}
+    sheet(head('⏳','linear-gradient(135deg,#2563eb,#7c3aed)','Đang gửi báo sai…')
+      +'<p class="sm" style="margin-top:10px">Đợi xíu nha</p>',[]);
+    let res=false;
+    try{
+      res=window.__shReport?await window.__shReport({
+        type:"report_question",
+        subject:subj,
+        title:EXAM.title,
+        activity:"Báo đáp án sai",
+        questionNo:i+1,
+        originalNo:orig,
+        question:String(q.q||"").slice(0,1000),
+        correctAnswer:reportAnsText(q,ans[i],true).slice(0,1000),
+        selectedAnswer:reportAnsText(q,ans[i],false).slice(0,1000),
+        note:note,
+        url:location.pathname.split("/").pop() + (window.__shQuiz && window.__shQuiz.id ? "?id=" + encodeURIComponent(window.__shQuiz.id) : "")
+      }):false;
+    }catch(e){res=false;}
+    const ok=res===true||!!(res&&res.ok);
+    if(!ok){
+      if(btn){btn.disabled=false;btn.textContent="🚩 Báo sai";}
+      sheet(head('😵','linear-gradient(135deg,#64748b,#334155)','Chưa gửi được')
+        +'<p class="sm" style="margin-top:10px">Kiểm tra mạng, đăng nhập StudyHub rồi thử lại nha.</p>'
+        +'<div style="display:flex;gap:8px"><button type="button" id="rpCloseFail" class="btn soft" style="flex:1;margin-top:0">Đóng</button>'
+        +'<button type="button" id="rpRetry" class="btn" style="flex:2;margin-top:0">Thử lại</button></div>',[]);
+      $("rpCloseFail").onclick=()=>closeSheet();
+      $("rpRetry").onclick=()=>reportQ(i,note);
+      return;
+    }
     if(btn)btn.textContent="✅ Đã báo";
-    const messText="🚩 Báo sai StudyHub\nMôn: "+(window.__shSubject||"")+" · Câu "+(i+1)
+    const messText="🚩 Báo sai StudyHub\nMôn: "+subj+" · Câu "+(i+1)
       +"\nBài: "+EXAM.title+"\nCâu hỏi: "+String(q.q||"").slice(0,500)
       +"\nĐáp án web đang để đúng: "+reportAnsText(q,ans[i],true)
       +"\nEm đã chọn: "+reportAnsText(q,ans[i],false)
-      +(String(note||"").trim()?"\nLời nhắn: "+String(note).trim():"")
+      +(note?"\nLời nhắn: "+note:"")
       +"\nLink: "+location.href;
-    const mailLine=res&&res.owner?"Chủ web tự báo nên không gửi email."
-      :res&&res.emailOk?"Nhàn nhận qua Gmail rồi, không cần đang trong web."
-      :"Đã lưu trong web rồi. Gmail chưa nhận được, copy rồi nhắn Messenger cho chắc nha.";
-    sheet('<h3>✅ Đã báo câu '+(i+1)+'</h3><p class="sm">'+mailLine+'</p>',
-      [{label:"📋 Copy nội dung báo sai"},
-       {label:"💬 Nhắn qua Messenger",fn:()=>{
-          if(window.__shMessenger)window.__shMessenger();
-          else window.open("https://m.me/thanh.nhan.405547","_blank");
-        }},
-       {label:"Đóng",cls:"soft"}]);
-    const copyBtn=$("sheetBody").querySelector("button");
-    if(copyBtn)copyBtn.onclick=async()=>{
+    const mail0=res&&res.owner?"Chủ web tự báo nên không gửi email":"⏳ Đang gửi về Gmail của Nhàn…";
+    sheet(head('✅','linear-gradient(135deg,#22c55e,#16a34a)','Đã báo câu '+(i+1))
+      +'<div id="rpMail" style="margin:12px auto 2px;width:fit-content;max-width:100%;padding:8px 14px;border-radius:999px;background:rgba(59,130,246,.16);font-size:13.5px;font-weight:800;text-align:center">'+mail0+'</div>'
+      +'<div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="rpCopy" class="btn soft" style="flex:1;margin-top:0">📋 Copy</button>'
+      +'<button type="button" id="rpMess" class="btn" style="flex:1;margin-top:0;background:linear-gradient(90deg,#00b2ff,#006aff 55%,#a033ff)">💬 Messenger</button></div>'
+      +'<button type="button" id="rpClose" class="btn soft" style="margin-top:8px">Đóng</button>',[]);
+    $("rpCopy").onclick=async()=>{
       if(window.__shCopy)await window.__shCopy(messText);
-      copyBtn.textContent="✅ Đã copy";
+      $("rpCopy").textContent="✅ Đã copy";
     };
-  }else{
-    if(btn){btn.disabled=false;btn.textContent="🚩 Báo sai";}
-    alert("Chưa gửi được báo cáo. Kiểm tra mạng, đăng nhập StudyHub rồi thử lại nha.");
-  }
+    $("rpMess").onclick=()=>{
+      if(window.__shMessenger)window.__shMessenger();
+      else window.open("https://m.me/thanh.nhan.405547","_blank");
+    };
+    $("rpClose").onclick=()=>closeSheet();
+    if(res&&res.emailPromise){
+      res.emailPromise.then(r=>{
+        const el=$("rpMail");if(!el)return;
+        if(r&&r.ok){el.textContent="✅ Gmail của Nhàn nhận rồi";el.style.background="rgba(34,197,94,.18)";}
+        else if(r&&r.needActivate){el.textContent="⚠️ Gmail chưa kích hoạt nhận báo sai";el.style.background="rgba(245,158,11,.20)";}
+        else{el.textContent="⚠️ Gmail chưa nhận được, copy rồi nhắn Messenger cho chắc";el.style.background="rgba(245,158,11,.20)";}
+      });
+    }
+  };
 }
 function answered(i){return isDone(Q[i].type,ans[i])}
 function touch(i){refreshNav();updateProg();persist()}
@@ -1437,7 +1470,14 @@ bootPlayer();
     }catch(e){ ok = false; }
     st.style.display = "block";
     if (ok){
-      inp.value = ""; st.textContent = ok.owner ? "✅ Đã lưu rồi." : ok.emailOk ? "✅ Đã gửi về Gmail của Nhàn rồi." : "✅ Đã lưu trong web rồi.";
+      inp.value = "";
+      if (ok.owner) st.textContent = "✅ Đã lưu rồi.";
+      else {
+        st.textContent = "✅ Đã lưu rồi, đang gửi Gmail…";
+        if (ok.emailPromise) ok.emailPromise.then(function(r){
+          st.textContent = r && r.ok ? "✅ Đã gửi về Gmail của Nhàn rồi." : "✅ Đã lưu trong web rồi.";
+        });
+      }
       btn.textContent = "Đã gửi ✅";
     }else{
       st.textContent = "Chưa gửi được, kiểm tra mạng rồi thử lại nha.";
@@ -1489,13 +1529,12 @@ bootPlayer();
   }
 
   function notifyOwnerByEmail(data){
-    if (!data || (data.type !== "report_question" && data.type !== "blocked_message")) return Promise.resolve(false);
-    if (email === OWNER_EMAIL) return Promise.resolve(false);
+    if (!data || (data.type !== "report_question" && data.type !== "blocked_message")) return Promise.resolve({ok:false});
+    if (email === OWNER_EMAIL) return Promise.resolve({ok:false,owner:true});
+    var lastKey = "studyhub-owner-email-notify-" + data.type + (data.questionNo ? "-" + (data.subject || "") + "-" + (data.title || "") + "-" + data.questionNo : "");
     try{
-      var lastKey = "studyhub-owner-email-notify-" + data.type + (data.questionNo ? "-" + (data.subject || "") + "-" + (data.title || "") + "-" + data.questionNo : "");
       var lastAt = Number(localStorage.getItem(lastKey) || 0);
-      if (Date.now() - lastAt < 45000) return Promise.resolve(false);
-      localStorage.setItem(lastKey, String(Date.now()));
+      if (Date.now() - lastAt < 45000) return Promise.resolve({ok:true,cooldown:true});
     }catch(e){}
     var blocked = data.type === "blocked_message";
     var payload = {
@@ -1517,20 +1556,36 @@ bootPlayer();
       "Mở StudyHub": "https://nhan33551.github.io/NhanNew/"
     };
     Object.keys(payload).forEach(function(k){ if (!payload[k]) delete payload[k]; });
-    var ctrl = null, timer = null;
-    try{ ctrl = new AbortController(); timer = setTimeout(function(){ ctrl.abort(); }, 4000); }catch(e){}
-    return fetch("https://formsubmit.co/ajax/" + encodeURIComponent(OWNER_EMAIL), {
-      method: "POST",
-      headers: {"Content-Type": "application/json", "Accept": "application/json"},
-      body: JSON.stringify(payload),
-      signal: ctrl ? ctrl.signal : undefined,
-      keepalive: true
-    }).then(function(r){
-      if (timer) clearTimeout(timer);
-      return r.json().catch(function(){ return {}; }).then(function(j){
-        return r.ok && String(j.success) !== "false";
+    function attempt(left){
+      var ctrl = null, timer = null;
+      try{ ctrl = new AbortController(); timer = setTimeout(function(){ ctrl.abort(); }, 9000); }catch(e){}
+      return fetch("https://formsubmit.co/ajax/" + OWNER_EMAIL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined,
+        keepalive: true
+      }).then(function(r){
+        if (timer) clearTimeout(timer);
+        return r.json().catch(function(){ return {}; }).then(function(j){
+          var ok = r.ok && String(j.success) !== "false";
+          var needActivate = /activ/i.test(j.message || "");
+          if (ok){
+            try{ localStorage.setItem(lastKey, String(Date.now())); }catch(e){}
+            return {ok:true};
+          }
+          if (left > 0 && !needActivate)
+            return new Promise(function(res){ setTimeout(res, 1200); }).then(function(){ return attempt(left - 1); });
+          return {ok:false, needActivate:needActivate, message:j.message || ""};
+        });
+      }).catch(function(){
+        if (timer) clearTimeout(timer);
+        if (left > 0)
+          return new Promise(function(res){ setTimeout(res, 1200); }).then(function(){ return attempt(left - 1); });
+        return {ok:false};
       });
-    }).catch(function(){ if (timer) clearTimeout(timer); return false; });
+    }
+    return attempt(1);
   }
 
   window.__shReport = function(data){
@@ -1614,7 +1669,7 @@ bootPlayer();
         name: (profile && profile.name) || email.split("@")[0],
         className: (profile && profile.className) || "?",
         email: email
-      }, hist)).then(function(){return notifyOwnerByEmail(hist).then(function(mailOk){return {ok:true,emailOk:!!mailOk,owner:email===OWNER_EMAIL};});}).catch(function(){return false;});
+      }, hist)).then(function(){return {ok:true,owner:email===OWNER_EMAIL,emailPromise:notifyOwnerByEmail(hist)};}).catch(function(){return false;});
     }catch(e){return Promise.resolve(false);}
   };
 

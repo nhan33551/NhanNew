@@ -818,12 +818,11 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   function notifyOwnerByEmail(data,force){
     if(!data||(data.type!=='report_question'&&data.type!=='blocked_message'))return Promise.resolve({ok:false,message:''});
     if(!force&&fbUser&&(fbUser.email||'').toLowerCase()===OWNER_EMAIL)return Promise.resolve({ok:false,message:''});
+    const lastKey='studyhub-owner-email-notify-'+data.type+(data.questionNo?'-'+(data.subject||'')+'-'+(data.title||'')+'-'+data.questionNo:'');
     if(!force){
       try{
-        const lastKey='studyhub-owner-email-notify-'+data.type+(data.questionNo?'-'+(data.subject||'')+'-'+(data.title||'')+'-'+data.questionNo:'');
         const lastAt=Number(localStorage.getItem(lastKey)||0);
-        if(Date.now()-lastAt<45000)return Promise.resolve({ok:false,message:'cooldown'});
-        localStorage.setItem(lastKey,String(Date.now()));
+        if(Date.now()-lastAt<45000)return Promise.resolve({ok:true,message:'cooldown'});
       }catch(e){}
     }
     const blocked=data.type==='blocked_message';
@@ -844,15 +843,32 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       'Mở StudyHub':'https://nhan33551.github.io/NhanNew/'
     };
     Object.keys(payload).forEach(k=>{if(!payload[k])delete payload[k];});
-    let ctrl=null,timer=null;
-    try{ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),4000);}catch(e){}
-    return fetch('https://formsubmit.co/ajax/'+encodeURIComponent(OWNER_EMAIL),{
-      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined,keepalive:true
-    }).then(r=>{
-      if(timer)clearTimeout(timer);
-      return r.json().catch(()=>({})).then(j=>({ok:r.ok&&String(j.success)!=='false',message:j.message||''}));
-    }).catch(()=>{if(timer)clearTimeout(timer);return{ok:false,message:''};});
+    const attempt=left=>{
+      let ctrl=null,timer=null;
+      try{ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),9000);}catch(e){}
+      return fetch('https://formsubmit.co/ajax/'+OWNER_EMAIL,{
+        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined,keepalive:true
+      }).then(r=>{
+        if(timer)clearTimeout(timer);
+        return r.json().catch(()=>({})).then(j=>{
+          const ok=r.ok&&String(j.success)!=='false';
+          const needActivate=/activ/i.test(j.message||'');
+          if(ok){
+            try{localStorage.setItem(lastKey,String(Date.now()));}catch(e){}
+            return{ok:true,message:j.message||''};
+          }
+          if(left>0&&!needActivate)
+            return new Promise(res=>setTimeout(res,1200)).then(()=>attempt(left-1));
+          return{ok:false,message:j.message||'',needActivate:needActivate};
+        });
+      }).catch(()=>{
+        if(timer)clearTimeout(timer);
+        if(left>0)return new Promise(res=>setTimeout(res,1200)).then(()=>attempt(left-1));
+        return{ok:false,message:''};
+      });
+    };
+    return attempt(1);
   }
 
   const MESS_URL='https://m.me/thanh.nhan.405547';
@@ -904,8 +920,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         name:(fbProfile&&fbProfile.name)||(fbUser.email||'').split('@')[0],
         className:(fbProfile&&fbProfile.className)||'?',email:(fbUser.email||'').toLowerCase()
       });
-      const mail=await notifyOwnerByEmail({type:'blocked_message',subject:'Trang chủ',title:'Trang chủ StudyHub',note:note.slice(0,500),url:'index.html'});
-      inp.value='';st.textContent=mail.ok?'✅ Đã gửi về Gmail của Nhàn rồi.':'✅ Đã lưu trong web rồi.';
+      const mailPromise=notifyOwnerByEmail({type:'blocked_message',subject:'Trang chủ',title:'Trang chủ StudyHub',note:note.slice(0,500),url:'index.html'});
+      inp.value='';st.textContent='✅ Đã lưu rồi, đang gửi Gmail…';
+      mailPromise.then(mail=>{st.textContent=mail.ok?'✅ Đã gửi về Gmail của Nhàn rồi.':'✅ Đã lưu trong web rồi.';});
       btn.textContent='Đã gửi ✅';
     }catch(e){
       st.textContent='Chưa gửi được, kiểm tra mạng rồi thử lại nha.';
@@ -2348,14 +2365,15 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         +(ev.auto?' · Hết giờ tự nộp':'');
     }
     if(ev.type==='blocked_message'){
-      return '⛔ <b>Nhắn khi bị chặn</b>'+title+subj+(ev.note?'<br>💬 '+esc(ev.note):'');
+      return '⛔ <b>Nhắn khi bị chặn</b>'+title+subj+(ev.note?'<br>💬 <b>'+esc(ev.note)+'</b>':'');
     }
     if(ev.type==='report_question'){
-      return '🚩 <b>Báo đáp án sai · Câu '+esc(ev.questionNo||'?')+'</b>'+title+subj
-        +(ev.question?'<br>'+esc(ev.question):'')
-        +(ev.correctAnswer?'<br>Đáp án web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b>':'')
-        +(ev.selectedAnswer?'<br><span class="muted">Bạn đó đã chọn: '+esc(ev.selectedAnswer)+'</span>':'')
-        +(ev.note?'<br>💬 '+esc(ev.note):'');
+      return '🚩 <b>Báo sai · Câu '+esc(ev.questionNo||'?')+(ev.subject?' · '+esc(canonSubject(ev.subject)):'')+'</b>'
+        +(ev.title?'<br>📝 <b>'+esc(ev.title)+'</b>':'')
+        +(ev.question?'<br>❓ '+esc(ev.question):'')
+        +(ev.correctAnswer?'<br>✅ Web để đúng: <b>'+esc(ev.correctAnswer)+'</b>':'')
+        +(ev.selectedAnswer?'<br>❌ Bạn chọn: '+esc(ev.selectedAnswer):'')
+        +(ev.note?'<br>💬 <b>'+esc(ev.note)+'</b>':'');
     }
     return '• '+esc(ev.activity||ev.type||'Hoạt động')+subj;
   }
@@ -2564,19 +2582,31 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     const dock=$('ownerDockBtn');
     if(dock&&isOwner())dock.innerHTML='<span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span>'+(open.length?'<span class="dock-badge">🚩'+open.length+'</span>':'');
     if(!open.length){
-      box.innerHTML='<div class="muted" style="font-size:13px">Chưa có mục nào chưa xem. Có bạn báo sai hoặc nhắn lúc bị chặn là nó nhảy vô đây liền.</div>';
+      box.innerHTML='<div style="font-size:13.5px;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.10)">🎉 Không có báo sai nào chưa xem. Có bạn báo sai hoặc nhắn lúc bị chặn là nó nhảy vô đây liền.</div>';
       return;
     }
     box.innerHTML=open.slice(0,30).map(r=>{
       const ev=r.ev;
-      return '<div class="glass" style="padding:11px 12px;border-radius:14px">'
-      +'<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">'+(ev.type==='blocked_message'?'⛔ Lời nhắn khi bị chặn':'🚩 Câu '+esc(ev.questionNo||'?'))+' · '+esc(ev.subject||'')+'</b><span class="muted" style="font-size:11px">'+esc(fmtDateTime(ev.at))+'</span></div>'
-      +'<div class="muted" style="font-size:12px;margin:3px 0">'+esc(ev.name||'')+' · Lớp '+esc(ev.className||'?')+' · '+esc(ev.title||'')+'</div>'
-      +'<div style="font-size:13px;line-height:1.5">'+esc(ev.question||'')+'</div>'
-      +(ev.correctAnswer?'<div style="font-size:12px;margin-top:5px">Đáp án web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b></div>':'')
-      +(ev.selectedAnswer?'<div class="muted" style="font-size:12px">Bạn đó đã chọn: '+esc(ev.selectedAnswer)+'</div>':'')
-      +(ev.note?'<div style="font-size:13px;margin-top:5px;background:rgba(225,29,72,.08);padding:8px 10px;border-radius:10px">💬 '+esc(ev.note)+'</div>':'')
-      +'<div style="display:flex;gap:8px;margin-top:9px"><button type="button" class="btn" data-report-seen="'+r.uid+'/'+r.id+'" style="padding:6px 12px">Đã xem</button><button type="button" class="btn" data-report-person="'+r.uid+'" style="padding:6px 12px">Xem bạn này</button></div></div>';
+      const blocked=ev.type==='blocked_message';
+      const badge=blocked
+        ?'<div style="flex:0 0 auto;width:64px;padding:9px 0;border-radius:16px;text-align:center;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff"><div style="font-size:22px;line-height:1">⛔</div><div style="font-size:10px;font-weight:900;letter-spacing:1px;margin-top:3px">BỊ CHẶN</div></div>'
+        :'<div style="flex:0 0 auto;width:64px;padding:8px 0;border-radius:16px;text-align:center;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff"><div style="font-size:10px;font-weight:900;letter-spacing:2px">CÂU</div><div style="font-size:27px;font-weight:900;line-height:1.05">'+esc(ev.questionNo||'?')+'</div>'+(ev.originalNo&&String(ev.originalNo)!==String(ev.questionNo)?'<div style="font-size:10px;font-weight:800;opacity:.9">gốc '+esc(ev.originalNo)+'</div>':'')+'</div>';
+      return '<div class="glass" style="padding:14px;border-radius:18px;border:1px solid '+(blocked?'rgba(245,158,11,.45)':'rgba(244,63,94,.45)')+';background:linear-gradient(135deg,'+(blocked?'rgba(245,158,11,.12)':'rgba(244,63,94,.12)')+',rgba(59,130,246,.07))">'
+      +'<div style="display:flex;gap:12px;align-items:flex-start">'+badge
+      +'<div style="flex:1;min-width:0">'
+      +'<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="padding:4px 11px;border-radius:999px;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;font-size:12.5px;font-weight:900">📚 '+esc(canonSubject(ev.subject||'')||'Chưa rõ môn')+'</span>'
+      +(blocked?'<span style="font-size:12.5px;font-weight:900">Lời nhắn khi bị chặn</span>':'')
+      +'<span class="muted" style="margin-left:auto;font-size:11px;white-space:nowrap">'+esc(fmtDateTime(ev.at))+'</span></div>'
+      +(ev.title?'<div style="font-size:15.5px;font-weight:900;line-height:1.35;margin-top:7px">📝 '+esc(ev.title)+'</div>':'')
+      +'<div class="muted" style="font-size:12.5px;margin-top:3px">👤 '+esc(ev.name||'')+' · Lớp '+esc(ev.className||'?')+'</div>'
+      +'</div></div>'
+      +(ev.question?'<div style="margin-top:11px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12);font-size:13.5px;line-height:1.55">❓ '+esc(ev.question)+'</div>':'')
+      +(ev.correctAnswer?'<div style="margin-top:7px;padding:8px 11px;border-radius:11px;background:rgba(34,197,94,.14);font-size:12.5px;line-height:1.5">✅ Web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b></div>':'')
+      +(ev.selectedAnswer?'<div style="margin-top:6px;padding:8px 11px;border-radius:11px;background:rgba(244,63,94,.13);font-size:12.5px;line-height:1.5">❌ Bạn đó đã chọn: '+esc(ev.selectedAnswer)+'</div>':'')
+      +(ev.note?'<div style="margin-top:8px;padding:9px 12px;border-radius:11px;background:rgba(245,158,11,.16);border-left:4px solid #f59e0b;font-size:13.5px;font-weight:700;line-height:1.5">💬 '+esc(ev.note)+'</div>':'')
+      +'<div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap"><button type="button" class="btn" data-report-seen="'+r.uid+'/'+r.id+'" style="padding:6px 14px">✅ Đã xem</button>'
+      +(!blocked&&ev.url?'<a class="btn" href="'+esc(ev.url)+'" target="_blank" rel="noopener" style="padding:6px 14px;text-decoration:none">📂 Mở bài</a>':'')
+      +'<button type="button" class="btn" data-report-person="'+r.uid+'" style="padding:6px 14px">👤 Xem bạn này</button></div></div>';
     }).join('');
     box.querySelectorAll('[data-report-seen]').forEach(b=>b.onclick=()=>{
       const s=reportSeenList();s.push(b.dataset.reportSeen);
