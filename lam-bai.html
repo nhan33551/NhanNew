@@ -984,9 +984,9 @@ async function reportQ(i){
   if(note===null)return;
   const btn=$("rp"+i);
   if(btn){btn.disabled=true;btn.textContent="⏳ Đang gửi…";}
-  let ok=false;
+  let res=false;
   try{
-    ok=window.__shReport?await window.__shReport({
+    res=window.__shReport?await window.__shReport({
       type:"report_question",
       subject:window.__shSubject||"",
       title:EXAM.title,
@@ -999,7 +999,8 @@ async function reportQ(i){
       note:String(note||"").trim().slice(0,500),
       url:location.pathname.split("/").pop() + (window.__shQuiz && window.__shQuiz.id ? "?id=" + encodeURIComponent(window.__shQuiz.id) : "")
     }):false;
-  }catch(e){ok=false;}
+  }catch(e){res=false;}
+  const ok=res===true||!!(res&&res.ok);
   if(ok){
     if(btn)btn.textContent="✅ Đã báo";
     const messText="🚩 Báo sai StudyHub\nMôn: "+(window.__shSubject||"")+" · Câu "+(i+1)
@@ -1008,12 +1009,21 @@ async function reportQ(i){
       +"\nEm đã chọn: "+reportAnsText(q,ans[i],false)
       +(String(note||"").trim()?"\nLời nhắn: "+String(note).trim():"")
       +"\nLink: "+location.href;
-    sheet('<h3>✅ Đã báo câu '+(i+1)+'</h3><p class="sm">Nhàn nhận trong web với email rồi.</p>',
-      [{label:"💬 Nhắn thêm qua Messenger",fn:()=>{
-          if(window.__shMessenger)window.__shMessenger(messText);
+    const mailLine=res&&res.owner?"Chủ web tự báo nên không gửi email."
+      :res&&res.emailOk?"Nhàn nhận qua Gmail rồi, không cần đang trong web."
+      :"Đã lưu trong web rồi. Gmail chưa nhận được, copy rồi nhắn Messenger cho chắc nha.";
+    sheet('<h3>✅ Đã báo câu '+(i+1)+'</h3><p class="sm">'+mailLine+'</p>',
+      [{label:"📋 Copy nội dung báo sai"},
+       {label:"💬 Nhắn qua Messenger",fn:()=>{
+          if(window.__shMessenger)window.__shMessenger();
           else window.open("https://m.me/thanh.nhan.405547","_blank");
         }},
        {label:"Đóng",cls:"soft"}]);
+    const copyBtn=$("sheetBody").querySelector("button");
+    if(copyBtn)copyBtn.onclick=async()=>{
+      if(window.__shCopy)await window.__shCopy(messText);
+      copyBtn.textContent="✅ Đã copy";
+    };
   }else{
     if(btn){btn.disabled=false;btn.textContent="🚩 Báo sai";}
     alert("Chưa gửi được báo cáo. Kiểm tra mạng, đăng nhập StudyHub rồi thử lại nha.");
@@ -1377,8 +1387,10 @@ bootPlayer();
     '<input id="shBlockedMsg" maxlength="500" placeholder="Gõ lời nhắn cho Nhàn..." style="flex:1;min-width:0;padding:13px 14px;border:0;border-radius:14px;font:inherit;font-size:14px;color:#111">' +
     '<button type="button" id="shBlockedSend" style="padding:13px 18px;border:0;border-radius:14px;background:#fff;color:#111827;font-weight:850;cursor:pointer">Gửi</button>' +
     '</div>' +
-    '<button type="button" id="shGuardMess" style="width:100%;padding:13px 18px;border:0;border-radius:14px;background:linear-gradient(90deg,#00b2ff,#006aff 55%,#a033ff);color:#fff;font:inherit;font-weight:850;cursor:pointer">💬 Nhắn qua Messenger</button>' +
-    '<div style="color:#8b94b8;font-size:11.5px;line-height:1.45">Bấm Messenger là copy sẵn lời nhắn, qua đó dán rồi gửi</div>' +
+    '<div style="display:flex;gap:8px">' +
+    '<button type="button" id="shGuardCopy" style="flex:1;padding:13px 10px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.08);color:#f4f6ff;font:inherit;font-weight:850;cursor:pointer">📋 Copy lời nhắn</button>' +
+    '<button type="button" id="shGuardMess" style="flex:1;padding:13px 10px;border:0;border-radius:14px;background:linear-gradient(90deg,#00b2ff,#006aff 55%,#a033ff);color:#fff;font:inherit;font-weight:850;cursor:pointer">💬 Messenger</button>' +
+    '</div>' +
     '</div>' +
     '<p id="shBlockedStatus" style="display:none;color:#aab3d6;font-size:12.5px;font-weight:700;margin:12px 0 0"></p>' +
     '</div>';
@@ -1395,19 +1407,22 @@ bootPlayer();
     }catch(e){}
     return Promise.resolve();
   }
-  window.__shMessenger = function(text){
+  window.__shCopy = function(text){
     var who = (typeof profile !== "undefined" && profile && profile.name)
       ? "Em là " + profile.name + " · Lớp " + (profile.className || "?") + "\n" : "";
-    var full = who + String(text || "");
-    return shCopyText(full).then(function(){ window.open(MESS_URL, "_blank"); });
+    return shCopyText(who + String(text || ""));
   };
-  document.getElementById("shGuardMess").onclick = function(){
+  window.__shMessenger = function(){ window.open(MESS_URL, "_blank"); };
+  document.getElementById("shGuardCopy").onclick = function(){
     var inp = document.getElementById("shBlockedMsg");
     var note = (inp.value || "").trim() || "Em bị khóa, mở cho em với ạ";
-    window.__shMessenger("⛔ Em bị khóa StudyHub\nLời nhắn: " + note);
+    window.__shCopy("⛔ Em bị khóa StudyHub\nLời nhắn: " + note);
     var st = document.getElementById("shBlockedStatus");
     st.style.display = "block";
-    st.textContent = "Đã copy lời nhắn, qua Messenger dán rồi gửi nha.";
+    st.textContent = "✅ Đã copy lời nhắn.";
+  };
+  document.getElementById("shGuardMess").onclick = function(){
+    window.__shMessenger();
   };
   document.getElementById("shBlockedSend").onclick = async function(){
     var inp = document.getElementById("shBlockedMsg"), btn = this, st = document.getElementById("shBlockedStatus");
@@ -1422,7 +1437,7 @@ bootPlayer();
     }catch(e){ ok = false; }
     st.style.display = "block";
     if (ok){
-      inp.value = ""; st.textContent = "✅ Đã gửi rồi, đợi xíu nha.";
+      inp.value = ""; st.textContent = ok.owner ? "✅ Đã lưu rồi." : ok.emailOk ? "✅ Đã gửi về Gmail của Nhàn rồi." : "✅ Đã lưu trong web rồi.";
       btn.textContent = "Đã gửi ✅";
     }else{
       st.textContent = "Chưa gửi được, kiểm tra mạng rồi thử lại nha.";
@@ -1477,7 +1492,7 @@ bootPlayer();
     if (!data || (data.type !== "report_question" && data.type !== "blocked_message")) return Promise.resolve(false);
     if (email === OWNER_EMAIL) return Promise.resolve(false);
     try{
-      var lastKey = "studyhub-owner-email-notify-" + data.type;
+      var lastKey = "studyhub-owner-email-notify-" + data.type + (data.questionNo ? "-" + (data.subject || "") + "-" + (data.title || "") + "-" + data.questionNo : "");
       var lastAt = Number(localStorage.getItem(lastKey) || 0);
       if (Date.now() - lastAt < 45000) return Promise.resolve(false);
       localStorage.setItem(lastKey, String(Date.now()));
@@ -1599,7 +1614,7 @@ bootPlayer();
         name: (profile && profile.name) || email.split("@")[0],
         className: (profile && profile.className) || "?",
         email: email
-      }, hist)).then(function(){return notifyOwnerByEmail(hist).then(function(){return true;});}).catch(function(){return false;});
+      }, hist)).then(function(){return notifyOwnerByEmail(hist).then(function(mailOk){return {ok:true,emailOk:!!mailOk,owner:email===OWNER_EMAIL};});}).catch(function(){return false;});
     }catch(e){return Promise.resolve(false);}
   };
 

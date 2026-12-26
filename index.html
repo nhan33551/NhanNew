@@ -820,7 +820,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     if(!force&&fbUser&&(fbUser.email||'').toLowerCase()===OWNER_EMAIL)return Promise.resolve({ok:false,message:''});
     if(!force){
       try{
-        const lastKey='studyhub-owner-email-notify-'+data.type;
+        const lastKey='studyhub-owner-email-notify-'+data.type+(data.questionNo?'-'+(data.subject||'')+'-'+(data.title||'')+'-'+data.questionNo:'');
         const lastAt=Number(localStorage.getItem(lastKey)||0);
         if(Date.now()-lastAt<45000)return Promise.resolve({ok:false,message:'cooldown'});
         localStorage.setItem(lastKey,String(Date.now()));
@@ -856,22 +856,20 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
 
   const MESS_URL='https://m.me/thanh.nhan.405547';
-  function openOwnerMessenger(text){
+  function copyOwnerText(text){
     const who=(fbProfile&&fbProfile.name)?('Em là '+fbProfile.name+' · Lớp '+(fbProfile.className||'?')+'\n'):'';
     const full=who+String(text||'');
-    const done=()=>window.open(MESS_URL,'_blank');
     if(navigator.clipboard&&navigator.clipboard.writeText)
-      navigator.clipboard.writeText(full).then(done).catch(done);
-    else{
-      try{
-        const ta=document.createElement('textarea');
-        ta.value=full;ta.style.position='fixed';ta.style.opacity='0';
-        document.body.appendChild(ta);ta.select();
-        document.execCommand('copy');ta.remove();
-      }catch(e){}
-      done();
-    }
+      return navigator.clipboard.writeText(full).catch(()=>{});
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=full;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      document.execCommand('copy');ta.remove();
+    }catch(e){}
+    return Promise.resolve();
   }
+  function openOwnerMessenger(){window.open(MESS_URL,'_blank');}
   const banner=document.createElement('div');
   banner.id='fbBlockedBanner';
   banner.innerHTML='<div style="display:flex;gap:12px;align-items:center">'
@@ -882,16 +880,19 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     +'<input id="fbBlockedMsg" maxlength="500" placeholder="Gõ lời nhắn cho Nhàn..." style="flex:1;min-width:0;padding:13px 14px;border:0;border-radius:14px;font:inherit;font-size:14px;color:#111">'
     +'<button type="button" id="fbBlockedSend" style="padding:13px 18px;border:0;border-radius:14px;background:#fff;color:#111827;font-weight:850;cursor:pointer">Gửi</button>'
     +'</div>'
-    +'<button type="button" id="fbBlockedMess" style="width:100%;margin-top:10px;padding:13px 18px;border:0;border-radius:14px;background:linear-gradient(90deg,#00b2ff,#006aff 55%,#a033ff);color:#fff;font:inherit;font-weight:850;cursor:pointer">💬 Nhắn qua Messenger</button>'
-    +'<div style="color:#8b94b8;font-size:11.5px;text-align:center;margin-top:8px">Bấm Messenger là copy sẵn lời nhắn, qua đó dán rồi gửi</div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px">'
+    +'<button type="button" id="fbBlockedCopy" style="flex:1;padding:13px 10px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.08);color:#f4f6ff;font:inherit;font-weight:850;cursor:pointer">📋 Copy lời nhắn</button>'
+    +'<button type="button" id="fbBlockedMess" style="flex:1;padding:13px 10px;border:0;border-radius:14px;background:linear-gradient(90deg,#00b2ff,#006aff 55%,#a033ff);color:#fff;font:inherit;font-weight:850;cursor:pointer">💬 Messenger</button>'
+    +'</div>'
     +'<div id="fbBlockedStatus" style="margin-top:8px;font-size:12.5px;font-weight:700;text-align:center;color:#aab3d6"></div>';
   document.body.appendChild(banner);
-  document.getElementById('fbBlockedMess').onclick=()=>{
+  document.getElementById('fbBlockedCopy').onclick=()=>{
     const inp=document.getElementById('fbBlockedMsg');
     const note=(inp.value||'').trim()||'Em bị khóa, mở cho em với ạ';
-    openOwnerMessenger('⛔ Em bị khóa StudyHub\nLời nhắn: '+note);
-    document.getElementById('fbBlockedStatus').textContent='Đã copy lời nhắn, qua Messenger dán rồi gửi nha.';
+    copyOwnerText('⛔ Em bị khóa StudyHub\nLời nhắn: '+note);
+    document.getElementById('fbBlockedStatus').textContent='✅ Đã copy lời nhắn.';
   };
+  document.getElementById('fbBlockedMess').onclick=()=>{openOwnerMessenger();};
   document.getElementById('fbBlockedSend').onclick=async()=>{
     const inp=document.getElementById('fbBlockedMsg'),btn=document.getElementById('fbBlockedSend'),st=document.getElementById('fbBlockedStatus');
     if(!fbUser){st.textContent='Đăng nhập rồi mới gửi được nha.';return;}
@@ -903,8 +904,8 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         name:(fbProfile&&fbProfile.name)||(fbUser.email||'').split('@')[0],
         className:(fbProfile&&fbProfile.className)||'?',email:(fbUser.email||'').toLowerCase()
       });
-      await notifyOwnerByEmail({type:'blocked_message',subject:'Trang chủ',title:'Trang chủ StudyHub',note:note.slice(0,500),url:'index.html'});
-      inp.value='';st.textContent='✅ Đã gửi rồi, đợi xíu nha.';
+      const mail=await notifyOwnerByEmail({type:'blocked_message',subject:'Trang chủ',title:'Trang chủ StudyHub',note:note.slice(0,500),url:'index.html'});
+      inp.value='';st.textContent=mail.ok?'✅ Đã gửi về Gmail của Nhàn rồi.':'✅ Đã lưu trong web rồi.';
       btn.textContent='Đã gửi ✅';
     }catch(e){
       st.textContent='Chưa gửi được, kiểm tra mạng rồi thử lại nha.';
