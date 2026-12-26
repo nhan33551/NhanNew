@@ -603,6 +603,25 @@ header.wrap{gap:10px;padding:18px 0 10px}
 .guest-lock-card{display:grid;gap:8px;justify-items:center;text-align:center;padding:18px 20px;border-radius:18px;max-width:340px}
 .guest-lock-card span{font-size:12.5px;color:var(--muted);line-height:1.55}
 </style>
+<style>
+/* admin tabs */
+.admin-tabs{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:6;display:flex;gap:4px;padding:5px;border-radius:18px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tabs button{flex:1 0 auto;border:0;background:transparent;border-radius:13px;padding:9px 12px;font-size:13px;font-weight:800;white-space:nowrap;color:inherit;cursor:pointer}
+.admin-tabs button.on{background:linear-gradient(90deg,var(--a,#7c5cff),#2563eb);color:#fff}
+.admin-badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;vertical-align:1px}
+.admin-scroll{max-height:430px;overflow-y:auto;padding-right:2px}
+.report-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:10px}
+.report-tools .field{min-width:0}
+@media(max-width:560px){.report-tools{grid-template-columns:minmax(0,1fr) auto}.report-tools #reportSeenAll{grid-column:1/-1}}
+.rep-card{padding:10px 12px;border-radius:14px;border:1px solid var(--line,rgba(127,127,127,.25))}
+.rep-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12.5px}
+.rep-q{margin-top:6px;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rep-card details{margin-top:6px;font-size:12.5px;line-height:1.55}
+.rep-card summary{cursor:pointer;font-weight:800;color:var(--a,#7c5cff)}
+.rep-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rep-btns .btn{padding:5px 12px;font-size:12.5px}
+</style>
 </head>
 <body><div class="bg"></div>
 <header class="wrap"><div class="brand"><div class="logo">🎓</div><div class="brand-text"><strong>StudyHub</strong> <small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="shareBtn" aria-label="Chia sẻ StudyHub" title="Chia sẻ StudyHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 4.6 20.4 11l-7.2 6.4v-3.7c-4.9 0-7.9 1.7-10.1 5.2-.5-6.3 2.6-10.3 10.1-10.6V4.6Z"/></svg></button><button class="btn icon" id="theme" aria-label="Đổi giao diện" title="Đổi giao diện">◐</button><button class="btn" id="account" aria-label="Đăng nhập / Đăng ký" title="Đăng nhập / Đăng ký">👤 <span class="label">Đăng nhập</span></button></div></header>
@@ -2206,6 +2225,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     initAiPanel();initHtmlQuizUpload();bindOwnerTools();bindDocPublish();
     if($('ownerLogout'))$('ownerLogout').onclick=()=>{go('home');setOwnerDock();};
     if(window.__shInitQuizImport)window.__shInitQuizImport();
+    if(window.__shInitAdminTabs)window.__shInitAdminTabs();
     renderOwnerDocs();renderOwnerQuizzes();renderReports();renderOwner();
   }
   function ensureAdminUi(){
@@ -2807,6 +2827,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   function openPerson(uid){
     const panel=$('personDetail');
     if(!panel)return;
+    if(window.__shAdminGo)window.__shAdminGo('students');
     detailUid=uid;
     const p=profilesData[uid]||{}, pr=presenceData[uid]||{};
     const name=pr.name||p.name||'Chưa có tên';
@@ -2911,41 +2932,67 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     knownReportIds=ids;
     const open=rows.filter(r=>!seen.has(r.uid+'/'+r.id));
     const cnt=$('reportCount');if(cnt)cnt.textContent=open.length?'('+open.length+' chưa xem)':'';
+    const tabBadge=$('adminReportBadge');
+    if(tabBadge){tabBadge.textContent=open.length;tabBadge.style.display=open.length?'inline-block':'none';}
     const dock=$('ownerDockBtn');
     if(dock&&isOwner())dock.innerHTML='<span class="dock-ic">📝</span><span class="dock-label">Quản trị</span>'+(open.length?'<span class="dock-badge">🚩'+open.length+'</span>':'');
+    window.__shOpenReportIds=open.map(r=>r.uid+'/'+r.id);
+    const searchEl=$('reportSearch'),filterEl=$('reportFilter'),seenAllEl=$('reportSeenAll');
+    if(searchEl&&!searchEl.dataset.bound){searchEl.dataset.bound='1';searchEl.addEventListener('input',()=>{window.__shReportLimit=10;renderReports();});}
+    if(filterEl&&!filterEl.dataset.bound){filterEl.dataset.bound='1';filterEl.addEventListener('change',()=>{window.__shReportLimit=10;renderReports();});}
+    if(seenAllEl&&!seenAllEl.dataset.bound){seenAllEl.dataset.bound='1';seenAllEl.onclick=()=>{
+      const s=reportSeenList().concat(window.__shOpenReportIds||[]);
+      localStorage.setItem('studyhub-report-seen',JSON.stringify(s.slice(-500)));
+      renderReports();toast('✅ Đã đánh dấu xem tất cả');
+    };}
     if(!open.length){
-      box.innerHTML='<div style="font-size:13.5px;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.10)">🎉 Không có báo sai nào chưa xem. Có bạn báo sai hoặc nhắn lúc bị chặn là nó nhảy vô đây liền.</div>';
+      box.innerHTML='<div style="font-size:13.5px;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.10)">🎉 Không có báo sai nào chưa xem.</div>';
       return;
     }
-    box.innerHTML=open.slice(0,30).map(r=>{
+    const q=((searchEl&&searchEl.value)||'').trim().toLowerCase();
+    const f=(filterEl&&filterEl.value)||'all';
+    const filtered=open.filter(r=>{
+      if(f!=='all'&&r.ev.type!==f)return false;
+      if(!q)return true;
+      const ev=r.ev;
+      return [ev.name,ev.subject,ev.title,ev.question,ev.note,ev.className].join(' ').toLowerCase().includes(q);
+    });
+    if(!filtered.length){
+      box.innerHTML='<div class="muted" style="font-size:13px;padding:10px 12px">Không có mục nào khớp bộ lọc. Còn '+open.length+' mục chưa xem.</div>';
+      return;
+    }
+    const limit=window.__shReportLimit||10;
+    box.innerHTML=filtered.slice(0,limit).map(r=>{
       const ev=r.ev;
       const blocked=ev.type==='blocked_message';
-      const badge=blocked
-        ?'<div style="flex:0 0 auto;width:64px;padding:9px 0;border-radius:16px;text-align:center;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff"><div style="font-size:22px;line-height:1">⛔</div><div style="font-size:10px;font-weight:900;letter-spacing:1px;margin-top:3px">BỊ CHẶN</div></div>'
-        :'<div style="flex:0 0 auto;width:64px;padding:8px 0;border-radius:16px;text-align:center;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff"><div style="font-size:10px;font-weight:900;letter-spacing:2px">CÂU</div><div style="font-size:27px;font-weight:900;line-height:1.05">'+esc(ev.questionNo||'?')+'</div>'+(ev.originalNo&&String(ev.originalNo)!==String(ev.questionNo)?'<div style="font-size:10px;font-weight:800;opacity:.9">gốc '+esc(ev.originalNo)+'</div>':'')+'</div>';
-      return '<div class="glass" style="padding:14px;border-radius:18px;border:1px solid '+(blocked?'rgba(245,158,11,.45)':'rgba(244,63,94,.45)')+';background:linear-gradient(135deg,'+(blocked?'rgba(245,158,11,.12)':'rgba(244,63,94,.12)')+',rgba(59,130,246,.07))">'
-      +'<div style="display:flex;gap:12px;align-items:flex-start">'+badge
-      +'<div style="flex:1;min-width:0">'
-      +'<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="padding:4px 11px;border-radius:999px;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;font-size:12.5px;font-weight:900">📚 '+esc(canonSubject(ev.subject||'')||'Chưa rõ môn')+'</span>'
-      +(blocked?'<span style="font-size:12.5px;font-weight:900">Lời nhắn khi bị chặn</span>':'')
+      const detail=[
+        ev.correctAnswer?'<div>✅ Web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b></div>':'',
+        ev.selectedAnswer?'<div>❌ Bạn đó đã chọn: '+esc(ev.selectedAnswer)+'</div>':'',
+        ev.note?'<div>💬 '+esc(ev.note)+'</div>':''
+      ].join('');
+      return '<div class="glass rep-card">'
+      +'<div class="rep-head"><b>'+(blocked?'⛔ Bị chặn':'🚩 Câu '+esc(ev.questionNo||'?'))+'</b>'
+      +'<span>'+esc(canonSubject(ev.subject||'')||'Chưa rõ môn')+'</span>'
+      +'<span class="muted">👤 '+esc(ev.name||'')+' · Lớp '+esc(ev.className||'?')+'</span>'
       +'<span class="muted" style="margin-left:auto;font-size:11px;white-space:nowrap">'+esc(fmtDateTime(ev.at))+'</span></div>'
-      +(ev.title?'<div style="font-size:15.5px;font-weight:900;line-height:1.35;margin-top:7px">📝 '+esc(ev.title)+'</div>':'')
-      +'<div class="muted" style="font-size:12.5px;margin-top:3px">👤 '+esc(ev.name||'')+' · Lớp '+esc(ev.className||'?')+'</div>'
-      +'</div></div>'
-      +(ev.question?'<div style="margin-top:11px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12);font-size:13.5px;line-height:1.55">❓ '+esc(ev.question)+'</div>':'')
-      +(ev.correctAnswer?'<div style="margin-top:7px;padding:8px 11px;border-radius:11px;background:rgba(34,197,94,.14);font-size:12.5px;line-height:1.5">✅ Web đang để đúng: <b>'+esc(ev.correctAnswer)+'</b></div>':'')
-      +(ev.selectedAnswer?'<div style="margin-top:6px;padding:8px 11px;border-radius:11px;background:rgba(244,63,94,.13);font-size:12.5px;line-height:1.5">❌ Bạn đó đã chọn: '+esc(ev.selectedAnswer)+'</div>':'')
-      +(ev.note?'<div style="margin-top:8px;padding:9px 12px;border-radius:11px;background:rgba(245,158,11,.16);border-left:4px solid #f59e0b;font-size:13.5px;font-weight:700;line-height:1.5">💬 '+esc(ev.note)+'</div>':'')
-      +'<div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap"><button type="button" class="btn" data-report-seen="'+r.uid+'/'+r.id+'" style="padding:6px 14px">✅ Đã xem</button>'
-      +(!blocked&&ev.url?'<a class="btn" href="'+esc(ev.url)+'" target="_blank" rel="noopener" style="padding:6px 14px;text-decoration:none">📂 Mở bài</a>':'')
-      +'<button type="button" class="btn" data-report-person="'+r.uid+'" style="padding:6px 14px">👤 Xem bạn này</button></div></div>';
-    }).join('');
+      +(ev.title?'<div style="font-size:13px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 '+esc(ev.title)+'</div>':'')
+      +(ev.question?'<div class="rep-q">❓ '+esc(ev.question)+'</div>':'')
+      +(detail?'<details><summary>Xem chi tiết</summary>'+detail+'</details>':'')
+      +'<div class="rep-btns"><button type="button" class="btn" data-report-seen="'+r.uid+'/'+r.id+'">✅ Đã xem</button>'
+      +(!blocked&&ev.url?'<a class="btn" href="'+esc(ev.url)+'" target="_blank" rel="noopener" style="text-decoration:none">📂 Mở bài</a>':'')
+      +'<button type="button" class="btn" data-report-person="'+r.uid+'">👤 Xem bạn này</button></div></div>';
+    }).join('')
+    +(filtered.length>limit
+      ?'<button type="button" class="btn" id="reportMore" style="width:100%">Xem thêm '+(filtered.length-limit)+' mục nữa</button>'
+      :'');
     box.querySelectorAll('[data-report-seen]').forEach(b=>b.onclick=()=>{
       const s=reportSeenList();s.push(b.dataset.reportSeen);
       localStorage.setItem('studyhub-report-seen',JSON.stringify(s.slice(-500)));
       renderReports();
     });
     box.querySelectorAll('[data-report-person]').forEach(b=>b.onclick=()=>openPerson(b.dataset.reportPerson));
+    const more=$('reportMore');
+    if(more)more.onclick=()=>{window.__shReportLimit=(window.__shReportLimit||10)+10;renderReports();};
   }
   function startOwnerListeners(force){
     if(!isOwner())return;
@@ -4166,6 +4213,28 @@ function renderOwnerQuizzes(){
     syncGuest();setInterval(syncGuest,1200);
   }
 
+  /* Tab khu quản trị */
+  window.__shAdminGo=function(tab){
+    document.querySelectorAll('#ownerView [data-admin-tab]').forEach(function(el){
+      if(el.id==='personDetail'){el.style.display=(tab==='students'&&el.innerHTML.trim())?'block':'none';return;}
+      el.style.display=el.dataset.adminTab===tab?'':'none';
+    });
+    document.querySelectorAll('#adminTabs [data-admin-go]').forEach(function(b){
+      b.classList.toggle('on',b.dataset.adminGo===tab);
+    });
+    try{localStorage.setItem('studyhub-admin-tab',tab);}catch(e){}
+  };
+  window.__shInitAdminTabs=function(){
+    var bar=document.getElementById('adminTabs');
+    if(!bar||bar.dataset.ready)return;
+    bar.dataset.ready='1';
+    bar.querySelectorAll('[data-admin-go]').forEach(function(b){
+      b.addEventListener('click',function(){window.__shAdminGo(b.dataset.adminGo);});
+    });
+    var saved='post';
+    try{saved=localStorage.getItem('studyhub-admin-tab')||'post';}catch(e){}
+    window.__shAdminGo(['post','reports','students','ai'].indexOf(saved)>=0?saved:'post');
+  };
   function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function loadScript(src){
     return new Promise(function(resolve,reject){
