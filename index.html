@@ -569,6 +569,23 @@ header.wrap{gap:10px;padding:18px 0 10px}
   .toast.success{background:linear-gradient(135deg,#065f46,#059669)}
   .toast.error{background:linear-gradient(135deg,#7f1d1d,#dc2626)}
 </style>
+<style id="lb-score-clear-fix">
+#leaderboardList .rank-name-line{padding-right:80px}
+#leaderboardList .boss .rank-name-line{padding-right:72px}
+#leaderboardList .lb-title-chips{padding-right:80px;box-sizing:border-box}
+#leaderboardList .boss .lb-title-chips{padding-right:72px}
+#leaderboardList .rank-info>.title-chips{max-width:calc(100% - 80px);box-sizing:border-box}
+#leaderboardList .boss .rank-info>.title-chips{max-width:calc(100% - 72px)}
+@media(max-width:500px){
+#leaderboardList .rank-name-line{padding-right:76px}
+#leaderboardList .boss .rank-name-line{padding-right:68px}
+#leaderboardList .lb-title-chips{padding-right:76px}
+#leaderboardList .boss .lb-title-chips{padding-right:68px}
+#leaderboardList .rank-info>.title-chips{max-width:calc(100% - 76px)}
+#leaderboardList .boss .rank-info>.title-chips{max-width:calc(100% - 68px)}
+}
+</style>
+
 </head>
 <body><div class="bg"></div>
 <header class="wrap"><div class="brand"><div class="logo">🎓</div><div class="brand-text"><strong>StudyHub</strong><small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="shareBtn" aria-label="Chia sẻ StudyHub" title="Chia sẻ StudyHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 4.6 20.4 11l-7.2 6.4v-3.7c-4.9 0-7.9 1.7-10.1 5.2-.5-6.3 2.6-10.3 10.1-10.6V4.6Z"/></svg></button><button class="btn icon" id="theme" aria-label="Đổi giao diện" title="Đổi giao diện">◐</button><button class="btn" id="account" aria-label="Đăng nhập / Đăng ký" title="Đăng nhập / Đăng ký">👤 <span class="label">Đăng nhập</span></button></div></header>
@@ -621,7 +638,7 @@ header.wrap{gap:10px;padding:18px 0 10px}
  <div class="section-head"><div><h2>Chọn mục ôn tập</h2><p>Bấm vô mục, trong đó có từng môn</p></div></div>
  <div id="homeCats" style="display:grid;gap:12px"></div>
 </section>
-<section class="view" id="libraryView"><div class="section-head"><div><div class="eyebrow">BÀI ÔN TẬP</div><h2>Bài ôn tập</h2><p>Tìm kiếm bài ôn theo nhu cầu</p></div></div><div class="toolbar glass"><input class="field" id="query" placeholder="Tìm tên bài, môn học..."></div><div class="filters" id="catFilters"></div><div id="libraryDocs"></div></section>
+<section class="view" id="libraryView"><div class="section-head"><div><div class="eyebrow">BÀI ÔN TẬP</div><h2>Bài ôn tập</h2><p>Tìm kiếm bài ôn theo nhu cầu</p></div></div><div id="subjects" class="subjects" style="margin-bottom:12px"></div><div class="toolbar glass"><input class="field" id="query" placeholder="Tìm tên bài, môn học..."></div><div class="filters" id="catFilters"></div><div id="libraryDocs"></div></section>
 <section class="view" id="studyView"><div class="section-head"><div><div class="eyebrow">MY LEARNING</div><h2>Không gian học tập</h2><p>Theo dõi mục tiêu và duy trì thói quen học tập</p></div></div><div class="personal-grid"><div class="panel glass"><b>🎯 Mục tiêu hôm nay</b><p class="muted" style="font-size:12px">Hoàn thành 2 đề hoặc tài liệu</p><div style="display:flex;justify-content:space-between;margin-top:14px"><strong id="goalValue">0 / 2</strong><button class="link" id="editGoal">Chỉnh sửa</button></div><div class="progressbar"><i id="goalBar"></i></div></div><div class="panel glass"><b>⏱ Pomodoro</b><div style="font-size:34px;font-weight:800;margin:8px 0" id="clock">25:00</div><button class="btn primary" id="pomo">Bắt đầu tập trung</button><button class="btn" id="resetPomo">Đặt lại</button></div><div class="panel glass"><b>📈 Tiến độ học tập</b><div style="display:flex;gap:22px;margin-top:14px"><div><strong id="completed">0</strong><div class="muted" style="font-size:11px">Đã hoàn thành</div></div><div><strong id="minutes">0p</strong><div class="muted" style="font-size:11px">Thời gian học</div></div><div><strong id="streak">0</strong><div class="muted" style="font-size:11px">Ngày liên tiếp</div></div></div></div><div class="panel glass"><b>⭐ Tài liệu yêu thích</b><p class="muted" style="font-size:12px">Lưu lại nội dung muốn học sau.</p><div id="favorites" class="muted" style="font-size:12px;margin-top:10px">Chưa có tài liệu yêu thích.</div></div></div><div class="notice" id="accountNotice">Chưa đăng nhập vẫn xem đề được, làm bài mới cần tài khoản.</div></section>
 <section class="view" id="ownerView">
 <div class="section-head"><div><div class="eyebrow">ĐỀ CƯƠNG</div><h2>Cập nhật đề cương</h2><p>🔒 Chỉ tài khoản chủ web mới thấy khu này. Bấm vô avatar của ai là xem tất tần tật của người đó.</p></div>
@@ -743,24 +760,26 @@ let currentUser=localStorage.getItem('studyhub-current-user')||'';
 let authMode='login';
 const readUsers=()=>{try{return JSON.parse(localStorage.getItem('studyhub-demo-users')||'{}')}catch{return {}}};
 async function digestPassword(value){if(!crypto?.subtle)throw new Error('Trình duyệt không hỗ trợ mã hóa cần thiết. Hãy mở bằng Chrome mới nhất.');const data=new TextEncoder().encode(value);const hash=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function userKey(){return currentUser?'studyhub-userdata-'+currentUser:null}
-function saveUserData(){if(!currentUser)return;localStorage.setItem(userKey(),JSON.stringify({favs:[...favs],completed,minutes,goal}))}
-function loadUserData(){if(!currentUser)return;try{const d=JSON.parse(localStorage.getItem(userKey())||'{}');favs=new Set(d.favs||[]);completed=d.completed||0;minutes=d.minutes||0;goal=d.goal||2}catch{}}
+function userKey(){return currentUser?'studyhub-userdata-'+currentUser:'studyhub-userdata-guest'}
+function favKey(d){return d._id?'id:'+d._id:((d.url||'')+'|'+(d.subject||'')+'|'+(d.cat||'')+'|'+d.title)}
+function isFav(d){return favs.has(favKey(d))||favs.has(d.title)}
+function saveUserData(){localStorage.setItem(userKey(),JSON.stringify({favs:[...favs],completed,minutes,goal}))}
+function loadUserData(){try{const d=JSON.parse(localStorage.getItem(userKey())||'{}');favs=new Set(d.favs||[]);completed=d.completed||0;minutes=d.minutes||0;goal=d.goal||2}catch{}}
 /* updateAccountButton defined in presence block */
 function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('authTitle').textContent=signup?'Tạo tài khoản':'Đăng nhập';$('authSubtitle').textContent=signup?'Tạo tài khoản để làm bài và lưu tiến trình. Xem đề thì bấm Bỏ qua.':'Đăng nhập để làm bài và lưu tiến trình. Chưa muốn thì bấm Bỏ qua xem đề trước.';$('authNameRow').style.display=signup?'grid':'none';$('authSubmit').textContent=signup?'Đăng ký':'Đăng nhập';$('authSwitch').textContent=signup?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký';$('logoutBtn').style.display=currentUser?'block':'none';$('authNotice').textContent='Mỗi bạn dùng một tài khoản riêng nha.'}
 
 function fileIcon(t){return ({HTML:'🌐',PDF:'📕',Word:'📘',PowerPoint:'📊','Hình ảnh':'🖼️','Tài liệu':'📚'})[t]||'📄'}
-function renderSubjects(){if(!$('subjects'))return;$('subjects').innerHTML=subjects.map(([i,n])=>`<div class="subject glass" data-sub="${n}"><span class="emoji">${i}</span><b>${n}</b><small>Khối 10 · 11 · 12</small></div>`).join('');$('subjects').querySelectorAll('[data-sub]').forEach(x=>x.onclick=()=>{activeSubject=x.dataset.sub;go('library');renderLibrary()})}
+function renderSubjects(){if(!$('subjects'))return;const all=[['📚','Tất cả'],...subjects];$('subjects').innerHTML=all.map(([i,n])=>`<div class="subject glass" data-sub="${n}" style="${activeSubject===n?'outline:2px solid #7c3aed;outline-offset:-2px':''}"><span class="emoji">${i}</span><b>${n}</b><small>${n==='Tất cả'?'Mọi môn học':'Khối 10 · 11 · 12'}</small></div>`).join('');$('subjects').querySelectorAll('[data-sub]').forEach(x=>x.onclick=()=>{activeSubject=x.dataset.sub;renderSubjects();renderLibrary()})}
 function fmtDT(ts){if(!ts)return '';let d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' · '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
 function newestDoc(){let best=null;docs.forEach(d=>{if(d.updatedAt&&(!best||d.updatedAt>best.updatedAt))best=d});return best}
 function isNewDoc(d){let n=newestDoc();return !!(n&&d.updatedAt&&d.updatedAt===n.updatedAt)}
 function newBadge(){return '<span style="background:#ef4444;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;letter-spacing:.04em">NEW</span>'}
-function card(d,i){return `<article class="doc glass" data-open="${i}" style="cursor:pointer"><div class="doc-top"><div class="fileicon">${esc(d.icon||fileIcon(d.type))}</div><span style="display:flex;gap:6px;align-items:center">${isNewDoc(d)?newBadge():''}<span class="tag">${esc(d.cat||'KTCK')}</span></span></div><h3>${esc(d.title)}</h3><p>${esc(d.subject)} · ${esc(d.grade)}${d.updatedAt?'<br>Cập nhật: '+fmtDT(d.updatedAt):''}</p><div class="doc-foot"><span>${esc(d.meta||'Tài liệu học tập')}</span><button class="star ${favs.has(d.title)?'on':''}" data-fav="${i}">${favs.has(d.title)?'★':'☆'}</button></div></article>`}
-function bindStars(root){root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();let d=docs[+b.dataset.fav];favs.has(d.title)?favs.delete(d.title):favs.add(d.title);saveUserData();renderAll();toast('Đã cập nhật yêu thích')});root.querySelectorAll('[data-open]').forEach(c=>c.onclick=async()=>{let d=docs[+c.dataset.open];if(!d)return;let logged=currentUser||(typeof fbUser!=='undefined'&&fbUser);if(!logged){toast('Đăng nhập rồi mới làm bài được nha');$('account').click();return}let url=d.url;if((!url||url==='#')&&d._custom&&d._id&&typeof fbDb!=='undefined'){try{const snap=await fbDb.ref('docs/'+d._id).once('value');url=(snap.val()||{}).url||'';if(url)d.url=url;}catch(e){}}if(url&&url!=='#')window.open(/^https?:\/\//.test(url)?url:url.split('?').map((p,i)=>i?p:p.split('/').map(encodeURIComponent).join('/')).join('?'),'_blank');else toast('Bài này chưa gắn file làm bài trắc nghiệm')})}
+function card(d,i){return `<article class="doc glass" data-open="${i}" style="cursor:pointer"><div class="doc-top"><div class="fileicon">${esc(d.icon||fileIcon(d.type))}</div><span style="display:flex;gap:6px;align-items:center">${isNewDoc(d)?newBadge():''}<span class="tag">${esc(d.cat||'KTCK')}</span></span></div><h3>${esc(d.title)}</h3><p>${esc(d.subject)} · ${esc(d.grade)}${d.updatedAt?'<br>Cập nhật: '+fmtDT(d.updatedAt):''}</p><div class="doc-foot"><span>${esc(d.meta||'Tài liệu học tập')}</span><button class="star ${isFav(d)?'on':''}" data-fav="${i}">${isFav(d)?'★':'☆'}</button></div></article>`}
+function bindStars(root){root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();let d=docs[+b.dataset.fav];if(isFav(d)){favs.delete(favKey(d));favs.delete(d.title)}else favs.add(favKey(d));saveUserData();renderAll();toast('Đã cập nhật yêu thích')});root.querySelectorAll('[data-open]').forEach(c=>c.onclick=async()=>{let d=docs[+c.dataset.open];if(!d)return;let logged=currentUser||window.__shFbUser;if(!logged){toast('Đăng nhập rồi mới làm bài được nha');$('account').click();return}let url=d.url;if((!url||url==='#')&&d._custom&&d._id&&window.__shFbDb){try{const snap=await window.__shFbDb.ref('docs/'+d._id).once('value');url=(snap.val()||{}).url||'';if(url)d.url=url;}catch(e){}}if(url&&url!=='#')window.open(/^https?:\/\//.test(url)?url:url.split('?').map((p,i)=>i?p:p.split('/').map(encodeURIComponent).join('/')).join('?'),'_blank');else toast('Bài này chưa gắn file làm bài trắc nghiệm')})}
 function renderHomeCats(){let newest=newestDoc();$('homeCats').innerHTML=cats.map(([c,label])=>{let sub=docs.filter(d=>(d.cat||'KTCK')===c);let isNew=newest&&(newest.cat||'KTCK')===c;let subjIn=[...new Set(sub.map(d=>d.subject))];return `<div class="panel glass" data-catgo="${c}" style="cursor:pointer;padding:18px"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:22px;letter-spacing:.02em">${c}</b>${isNew?newBadge():''}<span class="muted" style="font-size:12px">${label} · ${sub.length} bài</span><span style="margin-left:auto;font-weight:800;color:var(--a)">Vào mục →</span></div>${isNew?`<div style="margin-top:8px;font-size:13px">🆕 Mới nhất: <b>${esc(newest.subject)}</b> · ${esc(newest.title)}<br><span class="muted" style="font-size:12px">Cập nhật ${fmtDT(newest.updatedAt)}</span></div>`:''}<div class="muted" style="margin-top:8px;font-size:12px">${subjIn.length?'Môn trong mục: '+subjIn.map(esc).join(' · '):'Chưa có bài mục này'}</div></div>`}).join('');$('homeCats').querySelectorAll('[data-catgo]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.catgo;activeSubject='Tất cả';go('library');renderLibrary()})}
 function renderFilters(){}
 function renderCatFilters(){$('catFilters').innerHTML=['Tất cả',...cats.map(c=>c[0])].map(c=>`<button class="${c===activeCat?'active':''}" data-cat="${c}">${c==='Tất cả'?'Tất cả mục':c}</button>`).join('');$('catFilters').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;renderLibrary()})}
-function renderLibrary(){renderCatFilters();let q=($('query').value||'').toLowerCase();let arr=docs.map((d,i)=>({...d,_i:i})).filter(d=>(d.title+' '+d.subject+' '+(d.meta||'')+' '+(d.cat||'KTCK')).toLowerCase().includes(q));let newest=newestDoc();$('libraryDocs').innerHTML=cats.filter(([c])=>activeCat==='Tất cả'||activeCat===c).map(([c,label])=>{let sub=arr.filter(d=>(d.cat||'KTCK')===c);let isNew=newest&&(newest.cat||'KTCK')===c;let groups=subjects.map(([icon,name])=>{let sd=sub.filter(d=>d.subject===name);if(!sd.length)return '';return `<div style="margin:12px 0 4px"><b>${icon} ${name}</b> <span class="muted" style="font-size:12px">· ${sd.length} bài</span></div><div class="docs">${sd.map(d=>card(d,d._i)).join('')}</div>`}).join('');let other=sub.filter(d=>!subjects.some(x=>x[1]===d.subject));if(other.length)groups+=`<div class="docs" style="margin-top:12px">${other.map(d=>card(d,d._i)).join('')}</div>`;return `<div class="catsec"><div class="cathead"><b>${c}</b>${isNew?newBadge():''}<span>${label} · ${sub.length} bài</span></div>${isNew?`<div class="muted" style="font-size:12px;margin:-4px 2px 6px">🆕 Mới nhất: <b>${esc(newest.subject)}</b> · Cập nhật ${fmtDT(newest.updatedAt)}</div>`:''}${sub.length?groups:'<div class="empty catempty">Chưa có bài mục này</div>'}</div>`}).join('');bindStars($('libraryDocs'))}
+function renderLibrary(){renderCatFilters();let q=($('query').value||'').toLowerCase();let arr=docs.map((d,i)=>({...d,_i:i})).filter(d=>(activeSubject==='Tất cả'||d.subject===activeSubject)&&(d.title+' '+d.subject+' '+(d.meta||'')+' '+(d.cat||'KTCK')).toLowerCase().includes(q));let newest=newestDoc();$('libraryDocs').innerHTML=cats.filter(([c])=>activeCat==='Tất cả'||activeCat===c).map(([c,label])=>{let sub=arr.filter(d=>(d.cat||'KTCK')===c);let isNew=newest&&(newest.cat||'KTCK')===c;let groups=subjects.map(([icon,name])=>{let sd=sub.filter(d=>d.subject===name);if(!sd.length)return '';return `<div style="margin:12px 0 4px"><b>${icon} ${name}</b> <span class="muted" style="font-size:12px">· ${sd.length} bài</span></div><div class="docs">${sd.map(d=>card(d,d._i)).join('')}</div>`}).join('');let other=sub.filter(d=>!subjects.some(x=>x[1]===d.subject));if(other.length)groups+=`<div class="docs" style="margin-top:12px">${other.map(d=>card(d,d._i)).join('')}</div>`;return `<div class="catsec"><div class="cathead"><b>${c}</b>${isNew?newBadge():''}<span>${label} · ${sub.length} bài</span></div>${isNew?`<div class="muted" style="font-size:12px;margin:-4px 2px 6px">🆕 Mới nhất: <b>${esc(newest.subject)}</b> · Cập nhật ${fmtDT(newest.updatedAt)}</div>`:''}${sub.length?groups:'<div class="empty catempty">Chưa có bài mục này</div>'}</div>`}).join('');bindStars($('libraryDocs'))}
 function renderAdmin(){if(!$('adminDocs'))return;$('adminDocs').innerHTML=docs.map((d,i)=>`<article class="doc glass"><div class="doc-top"><div class="fileicon">${esc(d.icon||fileIcon(d.type))}</div><span class="tag">${esc(d.cat||'KTCK')}</span></div><h3>${esc(d.title)}</h3><p>${esc(d.subject)} · ${esc(d.grade)}</p><div class="doc-foot"><span>Bản xem thử</span><button class="link" data-del="${i}">Xóa</button></div></article>`).join('');$('adminDocs').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{docs.splice(+b.dataset.del,1);renderAll();toast('Đã xóa khỏi bản xem thử')})}
 function renderStudy(){$('goalValue').textContent=completed+' / '+goal;$('goalBar').style.width=Math.min(100,completed/goal*100)+'%';$('completed').textContent=completed;$('minutes').textContent=minutes+'p';$('favorites').textContent=favs.size?[...favs].join(' · '):'Chưa có tài liệu yêu thích.';saveUserData()}
 function renderAll(){renderHomeCats();renderLibrary();renderAdmin();renderStudy();if($('totalDocs'))$('totalDocs').textContent=docs.length}
@@ -793,11 +812,11 @@ $('heroSearch').onkeydown=e=>{if(e.key==='Enter'){$('query').value=e.target.valu
 }
 $('editGoal').onclick=()=>{let n=prompt('Mục tiêu mỗi ngày:',goal);if(n&&+n>0&&+n<30){goal=+n;renderStudy();saveUserData()}};
 function clock(){ $('clock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0') }
-let pomoSoloEnds=0;
+let pomoSoloEnds=0,pomoSoloTotal=1500;
 function pomoSoloSave(){try{if(pomoSoloEnds)localStorage.setItem('sh_pomo_solo',JSON.stringify({ends:pomoSoloEnds}));else if(remaining<1500)localStorage.setItem('sh_pomo_solo',JSON.stringify({remain:remaining}));else localStorage.removeItem('sh_pomo_solo')}catch(e){}}
-function pomoSoloFinish(){clearInterval(timer);timer=null;pomoSoloEnds=0;minutes+=25;remaining=1500;clock();$('pomo').textContent='Bắt đầu tập trung';pomoSoloSave();renderStudy();saveUserData();toast('🍅 Hoàn thành phiên tập trung! Nghỉ một chút nhé.')}
+function pomoSoloFinish(){clearInterval(timer);timer=null;pomoSoloEnds=0;minutes+=Math.max(1,Math.round(pomoSoloTotal/60));pomoSoloTotal=1500;remaining=1500;clock();$('pomo').textContent='Bắt đầu tập trung';pomoSoloSave();renderStudy();saveUserData();toast('🍅 Hoàn thành phiên tập trung! Nghỉ một chút nhé.')}
 function pomoSoloTick(){const r=Math.max(0,Math.ceil((pomoSoloEnds-Date.now())/1000));if(r!==remaining){remaining=r;clock()}if(remaining<=0)pomoSoloFinish()}
-function pomoSoloStart(){pomoSoloEnds=Date.now()+remaining*1000;pomoSoloSave();$('pomo').textContent='Tạm dừng';clearInterval(timer);timer=setInterval(pomoSoloTick,500)}
+function pomoSoloStart(){if(remaining>=1500)pomoSoloTotal=1500;else if(pomoSoloTotal<remaining)pomoSoloTotal=remaining;pomoSoloEnds=Date.now()+remaining*1000;pomoSoloSave();$('pomo').textContent='Tạm dừng';clearInterval(timer);timer=setInterval(pomoSoloTick,500)}
 $('pomo').onclick=()=>{if(timer){remaining=Math.max(0,Math.ceil((pomoSoloEnds-Date.now())/1000));clearInterval(timer);timer=null;pomoSoloEnds=0;clock();pomoSoloSave();$('pomo').textContent='Tiếp tục';return}if(remaining<=0)remaining=1500;pomoSoloStart()};
 $('resetPomo').onclick=()=>{clearInterval(timer);timer=null;pomoSoloEnds=0;remaining=1500;clock();pomoSoloSave();$('pomo').textContent='Bắt đầu tập trung'};
 try{const savedPomo=JSON.parse(localStorage.getItem('sh_pomo_solo')||'null');if(savedPomo&&savedPomo.ends&&savedPomo.ends>Date.now()){remaining=Math.ceil((savedPomo.ends-Date.now())/1000);pomoSoloEnds=savedPomo.ends;$('pomo').textContent='Tạm dừng';timer=setInterval(pomoSoloTick,500);clock()}else if(savedPomo&&savedPomo.remain>0&&savedPomo.remain<1500){remaining=savedPomo.remain;$('pomo').textContent='Tiếp tục';clock()}else if(savedPomo)localStorage.removeItem('sh_pomo_solo')}catch(e){}
@@ -823,11 +842,11 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   });
   const fbAuth=firebase.auth();
   try{fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
-  const fbDb=firebase.database();
+  const fbDb=firebase.database(); window.__shFbDb=fbDb;
   const TS=firebase.database.ServerValue.TIMESTAMP;
   try{
     const refParam=new URLSearchParams(location.search).get('ref')||'';
-    if(/^[A-Za-z0-9_-]{10,}$/.test(refParam)){
+    if(/^[A-Za-z0-9_-]{10,64}$/.test(refParam)){
       localStorage.setItem('studyhub-pending-ref',refParam);
       const clean=new URL(location.href);clean.searchParams.delete('ref');
       history.replaceState(null,'',clean.pathname+clean.search+clean.hash);
@@ -854,7 +873,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   let hotFolderOpen=false;
   let wrongNav={subject:null,cat:null};
   let myBusyChallenge=null, tempBanData=null, tempBanListeningUid='', tempBanTimer=null;
-  let pomoEndsAt=Number(localStorage.getItem('sh_pomo_ends')||0)||0, prevPomoMembers={};
+  let pomoEndsAt=0, prevPomoMembers={};
+  function pomoKey(){return 'sh_pomo_ends_'+(fbUser?fbUser.uid:'guest');}
+  function loadPomoEnds(){pomoEndsAt=Number(localStorage.getItem(pomoKey())||0)||0;}
   let challengeListeningUid='', challengeTarget=null, challengeDur=15, incomingChallengeId='', incomingTimer=null;
   let chalFromData={}, chalToData={}, chalFromRef=null, chalToRef=null;
   let chalSummaryShown=false, chalSummaryRef=null, chalSummaryOpp=null;
@@ -990,7 +1011,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
   function avatarFields(p){
     p=p||{};
-    const owner=isOwner()||p.role==='owner';
+    const owner=p.role==='owner'||(p.email||'').toLowerCase()===OWNER_EMAIL||(isOwner()&&fbProfile&&p===fbProfile);
     const titles=(p.equippedTitles===undefined||p.equippedTitles===null)&&fbUser&&fbProfile&&p===fbProfile
       ?currentTitleKeys():normalizeTitleKeys(p.equippedTitles,owner);
     const selfOwner=p.role==='owner'||(isOwner()&&fbProfile&&p===fbProfile);
@@ -1320,17 +1341,17 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
   async function sendCheer(msg){
     if(!cheerTarget||!fbUser||!fbProfile)return;
-    const wait=8000-(Date.now()-lastCheerSent);
+    msg=String(msg||'').trim(); if(!msg)return toast('Ghi vài chữ cổ vũ đã nha'); const wait=8000-(Date.now()-lastCheerSent);
     if(wait>0)return toast('Từ từ nha, '+Math.ceil(wait/1000)+' giây nữa mới gửi tiếp được');
+    lastCheerSent=Date.now();
     try{
       await fbDb.ref('cheers/'+cheerTarget.uid).push({
         fromUid:fbUser.uid,fromName:fbProfile.name||'Bạn học',
-        msg:String(msg).slice(0,80),at:TS
+        msg:msg.slice(0,80),at:TS
       });
-      lastCheerSent=Date.now();
       $('cheerModal').classList.remove('open');
       toast('Đã gửi cổ vũ cho '+cheerTarget.name+' 💌');
-    }catch(e){toast('Chưa gửi được, kiểm tra mạng hoặc Rules nha');}
+    }catch(e){lastCheerSent=0;toast('Chưa gửi được, kiểm tra mạng hoặc Rules nha');}
   }
   function showCheerPop(fromName,msg){
     const el=document.createElement('div');
@@ -1341,13 +1362,21 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     document.body.appendChild(el);
     setTimeout(()=>el.remove(),5600);
   }
+  function stopUserListeners(){
+    try{if(cheerListeningUid)fbDb.ref('cheers/'+cheerListeningUid).off();}catch(e){} cheerListeningUid='';
+    try{if(tempBanListeningUid)fbDb.ref('profiles/'+tempBanListeningUid+'/tempBan').off();}catch(e){} tempBanListeningUid='';tempBanData=null;
+    try{if(wrongListeningUid)fbDb.ref('profiles/'+wrongListeningUid+'/wrongQuestions').off();}catch(e){} wrongListeningUid='';wrongData={};
+    try{if(referralListeningUid)fbDb.ref('referrals/'+referralListeningUid).off();}catch(e){} referralListeningUid='';referralData={};
+    try{if(hotWrongListeningUid)fbDb.ref('questionStats').off();}catch(e){} hotWrongListeningUid='';hotWrongData=null;
+  }
   function startCheerListener(){
     if(!fbUser||cheerListeningUid===fbUser.uid)return;
-    cheerListeningUid=fbUser.uid;
+    if(cheerListeningUid)fbDb.ref('cheers/'+cheerListeningUid).off();
+    cheerListeningUid=fbUser.uid; const myUid=fbUser.uid;
     fbDb.ref('cheers/'+fbUser.uid).on('child_added',snap=>{
       const v=snap.val()||{};
       snap.ref.remove().catch(()=>{});
-      if(!v.msg||v.fromUid===fbUser.uid)return;
+      if(!v.msg||v.fromUid===myUid||cheerListeningUid!==myUid)return;
       if(v.at&&Date.now()-v.at>3*60*1000)return;
       showCheerPop(v.fromName,v.msg);
     },()=>{});
@@ -1358,8 +1387,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     return base+(base.includes('?')?'&':'?')+'challenge='+encodeURIComponent(id);
   }
   function goChallenge(c,id){
-    if(localStorage.getItem('sh_chal_go_'+id))return;
-    localStorage.setItem('sh_chal_go_'+id,'1');
+    const wentAt=Number(localStorage.getItem('sh_chal_go_'+id)||0)||0;
+    if(wentAt&&Date.now()-wentAt<90000)return;
+    localStorage.setItem('sh_chal_go_'+id,String(Date.now()));
     toast('⚔️ Vô trận thôi!');
     setTimeout(()=>{location.href=chalUrl(c.url,id);},400);
   }
@@ -1402,16 +1432,18 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     $('chalBody').querySelectorAll('[data-chal-doc]').forEach(b=>b.onclick=()=>sendChallenge(list[Number(b.dataset.chalDoc)]));
     $('chalModal').classList.add('open');
   }
+  let sendingChallenge=false;
   async function sendChallenge(doc){
-    if(!challengeTarget||!doc)return;
+    if(!challengeTarget||!doc||sendingChallenge||waitingChallengeId)return;
     if(tempBanLeftMs()>0)return toast('😵 Đang bị cấm 15 phút, còn '+fmtClock(tempBanLeftMs())+' nữa');
     if(myBusyChallenge)return toast('⏳ Trận với '+myBusyChallenge.oppName+' chưa xong, không thách thêm được đâu');
+    sendingChallenge=true;
     try{
       const ref=fbDb.ref('challenges').push();
       await ref.set({
         fromUid:fbUser.uid,fromName:fbProfile.name||'Bạn học',
         toUid:challengeTarget.uid,toName:challengeTarget.name,
-        subject:doc.subject||'',title:doc.title||'',url:doc.url,
+        subject:String(doc.subject||'').slice(0,40),title:String(doc.title||'').slice(0,190),url:String(doc.url||'').slice(0,500),
         durationMin:challengeDur,status:'pending',
         createdAt:Date.now(),expiresAt:Date.now()+30000
       });
@@ -1427,6 +1459,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         $('chalModal').classList.remove('open');
       };
     }catch(e){toast('Chưa gửi được kèo, kiểm tra Rules mục challenges nha');}
+    finally{sendingChallenge=false;}
   }
   function buildIncomingModal(){
     if($('chalInModal'))return;
@@ -1441,20 +1474,25 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       +'<button class="btn primary" id="chalAccept" type="button" style="flex:1">🔥 Nhận kèo</button></div></div>';
     document.body.appendChild(m);
   }
+  let incomingQueue=[];
+  function showNextIncoming(){const nx=incomingQueue.shift();if(nx&&(nx.c.expiresAt||0)>Date.now())showIncoming(nx.c,nx.id);}
   function showIncoming(c,id){
     buildIncomingModal();
     if(incomingChallengeId===id&&$('chalInModal').classList.contains('open'))return;
+    if(incomingChallengeId&&$('chalInModal').classList.contains('open')){if(!incomingQueue.some(x=>x.id===id))incomingQueue.push({c:c,id:id});return;}
     incomingChallengeId=id;
     $('chalInTitle').textContent=(c.fromName||'Bạn học')+(isOwner()?' dám thách đấu BOSS! 👑':' thách đấu bạn!');
     const tick=()=>{
       const left=Math.max(0,Math.ceil(((c.expiresAt||0)-Date.now())/1000));
       $('chalInText').innerHTML=esc(c.title||c.subject||'Đề trắc nghiệm')+' · '+(c.durationMin||15)+' phút<br>Còn <b>'+left+' giây</b> để nhận kèo';
-      if(left<=0){clearInterval(incomingTimer);$('chalInModal').classList.remove('open');incomingChallengeId='';}
+      if(left<=0){clearInterval(incomingTimer);$('chalInModal').classList.remove('open');incomingChallengeId='';showNextIncoming();}
     };
     tick();clearInterval(incomingTimer);incomingTimer=setInterval(tick,500);
     $('chalAccept').onclick=async()=>{
       clearInterval(incomingTimer);
       try{
+        const snap=await fbDb.ref('challenges/'+id).once('value'),cur=snap.val()||{};
+        if(cur.status!=='pending'||(cur.expiresAt||0)<=Date.now()){toast('Kèo này hết hạn hoặc bị hủy rồi');$('chalInModal').classList.remove('open');incomingChallengeId='';showNextIncoming();return;}
         const now=Date.now();
         await fbDb.ref('challenges/'+id).update({status:'accepted',startedAt:now,endsAt:now+(c.durationMin||15)*60000});
         $('chalInModal').classList.remove('open');
@@ -1464,7 +1502,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     $('chalDecline').onclick=async()=>{
       clearInterval(incomingTimer);
       try{await fbDb.ref('challenges/'+id).update({status:'declined'});}catch(e){}
-      $('chalInModal').classList.remove('open');incomingChallengeId='';
+      $('chalInModal').classList.remove('open');incomingChallengeId='';showNextIncoming();
     };
     $('chalInModal').classList.add('open');
   }
@@ -1494,7 +1532,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
           waitingChallengeId='';$('chalModal').classList.remove('open');
           toast('😅 '+(c.toName||'Đối thủ')+' né kèo rồi');
         }
-        if(c.fromUid===me&&c.status==='accepted'&&(c.startedAt||0)>now-20*60000)goChallenge(c,id);
+        if(c.fromUid===me&&c.status==='accepted'&&(c.startedAt||0)>now-((c.durationMin||15)+10)*60000)goChallenge(c,id);
         const res=c.results||{};
         if((c.fromUid===me||c.toUid===me)&&res[c.fromUid]&&res[c.toUid]
           &&!localStorage.getItem('sh_chal_seen_'+id)&&(c.startedAt||0)>now-86400000
@@ -1686,13 +1724,13 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     const rows=Object.keys(leaderboardData||{}).map(uid=>{
       const p=leaderboardData[uid]||{};
       const subs=p.subjects||{};
-      const names=Object.keys(subs);
-      const allTotal=Math.round(names.reduce((sum,k)=>sum+(Number(subs[k]&&subs[k].best)||0),0)*100)/100;
+      const allEntries=lbEntriesFor(subs);
+      const allTotal=Math.round(allEntries.reduce((sum,e)=>sum+e.best,0)*100)/100;
       const wsubs=(p.weekly&&p.weekly[wk])||{};
-      const wnames=Object.keys(wsubs);
-      const wTotal=Math.round(wnames.reduce((sum,k)=>sum+(Number(wsubs[k]&&wsubs[k].best)||0),0)*100)/100;
-      return {uid:uid,p:p,allTotal:allTotal,allCount:names.length,
-        total:lbMode==='week'?wTotal:allTotal,count:lbMode==='week'?wnames.length:names.length,
+      const wEntries=lbEntriesFor(wsubs);
+      const wTotal=Math.round(wEntries.reduce((sum,e)=>sum+e.best,0)*100)/100;
+      return {uid:uid,p:p,allTotal:allTotal,allCount:allEntries.length,
+        total:lbMode==='week'?wTotal:allTotal,count:lbMode==='week'?wEntries.length:allEntries.length,
         entries:lbEntriesFor(lbMode==='week'?wsubs:subs)};
     }).filter(r=>r.count>0&&r.p.role!=='owner')
       .sort((a,b)=>(b.total-a.total)||((a.p.updatedAt||0)-(b.p.updatedAt||0)))
@@ -1749,7 +1787,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     if(!status||!box)return;
     const now=Date.now();
     if(pomoEndsAt&&pomoEndsAt<=now){
-      pomoEndsAt=0;localStorage.removeItem('sh_pomo_ends');
+      pomoEndsAt=0;localStorage.removeItem(pomoKey());
       if(fbUser){writePublicPresence();toast('🍅 Hết giờ Pomodoro, giỏi quá trời!');}
     }
     if(!fbUser){
@@ -1788,7 +1826,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   document.querySelectorAll('[data-pomo]').forEach(b=>b.onclick=()=>{
     if(!fbUser||!fbProfile)return toast('Đăng nhập trước nha');
     pomoEndsAt=Date.now()+Number(b.dataset.pomo)*60000;
-    localStorage.setItem('sh_pomo_ends',String(pomoEndsAt));
+    localStorage.setItem(pomoKey(),String(pomoEndsAt));
     writePublicPresence();renderPomodoro();
     toast('🍅 Vô phòng '+b.dataset.pomo+' phút, học thôi!');
   });
@@ -1809,8 +1847,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     if(t.includes('kttx')||t.includes('thường xuyên')||t.includes('thuong-xuyen'))return 'KTTX';
     if(t.includes('ktgk')||t.includes('giữa kì')||t.includes('giữa kỳ')||t.includes('giua-ki')||t.includes('giua-ky'))return 'KTGK';
     if(t.includes('ktck')||t.includes('cuối kì')||t.includes('cuối kỳ')||t.includes('cuoi-ki')||t.includes('cuoi-ky'))return 'KTCK';
-    const doc=(docs||[]).find(d=>d.subject===(r.subject||'')&&d.cat);
-    return doc?doc.cat:'Chưa phân mục';
+    return 'Chưa phân mục';
   }
   function wrongSubjectIcon(name){
     const f=subjects.find(x=>x[1]===name);
@@ -1963,23 +2000,27 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
   function startTempBanListener(){
     if(!fbUser||tempBanListeningUid===fbUser.uid)return;
-    tempBanListeningUid=fbUser.uid;
-    fbDb.ref('profiles/'+fbUser.uid+'/tempBan').on('value',snap=>{
+    if(tempBanListeningUid)fbDb.ref('profiles/'+tempBanListeningUid+'/tempBan').off();
+    tempBanListeningUid=fbUser.uid; const myUid=fbUser.uid;
+    fbDb.ref('profiles/'+myUid+'/tempBan').on('value',snap=>{
+      if(tempBanListeningUid!==myUid)return;
       tempBanData=snap.val()||null;
       renderTempBan();
     },()=>{});
   }
   function startWrongListener(){
     if(!fbUser||wrongListeningUid===fbUser.uid)return;
-    wrongListeningUid=fbUser.uid;
-    fbDb.ref('profiles/'+fbUser.uid+'/wrongQuestions').on('value',snap=>{
+    if(wrongListeningUid)fbDb.ref('profiles/'+wrongListeningUid+'/wrongQuestions').off();
+    wrongListeningUid=fbUser.uid; const myUid=fbUser.uid;
+    fbDb.ref('profiles/'+myUid+'/wrongQuestions').on('value',snap=>{
+      if(wrongListeningUid!==myUid)return;
       wrongData=snap.val()||{};renderWrongs();
     },()=>renderWrongs());
   }
   function pendingRef(){
     try{
       const v=localStorage.getItem('studyhub-pending-ref')||'';
-      return /^[A-Za-z0-9_-]{10,}$/.test(v)?v:'';
+      return /^[A-Za-z0-9_-]{10,64}$/.test(v)?v:'';
     }catch(e){return '';}
   }
   function newProfileWithRef(base,uid){
@@ -2039,10 +2080,11 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   function startReferralListener(){
     if(!fbUser)return;
     if(referralListeningUid===fbUser.uid)return;
-    referralListeningUid=fbUser.uid;
+    if(referralListeningUid)fbDb.ref('referrals/'+referralListeningUid).off();
+    referralListeningUid=fbUser.uid; const myUid=fbUser.uid;
     referralData={};
-    fbDb.ref('referrals/'+fbUser.uid).on('value',snap=>{
-      if(referralListeningUid!==fbUser.uid)return;
+    fbDb.ref('referrals/'+myUid).on('value',snap=>{
+      if(referralListeningUid!==myUid)return;
       referralData=snap.val()||{};
       if(referralDoneCount()>=3&&fbProfile&&!fbProfile.hotWrongUnlocked){
         // Mở khóa vĩnh viễn: ghi cờ vào hồ sơ, sau này không bị khóa lại nữa.
@@ -2052,7 +2094,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
             .catch(()=>{fbProfile=Object.assign({},fbProfile,{hotWrongUnlocked:false});});
         }
         const seenKey='studyhub-hot-unlocked-'+fbUser.uid;
-        if(!localStorage.getItem(seenKey)){
+        if(Object.keys(referralData.slots||{}).length>=3&&!localStorage.getItem(seenKey)){
           localStorage.setItem(seenKey,'1');
           toast('🎉 Đủ 3 người rồi, Câu nhiều người sai nhất đã mở khóa vĩnh viễn!');
           setHotFolderOpen(true);
@@ -2065,8 +2107,10 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   function startHotWrongListener(){
     if(!fbUser||!canSeeHotWrongs()){renderHotWrongs();return;}
     if(hotWrongListeningUid===fbUser.uid){renderHotWrongs();return;}
-    hotWrongListeningUid=fbUser.uid;
+    if(hotWrongListeningUid)fbDb.ref('questionStats').off();
+    hotWrongListeningUid=fbUser.uid; const myUid=fbUser.uid;
     fbDb.ref('questionStats').on('value',snap=>{
+      if(hotWrongListeningUid!==myUid)return;
       hotWrongData=snap.val()||{};renderHotWrongs();
     },()=>{hotWrongData={};hotWrongListeningUid='';renderHotWrongs();});
     renderHotWrongs();
@@ -2191,7 +2235,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
           +(mine?'<span class="hot-mine">😅 Bạn cũng sai câu này</span>':'')
           +'</div></div>';
       }).join('')
-      +'</div><div class="muted" style="font-size:11.5px;margin-top:8px">Hiện 5 câu sai nhiều nhất · mỗi người chỉ tính 1 lần cho 1 câu, theo lần nộp gần nhất.</div>'
+      +'</div><div class="muted" style="font-size:11.5px;margin-top:8px">Hiện 10 câu sai nhiều nhất · mỗi người chỉ tính 1 lần cho 1 câu, theo lần nộp gần nhất.</div>'
       +unlockedNote;
     box.querySelectorAll('[data-hot-subject]').forEach(btn=>btn.onclick=()=>{
       hotWrongSubject=btn.dataset.hotSubject;renderHotWrongs();
@@ -2200,7 +2244,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
 
   function setFbActivity(subject,activity){
     if(subject!==fbSubject||activity!==fbActivity)fbActivitySince=Date.now();
-    fbSubject=subject; fbActivity=activity;
+    fbSubject=String(subject||'').slice(0,190); fbActivity=String(activity||'').slice(0,190);
     if(!fbUser||!fbProfile)return;
     fbDb.ref('presence/'+fbUser.uid).update(Object.assign({
       name:fbProfile.name, className:fbProfile.className,
@@ -2392,7 +2436,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     if(publicPresenceData&&publicPresenceData[fbUser.uid])publicPresenceData[fbUser.uid].name=name;
     if(profilesData&&profilesData[fbUser.uid])profilesData[fbUser.uid].name=name;
     try{fbDb.ref('presence/'+fbUser.uid).update({name:name});}catch(e){}
-    cacheProfile(fbProfile,fbUser.email);
+    cacheProfile(fbProfile,fbUser.email); try{loadPomoEnds();}catch(e){}
     updateAccountButton();
     writePublicPresence();
     syncLeaderboardAvatar();
@@ -2647,7 +2691,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         type:type, at:TS,
         name:fbProfile.name||'', className:fbProfile.className||'',
         email:(fbUser.email||'').toLowerCase()
-      },data||{}));
+      },Object.fromEntries(Object.entries(data||{}).map(([k,v])=>[k,typeof v==='string'?v.slice(0,k==='url'?500:190):v]))));
     }catch(e){}
   }
   function fmtDateTime(ts){
@@ -3071,6 +3115,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         if(email!==OWNER_EMAIL&&isReservedName(name))return toast('Tên này dành riêng cho chủ web rồi 👑');
         
         busy('⏳ Đang đăng ký…');
+        if(email.length>120)return toast('Email dài quá, dùng email ngắn hơn nha');
         const cred=await fbAuth.createUserWithEmailAndPassword(email,password);
         fbProfile=newProfileWithRef({name,className,email},cred.user.uid);
         await fbDb.ref('profiles/'+cred.user.uid).set(fbProfile);
@@ -3128,7 +3173,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     docs=[...customDocs,...docs.filter(d=>!d._custom&&!urls.has(d.url))];
     renderAll();renderOwnerDocs();
   }
-  function docMetaOf(d){return {title:d.title||'',cat:d.cat||'KTCK',subject:d.subject||'',grade:d.grade||'Lớp 11',updatedAt:d.updatedAt||0};}
+  function docMetaOf(d){return {title:String(d.title||'').slice(0,190),cat:['KTTX','KTGK','KTCK'].includes(d.cat)?d.cat:'KTCK',subject:String(d.subject||'').slice(0,40),grade:String(d.grade||'Lớp 11').slice(0,20),updatedAt:d.updatedAt||0};}
   function fetchDocUrls(){
     if(!fbUser)return;
     Object.keys(docMetaData).forEach(id=>{
@@ -3157,7 +3202,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       if(JSON.stringify(docMetaData[id]||null)!==JSON.stringify(meta))upd['docsMeta/'+id]=meta;
     });
     Object.keys(docMetaData).forEach(id=>{if(!docFullData[id])upd['docsMeta/'+id]=null;});
-    if(Object.keys(upd).length)fbDb.ref().update(upd).catch(()=>{});
+    Object.keys(upd).forEach(path=>fbDb.ref(path).set(upd[path]).catch(()=>{}));
   }
   try{
     fbDb.ref('docsMeta').on('value',snap=>{
@@ -3172,10 +3217,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
    let quizDocs=[], quizMetaData={}, quizFullData={}; let quizMetaBackfillSig='';
    const quizArr=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).sort((a,b)=>(+a)-(+b)).map(k=>v[k]):[]);
    const quizIcon=name=>{const f=subjects.find(x=>x[1]===name);return f?f[0]:'📚'};
-   function quizMetaOf(q){return {title:q.title||'Bài trắc nghiệm',subject:q.subject||'Công Nghệ',
-     cat:q.cat||'KTCK',grade:q.grade||'Lớp 11',minutes:+q.minutes||45,
-     count:quizArr(q.questions).length,sourceFile:q.sourceFile||'',
-     updatedAt:q.updatedAt||q.createdAt||0};}
+   function quizMetaOf(q){return {title:String(q.title||'Bài trắc nghiệm').slice(0,190),subject:String(q.subject||'Công Nghệ').slice(0,40),cat:['KTTX','KTGK','KTCK'].includes(q.cat)?q.cat:'KTCK',grade:String(q.grade||'Lớp 11').slice(0,20),minutes:Math.max(1,Math.min(300,+q.minutes||45)),count:Math.min(1000,quizArr(q.questions).length),sourceFile:String(q.sourceFile||'').slice(0,190),updatedAt:q.updatedAt||q.createdAt||0};}
    function rebuildQuizDocs(){
      quizDocs=Object.keys(quizMetaData).map(id=>{
        const q=quizMetaData[id]||{};
@@ -3199,7 +3241,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
        if(JSON.stringify(quizMetaData[id]||null)!==JSON.stringify(meta))upd['quizzesMeta/'+id]=meta;
      });
      Object.keys(quizMetaData).forEach(id=>{if(!quizFullData[id])upd['quizzesMeta/'+id]=null;});
-     if(Object.keys(upd).length)fbDb.ref().update(upd).catch(()=>{});
+     Object.keys(upd).forEach(path=>fbDb.ref(path).set(upd[path]).catch(()=>{}));
    }
    
 /* ===== AI hoi gi dap do (Gemini) ===== */
@@ -3772,9 +3814,9 @@ function renderOwnerQuizzes(){
           for(let idx=0;idx<pendingHtmlQuiz.exams.length;idx++){
             if(controller.signal.aborted)throw new Error('user-cancel');
             const ex=pendingHtmlQuiz.exams[idx];
-            const title=pendingHtmlQuiz.exams.length>1?ex.title:$('htmlQuizTitle').value.trim();
+            const title=String(pendingHtmlQuiz.exams.length>1?ex.title:$('htmlQuizTitle').value.trim()).slice(0,190);
             if(!title)throw new Error('title');
-            const minutes=pendingHtmlQuiz.exams.length>1?ex.minutes:Math.max(5,Math.min(180,+$('htmlQuizMinutes').value||45));
+            const minutes=Math.max(1,Math.min(300,pendingHtmlQuiz.exams.length>1?(+ex.minutes||45):Math.max(5,Math.min(180,+$('htmlQuizMinutes').value||45))));
             const idQuestions=ex.questions.map(q=>{const c=Object.assign({},q);delete c.note;return c;});
             const id=quizSlug(title)+'-'+htmlQuizHash(title+JSON.stringify(idQuestions));
             let createdAt=TS;
@@ -3803,8 +3845,8 @@ function renderOwnerQuizzes(){
           for(const item of prepared){
             const ex=item.ex;
             const updAt=Date.now();
-            await fbDb.ref('quizzes/'+item.id).set({id:item.id,subject,cat,grade,published:true,title:item.title,minutes:item.minutes,shuffle:ex.shuffle,sections:ex.sections,questions:ex.questions,source:'html-upload',sourceFile:pendingHtmlQuiz.fileName,createdAt:item.createdAt,updatedAt:updAt});
-            await fbDb.ref('quizzesMeta/'+item.id).set({title:item.title,subject:subject,cat:cat,grade:grade,minutes:item.minutes,count:ex.questions.length,sourceFile:pendingHtmlQuiz.fileName,updatedAt:updAt});
+            await fbDb.ref('quizzes/'+item.id).set({id:item.id,subject,cat,grade,published:true,title:item.title,minutes:item.minutes,shuffle:ex.shuffle,sections:ex.sections,questions:ex.questions,source:'html-upload',sourceFile:String(pendingHtmlQuiz.fileName||'').slice(0,190),createdAt:item.createdAt,updatedAt:updAt});
+            await fbDb.ref('quizzesMeta/'+item.id).set({title:item.title,subject:subject,cat:cat,grade:grade,minutes:item.minutes,count:Math.min(1000,ex.questions.length),sourceFile:String(pendingHtmlQuiz.fileName||'').slice(0,190),updatedAt:updAt});
             saved.push(item.title);
           }
           const aiText=aiResult&&aiResult.total?(' · AI lời giải '+aiResult.done+'/'+aiResult.total+(aiResult.failed?' (thiếu '+aiResult.failed+')':'')):'';
@@ -3826,7 +3868,9 @@ function renderOwnerQuizzes(){
     const title=$('docTitle').value.trim();
     let url=$('docUrl').value.trim();
     if(!title)return toast('Nhập tên bài đã');
+    if(title.length>190)return toast('Tên bài dài quá, rút ngắn dưới 190 ký tự nha');
     if(!url)return toast('Dán tên file hoặc link đã');
+    if(url.length>500)return toast('Link dài quá, kiểm tra lại nha');
     if(!/^https?:\/\//i.test(url)){
       const slugPart=p=>{const dot=p.lastIndexOf('.');const base=dot>0?p.slice(0,dot):p;const ext=dot>0?p.slice(dot).toLowerCase():'';return base.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')+ext;};
       const clean=url.split('/').map(slugPart).join('/');
@@ -3889,9 +3933,9 @@ function renderOwnerQuizzes(){
 
   fbAuth.onAuthStateChanged(async user=>{
     fbAuthReady=true;
-    fbUser=user;
+    fbUser=user; window.__shFbUser=user;
     try{rebuildCustomDocs();}catch(e){}
-    if(!user){fbProfile=null;pendingProfile=false;cacheProfile(null);lockApp();return;}
+    if(!user){fbProfile=null;pendingProfile=false;cacheProfile(null);try{stopUserListeners();}catch(e){}lockApp();return;}
     updateAccountButton();
     let profile=null;
     for(let i=0;i<6&&!profile;i++){

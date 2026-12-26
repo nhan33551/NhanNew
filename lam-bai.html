@@ -546,15 +546,20 @@ function normalizeQuiz(data, id){
   q.title = q.title || "Bài trắc nghiệm";
   q.minutes = +q.minutes || 45;
   q.shuffle = !!q.shuffle;
+  q.minutes = Math.max(1, Math.min(300, q.minutes));
   q.questions = shArr(q.questions).map(x=>{
     const y = Object.assign({}, x || {});
-    if(y.a !== undefined) y.a = shArr(y.a);
-    if(y.items !== undefined) y.items = shArr(y.items);
-    if(y.ans !== undefined) y.ans = shArr(y.ans);
-    if(y.correct !== undefined && y.type === "multi") y.correct = shArr(y.correct);
+    if(!["single","multi","tf","fill"].includes(y.type)) y.type = Array.isArray(y.items)||y.items ? "tf" : (Array.isArray(y.ans)||y.ans!==undefined ? "fill" : "single");
+    y.q = String(y.q || "");
+    y.a = shArr(y.a).map(v=>String(v==null?"":v));
+    y.items = shArr(y.items).map(it=>{const o=Object.assign({},it||{});o.t=String(o.t||"");o.correct=!!o.correct;return o;});
+    y.ans = shArr(y.ans).map(v=>String(v==null?"":v));
+    if(y.type === "multi") y.correct = shArr(y.correct).map(Number).filter(j=>j>=0&&j<y.a.length);
+    if(y.type === "single"){ y.correct = Number(y.correct); if(!(y.correct>=0&&y.correct<y.a.length)) y.correct = -1; }
     return y;
   });
-  q.sections = shArr(q.sections);
+  q.sections = shArr(q.sections).map(sec=>{const o=Object.assign({},sec||{});o.id=String(o.id||"tn");o.min=Math.max(1,Math.min(300,+o.min||q.minutes));return o;});
+  if(q.sections.length){const ids=new Set(q.sections.map(x=>x.id));q.questions.forEach(y=>{if(!ids.has(y.sec))y.sec=q.sections[0].id;});}
   if(!q.sections.length){
     q.sections = [{id:"tn", title:q.title, short:q.cat || "Ôn tập",
       desc:q.questions.length + " câu hỏi.", min:q.minutes, on:true}];
@@ -569,7 +574,7 @@ const L="ABCDEFGH";
 const LABEL={single:"Một đáp án",multi:"Nhiều đáp án",tf:"Đúng / Sai",fill:"Điền từ"};
 const OPTS="tn_opts_v2";
 let EXAM=EXAMS[0],KEY="",SAVE="",TOTAL=0,examIdx=0;
-function setExam(i){examIdx=i;EXAM=EXAMS[i];KEY="tn_hist_v2:"+EXAM.title;SAVE="tn_save_v2:"+EXAM.title;TOTAL=EXAM.minutes*60;save("tn_exam",i);loadSecs()}
+function setExam(i){examIdx=i;EXAM=EXAMS[i];const kid=(EXAM.id||EXAM.title)+"|"+(EXAM.updatedAt||"");KEY="tn_hist_v2:"+kid;SAVE="tn_save_v2:"+kid;TOTAL=EXAM.minutes*60;save("tn_exam",i);loadSecs();loadScope()}
 
 /* ---- Icon (nét mảnh kiểu SF Symbols) ---- */
 const P={
@@ -625,7 +630,7 @@ function renderExamList(){
 let secOn={};
 function loadSecs(){
   const d={};(EXAM.sections||[]).forEach(s=>d[s.id]=s.on!==false);
-  const sv=load("tn_secs:"+EXAM.title,null);
+  const sv=load("tn_secs:"+(EXAM.id||EXAM.title),null);
   secOn=Object.assign(d,sv&&typeof sv==="object"?sv:{});
   if(EXAM.sections&&!EXAM.sections.some(s=>secOn[s.id]))EXAM.sections.forEach(s=>secOn[s.id]=s.on!==false);
 }
@@ -634,19 +639,24 @@ let scope={n:0,off:{}};
 const BAI_RX=/^\s*((?:Bài|Unit|Chương|Chủ đề|Lesson)\s*\d+)/i;
 const baiOf=q=>{const m=BAI_RX.exec(q.q||"");return m?m[1].replace(/\s+/g," "):""};
 function baiList(){const r=[],seen={};EXAM.questions.forEach(q=>{const b=baiOf(q);if(b&&!seen[b]){seen[b]=1;r.push(b)}});return r.length>=2?r:[]}
-function loadScope(){const sv=load("tn_scope:"+EXAM.title,null);scope=Object.assign({n:0,off:{}},sv&&typeof sv==="object"?sv:{});if(!scope.off||typeof scope.off!=="object")scope.off={}}
+function loadScope(){const sv=load("tn_scope:"+(EXAM.id||EXAM.title),null);scope=Object.assign({n:0,off:{}},sv&&typeof sv==="object"?sv:{});if(!scope.off||typeof scope.off!=="object")scope.off={}}
 function selOrd(){
   let o=EXAM.questions.map((q,i)=>i).filter(i=>!EXAM.sections||secOn[EXAM.questions[i].sec]);
-  if(baiList().length){const f=o.filter(i=>{const b=baiOf(EXAM.questions[i]);return !b||!scope.off[b]});if(f.length)o=f}
+  if(baiList().length){o=o.filter(i=>{const b=baiOf(EXAM.questions[i]);return !b||!scope.off[b]})}
   return o;
 }
 function pickN(ord,n){
   if(!n||ord.length<=n)return ord;
   const units=[],idx={};
   ord.forEach(i=>{const q=EXAM.questions[i],k=q.group?q.sec+"|"+q.group:"#"+i;if(!(k in idx)){idx[k]=units.length;units.push([])}units[idx[k]].push(i)});
-  const pick=[];let c=0;
-  for(const k of shuffle(units.map((_,x)=>x))){const u=units[k];if(c+u.length<=n){pick.push(...u);c+=u.length;if(c===n)break}}
-  return pick.length?pick.sort((a,b)=>a-b):ord.slice(0,n);
+  const order=shuffle(units.map((_,x)=>x));
+  const dp=new Array(n+1).fill(null);dp[0]=[];
+  for(const k of order){const u=units[k];
+    for(let c=n-u.length;c>=0;c--){if(dp[c]&&!dp[c+u.length])dp[c+u.length]=dp[c].concat([k]);}}
+  let best=n;while(best>0&&!dp[best])best--;
+  if(!best)return ord.slice(0,n);
+  const pick=[];dp[best].forEach(k=>pick.push(...units[k]));
+  return pick.sort((a,b)=>a-b);
 }
 function renderScope(){
   const all=selOrd(),bl=baiList();
@@ -657,8 +667,8 @@ function renderScope(){
   $("baiChips").innerHTML=bl.map((b,k)=>`<button class="cp ${scope.off[b]?"":"on"}" onclick="togBai(${k})">${esc(b)}</button>`).join("");
   $("scopeBox").classList.toggle("hidden",ns.length<2&&!bl.length);
 }
-function setN(n){scope.n=n;save("tn_scope:"+EXAM.title,scope);renderScope();updateMetas();buzz()}
-function togBai(k){const bl=baiList(),b=bl[k];scope.off[b]=!scope.off[b];if(bl.every(x=>scope.off[x]))scope.off[b]=false;save("tn_scope:"+EXAM.title,scope);renderScope();updateMetas();buzz()}
+function setN(n){scope.n=n;save("tn_scope:"+(EXAM.id||EXAM.title),scope);renderScope();updateMetas();buzz()}
+function togBai(k){const bl=baiList(),b=bl[k];scope.off[b]=!scope.off[b];if(bl.every(x=>scope.off[x]))scope.off[b]=false;save("tn_scope:"+(EXAM.id||EXAM.title),scope);renderScope();updateMetas();buzz()}
 function limitFor(ord){
   if(!EXAM.sections)return Math.max(60,Math.round(TOTAL*ord.length/EXAM.questions.length));
   let m=0;
@@ -666,7 +676,7 @@ function limitFor(ord){
   return Math.max(60,Math.round(m));
 }
 function updateMetas(){
-  const ord=selOrd(),n=scope.n&&ord.length>scope.n?scope.n:ord.length;
+  const ord=selOrd(),n=scope.n&&ord.length>scope.n?scope.n:ord.length; if(!ord.length){$("metas").innerHTML="<span>Chưa chọn phần nào để ôn</span>";return;}
   $("metas").innerHTML=`<span>${ic("doc",16)}${n} câu</span><span>${ic("clock",16)}${Math.max(1,Math.round(limitFor(ord)*n/ord.length/60))} phút</span><span>${ic("trophy",16)}Thang điểm 10</span>`;
 }
 function renderSecs(){
@@ -682,7 +692,7 @@ function renderSecs(){
 function toggleSec(id,el){
   secOn[id]=el.checked;
   if(!EXAM.sections.some(s=>secOn[s.id])){secOn[id]=true;el.checked=true}
-  save("tn_secs:"+EXAM.title,secOn);renderScope();updateMetas();
+  save("tn_secs:"+(EXAM.id||EXAM.title),secOn);renderScope();updateMetas();
 }
 function renderHome(){
   renderExamList();
@@ -697,7 +707,7 @@ function renderHome(){
 
 function renderResume(){
   const s=load(SAVE,null),box=$("resume");
-  if(!s||s.title!==EXAM.title||!s.deadline||!Array.isArray(s.order)||!s.order.every(i=>EXAM.questions[i])){if(s)del(SAVE);box.innerHTML="";return}
+  if(!s||s.title!==EXAM.title||!s.deadline||!Array.isArray(s.order)||!s.order.length||!s.order.every(i=>EXAM.questions[i])||!Array.isArray(s.ans)||s.ans.length!==s.order.length){if(s)del(SAVE);box.innerHTML="";return}
   const lf=Math.max(0,Math.round((s.deadline-Date.now())/1000));
   const n=s.ans.filter((a,i)=>isDone(EXAM.questions[s.order[i]].type,a)).length;
   box.innerHTML=`<div class="sec-h">Đang làm dở</div>
@@ -781,12 +791,17 @@ function build(order,perms){
   });
 }
 function startExam(only,retry){
+  if(!window.__shQuizReady||!EXAM||!EXAM.questions||!EXAM.questions.length){alert("Đề đang tải, chờ xíu rồi bấm lại nha");return;}
   student=$("name").value.trim()||student||"Thí sinh";
   save("tn_name",student);
-  let ord=only||pickN(selOrd(),scope.n);
-  if(opts.shuffleQ)ord=EXAM.sections?EXAM.sections.flatMap(s=>shuffleQs(ord.filter(i=>EXAM.questions[i].sec===s.id))):shuffleQs(ord);
+  const inChallenge=!!(new URLSearchParams(location.search).get("challenge"));
+  if(inChallenge&&!only&&!retry)window.__shChalExamStarted=true;
+  let ord=only||(inChallenge?EXAM.questions.map((q,i)=>i):pickN(selOrd(),scope.n));
+  if(!ord.length){alert("Chưa chọn phần nào để làm, bật lại ít nhất một phần nha");return;}
+  const doShuffleQ=opts.shuffleQ&&EXAM.shuffle!==false&&!inChallenge;
+  if(doShuffleQ)ord=EXAM.sections?EXAM.sections.flatMap(s=>shuffleQs(ord.filter(i=>EXAM.questions[i].sec===s.id))):shuffleQs(ord);
   const pm=ord.map(oi=>{const q=EXAM.questions[oi];
-    if(!opts.shuffleA||q.type==="fill"||lockedQ(q))return null;
+    if(!opts.shuffleA||EXAM.shuffle===false||inChallenge||q.type==="fill"||lockedQ(q))return null;
     return shuffle((q.type==="tf"?q.items:q.a).map((_,j)=>j))});
   const lim=limitFor(ord);
   try{window.__shReport&&window.__shReport({type:'start',subject:window.__shSubject||'',title:EXAM.title,retry:!!retry});}catch(e){}
@@ -794,14 +809,20 @@ function startExam(only,retry){
 }
 function resumeExam(){
   const s=load(SAVE,null);if(!s)return;
+  if(new URLSearchParams(location.search).get("challenge")&&s.order&&s.order.length===EXAM.questions.length)window.__shChalExamStarted=true;
   student=s.student||student;$("name").value=student;begin(s);
 }
 function begin(st){
   clearInterval(timer);closeSheet();document.body.classList.remove("study");
   order=st.order;perms=st.perms;limit=st.limit;deadline=st.deadline;one=!!st.one;isRetry=!!st.retry;viewing=st.view||null;
+  if(!Array.isArray(perms)||perms.length!==order.length)perms=order.map(()=>null);
   Q=build(order,perms);
-  ans=st.ans||Q.map(q=>q.type==="single"?null:q.type==="multi"?[]:q.type==="fill"?"":q.items.map(()=>null));
-  flags=st.flags||Q.map(()=>false);
+  ans=Q.map((q,i)=>{const a=Array.isArray(st.ans)?st.ans[i]:undefined;
+    if(q.type==="single")return (typeof a==="number"&&a>=0&&a<q.a.length)?a:null;
+    if(q.type==="multi")return Array.isArray(a)?a.filter(j=>typeof j==="number"&&j>=0&&j<q.a.length):[];
+    if(q.type==="fill")return typeof a==="string"?a:"";
+    return (q.items||[]).map((_,k)=>Array.isArray(a)&&(a[k]===true||a[k]===false)?a[k]:null);});
+  flags=Q.map((_,i)=>Array.isArray(st.flags)?!!st.flags[i]:false);
   cur=Math.min(st.cur||0,Q.length-1);submitted=false;gr=[];
   $("start").classList.add("hidden");$("exam").classList.remove("hidden");
   $("result").classList.add("hidden");
@@ -890,11 +911,11 @@ function passHTML(q,seen){
 }
 function applySaved(){
   Q.forEach((q,i)=>{
-    if(q.type==="single"&&ans[i]!==null){const el=$("o"+i+"_"+ans[i]);el.classList.add("sel");el.querySelector("input").checked=true}
-    else if(q.type==="multi")ans[i].forEach(j=>{const el=$("o"+i+"_"+j);el.classList.add("sel");el.querySelector("input").checked=true});
-    else if(q.type==="fill")$("f"+i).value=ans[i]||"";
-    else if(q.type==="tf")ans[i].forEach((v,k)=>{if(v!==null)$("tb"+i+"_"+k+"_"+(v?1:0)).classList.add("on")});
-    $("fl"+i).classList.toggle("on",!!flags[i]);
+    if(q.type==="single"&&ans[i]!==null){const el=$("o"+i+"_"+ans[i]);if(el){el.classList.add("sel");const inp=el.querySelector("input");if(inp)inp.checked=true}}
+    else if(q.type==="multi")ans[i].forEach(j=>{const el=$("o"+i+"_"+j);if(el){el.classList.add("sel");const inp=el.querySelector("input");if(inp)inp.checked=true}});
+    else if(q.type==="fill"){const f=$("f"+i);if(f)f.value=ans[i]||"";}
+    else if(q.type==="tf")ans[i].forEach((v,k)=>{const b=v!==null&&$("tb"+i+"_"+k+"_"+(v?1:0));if(b)b.classList.add("on")});
+    {const fl=$("fl"+i);if(fl)fl.classList.toggle("on",!!flags[i]);}
   });
 }
 function applyMode(){
@@ -946,23 +967,27 @@ function refreshLegend(){
 }
 
 /* ---- Chọn đáp án ---- */
+function canAnswer(){return !submitted&&(!deadline||Date.now()<=deadline)}
 function pickOne(i,j){
+  if(!canAnswer())return;
   ans[i]=j;buzz();
   Q[i].a.forEach((_,k)=>$("o"+i+"_"+k).classList.toggle("sel",k===j));
   touch(i);
 }
 function togMulti(i,j,on){
+  if(!canAnswer())return;
   const s=new Set(ans[i]);on?s.add(j):s.delete(j);ans[i]=[...s].sort();buzz();
   $("o"+i+"_"+j).classList.toggle("sel",on);
   touch(i);
 }
 function setTF(i,k,v){
+  if(!canAnswer())return;
   ans[i][k]=v;buzz();
   $("tb"+i+"_"+k+"_1").classList.toggle("on",v===true);
   $("tb"+i+"_"+k+"_0").classList.toggle("on",v===false);
   touch(i);
 }
-function setFill(i,v){ans[i]=v;touch(i)}
+function setFill(i,v){if(!canAnswer())return;ans[i]=v;touch(i)}
 function fillKey(e,i){
   if(e.key!=="Enter")return;
   e.preventDefault();
@@ -1108,27 +1133,29 @@ function norm(s){return String(s==null?"":s).normalize("NFC").toLowerCase().repl
 function grade(i){
   const q=Q[i],a=ans[i];
   if(!answered(i))return {s:"blank",p:0};
-  if(q.type==="fill"){const nf=q.loose?normL:norm,x=nf(a);return q.ans.some(t=>nf(t)===x)?{s:"ok",p:1}:{s:"no",p:0}}
+  if(q.type==="fill"){const nf=q.loose?normL:norm,x=nf(a);return (q.ans||[]).some(t=>nf(t)===x)?{s:"ok",p:1}:{s:"no",p:0}}
   if(q.type==="single")return a===q.correct?{s:"ok",p:1}:{s:"no",p:0};
   if(q.type==="multi"){
-    if(a.some(x=>!q.correct.includes(x)))return {s:"no",p:0};
-    if(a.length===q.correct.length)return {s:"ok",p:1};
-    return {s:"part",p:0.5,info:a.length+"/"+q.correct.length+" đáp án"};
+    const corr=q.correct||[];if(a.some(x=>!corr.includes(x)))return {s:"no",p:0};
+    if(a.length===corr.length)return {s:"ok",p:1};
+    return {s:"part",p:0.5,info:a.length+"/"+corr.length+" đáp án"};
   }
-  const n=q.items.length,k=q.items.filter((it,x)=>a[x]===it.correct).length;
+  const items=q.items||[],n=items.length,k=items.filter((it,x)=>a[x]===it.correct).length;if(!n)return {s:"blank",p:0};
   const p=n===4?[0,0.1,0.25,0.5,1][k]:k/n;
   return {s:k===n?"ok":k===0?"no":"part",p,info:k+"/"+n+" ý"};
 }
 
 function submit(auto){
   if(submitted)return;
+  const cnt={ok:0,part:0,no:0,blank:0};let pts=0;const grAll=[];
+  try{Q.forEach((q,i)=>{const g=grade(i);grAll[i]=g;cnt[g.s]++;pts+=g.p;});}
+  catch(e){alert("Có câu dữ liệu lạ chưa chấm được, bài vẫn còn nguyên. Báo chủ web kiểm tra đề này nha.");return;}
   submitted=true;clearInterval(timer);closeSheet();stopSpeak();wakeOff();if(!viewing)del(SAVE);
   const leftNow=auto?0:Math.max(0,Math.round((deadline-Date.now())/1000));
   const spent=viewing?viewing.spent:Math.max(0,limit-leftNow);
-  const cnt={ok:0,part:0,no:0,blank:0};let pts=0;
 
   Q.forEach((q,i)=>{
-    const g=grade(i);gr[i]=g;cnt[g.s]++;pts+=g.p;
+    const g=grAll[i];gr[i]=g;
     const card=$("q"+i);card.classList.remove("hidden","nx","pv");card.classList.add("locked","s-"+g.s);card.dataset.s=g.s;
     const r=$("res"+i);
     r.textContent={ok:"Đúng",no:"Sai",part:"Đúng một phần ("+g.info+")",blank:"Bỏ trống"}[g.s]+(g.s!=="blank"?" · "+(+g.p.toFixed(2))+" điểm":"");
@@ -1166,7 +1193,7 @@ function submit(auto){
     saveHist(h);
     const _wrongs=[],_rights=[],_rightsDetailed=[];
     Q.forEach((q,i)=>{
-      let h=0;const str=(window.__shSubject||'')+'|'+(q.q||'');
+      let h=0;const str=(EXAM.id||EXAM.title||'')+'|'+(window.__shSubject||'')+'|'+(q.q||'')+'|'+JSON.stringify(q.a||q.items||q.ans||[]);
       for(let k=0;k<str.length;k++)h=(h*31+str.charCodeAt(k))>>>0;
       const key='q'+h.toString(36);
       if(gr[i].s==='ok'){_rights.push(key);_rightsDetailed.push({key:key,question:String(q.q||'').slice(0,500),correct:reportAnsText(q,ans[i],true).slice(0,500)});}
@@ -1174,7 +1201,7 @@ function submit(auto){
         correct:reportAnsText(q,ans[i],true).slice(0,500),
         yours:reportAnsText(q,ans[i],false).slice(0,500)});
     });
-    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs.slice(0,40),rights:_rights,rightsDetailed:_rightsDetailed.slice(0,40),challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
+    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs,rights:_rights,rightsDetailed:_rightsDetailed,full:Q.length===EXAM.questions.length&&!isRetry,challengeStarted:!!window.__shChalExamStarted,challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
   }
 
   const verdict=score>=9?"Xuất sắc!":score>=8?"Rất tốt!":score>=6.5?"Khá tốt":score>=5?"Đạt, cố thêm chút nữa nhé":"Cần ôn lại thêm";
@@ -1694,7 +1721,7 @@ bootPlayer();
           : /ktck|cuối kì|cuối kỳ|cuoi-ki|cuoi-ky/.test(catText) ? "KTCK" : "");
         (data.wrongs || []).forEach(function(w){
           if (w && w.key) db.ref("profiles/" + uid + "/wrongQuestions/" + w.key).set({
-            subject: data.subject || SUBJECT, title: data.title || "",
+            subject: String(data.subject || SUBJECT).slice(0,40), title: String(data.title || "").slice(0,190),
             cat: wrongCat, url: location.pathname.split("/").pop() + (window.__shQuiz && window.__shQuiz.id ? "?id=" + encodeURIComponent(window.__shQuiz.id) : ""),
             question: w.question || "", correct: w.correct || "", yours: w.yours || "", at: TS
           }).catch(function(){});
@@ -1708,8 +1735,8 @@ bootPlayer();
             var qsUpd = {};
             var qsMeta = function(w){
               var base = "questionStats/" + w.key + "/";
-              qsUpd[base + "subject"] = data.subject || SUBJECT;
-              qsUpd[base + "title"] = data.title || "";
+              qsUpd[base + "subject"] = String(data.subject || SUBJECT).slice(0,40);
+              qsUpd[base + "title"] = String(data.title || "").slice(0,160);
               qsUpd[base + "cat"] = wrongCat;
               qsUpd[base + "question"] = String(w.question || "").slice(0, 500);
               qsUpd[base + "correct"] = String(w.correct || "").slice(0, 500);
@@ -1751,7 +1778,7 @@ bootPlayer();
             }).catch(function(){});
           }
         }
-        if (data.challengeId && data.challengeId === chalId && !chalResultWritten){
+        if (data.challengeId && data.challengeId === chalId && data.challengeStarted && !chalResultWritten){
           chalResultWritten = true;
           var nowTs = Date.now();
           db.ref("challenges/" + chalId + "/results/" + uid).set({
@@ -1770,8 +1797,8 @@ bootPlayer();
           showChalPanel("⏳ Đã nộp " + (Number(data.score) || 0) + " điểm, đang chờ đối thủ...");
         }
       }
-      if (data && data.type === "submit" && !data.retry && email !== "nguyennhanthanh7321@gmail.com"){
-        var subj = data.subject || SUBJECT;
+      if (data && data.type === "submit" && data.full && !data.retry && email !== "nguyennhanthanh7321@gmail.com"){
+        var subj = ({'Hóa':'Hoá','Lý':'Lí','Công nghệ':'Công Nghệ','Quốc phòng':'Quốc Phòng','Tiếng anh':'Tiếng Anh'})[data.subject] || data.subject || SUBJECT;
         var sc = Number(data.score) || 0;
         var lbRef = db.ref("leaderboard/" + uid);
         lbRef.once("value").then(function(snap){
@@ -1779,22 +1806,24 @@ bootPlayer();
           var old = all.subjects && all.subjects[subj];
           var wk = shWeekKey();
           var wold = all.weekly && all.weekly[wk] && all.weekly[wk][subj];
+          var av = (profile && profile.avatar) || "";
+          if(!/^data:image\/(png|jpeg|webp);base64,/.test(av) || av.length >= 140000) av = "";
           var upd = {
-            name: (profile && profile.name) || email.split("@")[0],
-            className: (profile && profile.className) || "?",
-            avatar: (profile && profile.avatar) || "",
-            avatarEmoji: (profile && profile.avatarEmoji) || "",
-            avatarBg: (profile && profile.avatarBg) || "",
-            avatarFrame: (profile && profile.avatarFrame) || ""
+            name: String((profile && profile.name) || email.split("@")[0]).slice(0,60),
+            className: String((profile && profile.className) || "?").slice(0,20),
+            avatar: av,
+            avatarEmoji: String((profile && profile.avatarEmoji) || "").slice(0,8),
+            avatarBg: String((profile && profile.avatarBg) || "").slice(0,20),
+            avatarFrame: String((profile && profile.avatarFrame) || "").slice(0,20)
           };
           if (!old || sc > (Number(old.best) || 0)){
-            upd["subjects/" + subj] = {best: sc, title: data.title || "", at: TS};
+            upd["subjects/" + subj] = {best: sc, title: String(data.title || "").slice(0,190), at: TS};
             upd.updatedAt = TS;
             upd.lastSubject = subj;
             upd.lastScore = sc;
           }
           if (!wold || sc > (Number(wold.best) || 0))
-            upd["weekly/" + wk + "/" + subj] = {best: sc, title: data.title || "", at: TS};
+            upd["weekly/" + wk + "/" + subj] = {best: sc, title: String(data.title || "").slice(0,190), at: TS};
           return lbRef.update(upd);
         }).catch(function(){});
         lbRef.child("stats").transaction(function(st){
@@ -1809,6 +1838,14 @@ bootPlayer();
     try{
       var hist = Object.assign({}, data || {});
       delete hist.wrongs; delete hist.rights; delete hist.rightsDetailed;
+      if(hist.title)hist.title=String(hist.title).slice(0,190);
+      if(hist.subject)hist.subject=String(hist.subject).slice(0,40);
+      if(hist.challengeId)hist.challengeId=String(hist.challengeId).slice(0,64);
+      if(hist.activity)hist.activity=String(hist.activity).slice(0,190);
+      if(hist.note)hist.note=String(hist.note).slice(0,500);
+      if(hist.question)hist.question=String(hist.question).slice(0,1000);
+      if(hist.correctAnswer)hist.correctAnswer=String(hist.correctAnswer).slice(0,1000);
+      if(hist.selectedAnswer)hist.selectedAnswer=String(hist.selectedAnswer).slice(0,1000);
       return db.ref("history/" + uid).push(Object.assign({
         at: TS,
         name: (profile && profile.name) || email.split("@")[0],
@@ -1882,8 +1919,8 @@ bootPlayer();
                              : {uid: c.fromUid, name: c.fromName || "Đối thủ"};
   }
   function countChal(kind){
-    if (localStorage.getItem("sh_chal_counted_" + chalId)) return;
-    localStorage.setItem("sh_chal_counted_" + chalId, "1");
+    if (localStorage.getItem("sh_chal_counted_" + uid + "_" + chalId)) return;
+    localStorage.setItem("sh_chal_counted_" + uid + "_" + chalId, "1");
     db.ref("leaderboard/" + uid + "/stats").transaction(function(st){
       st = st || {};
       st[kind] = (Number(st[kind]) || 0) + 1;
@@ -2015,6 +2052,7 @@ bootPlayer();
     if (!mine) return;
     if (!theirs){
       if (Date.now() > (c.endsAt || 0) + 60000){
+        try{localStorage.setItem("sh_chal_forfeit_" + uid + "_" + chalId, "1");}catch(e){}
         showChalPanel("🏆 " + chalEsc(opp.name) + " không nộp bài, bạn thắng bỏ cuộc!"
           + chalRow("Bạn", mine, c) + chalHomeBtn());
         countChal("wins");
@@ -2028,6 +2066,14 @@ bootPlayer();
     }
     if (chalDecided) return;
     chalDecided = true;
+    var forfeited = false;
+    try{ forfeited = !!localStorage.getItem("sh_chal_forfeit_" + uid + "_" + chalId); }catch(e){}
+    if (forfeited){
+      showChalPanel("🏆 " + chalEsc(opp.name) + " nộp trễ, bạn đã thắng bỏ cuộc!"
+        + chalRow("Bạn", mine, c) + chalRow(opp.name, theirs, c) + chalBanWarn(mine) + chalHomeBtn());
+      countChal("wins");
+      return;
+    }
     var title, kind;
     if (mine.score > theirs.score || (mine.score === theirs.score && mine.submittedAt < theirs.submittedAt)){
       title = "🏆 Bạn thắng " + chalEsc(opp.name) + " " + mine.score + " - " + theirs.score + "!";
@@ -2073,6 +2119,13 @@ bootPlayer();
         chalResultWritten = false;
         try{ submit(true); }catch(e){}
       } else if (!started){
+        var sv = null;
+        try{ sv = load(SAVE, null); }catch(e){}
+        if (sv && sv.order && sv.order.length){
+          chalResultWritten = false;
+          try{ resumeExam(); setTimeout(function(){ try{ submit(true); }catch(e){} }, 300); }catch(e){}
+          return;
+        }
         db.ref("challenges/" + chalId + "/results/" + uid).set({
           score: 0, total: 0, ok: 0, submittedAt: Date.now(),
           durationSec: c.startedAt ? Math.max(0, Math.round((Date.now() - c.startedAt) / 1000)) : null,
@@ -2105,10 +2158,11 @@ bootPlayer();
       chalTick();
       if (!chalAutoStarted){
         chalAutoStarted = true;
-        setTimeout(function(){
+        setTimeout(function chalAutoTry(){
           try{
             var examEl = document.getElementById("exam");
             if (!examEl || !examEl.classList.contains("hidden")) return;
+            if (!window.__shQuizReady){ setTimeout(chalAutoTry, 500); return; }
             var resume = document.getElementById("resume");
             if (resume && resume.textContent.trim()) return;
             try{
@@ -2124,20 +2178,22 @@ bootPlayer();
 
   function sendPresence(){
     if (!uid) return;
+    var pav = (profile && profile.avatar) || "";
+    if(!/^data:image\/(png|jpeg|webp);base64,/.test(pav) || pav.length >= 140000) pav = "";
     db.ref("presence/" + uid).update({
-      name: (profile && profile.name) || email.split("@")[0],
-      className: (profile && profile.className) || "?",
-      avatar: (profile && profile.avatar) || "",
-      avatarEmoji: (profile && profile.avatarEmoji) || "",
-      avatarBg: (profile && profile.avatarBg) || "",
-      avatarFrame: (profile && profile.avatarFrame) || "",
-      equippedTitles: (profile && profile.equippedTitles) || "",
+      name: String((profile && profile.name) || email.split("@")[0]).slice(0,60),
+      className: String((profile && profile.className) || "?").slice(0,20),
+      avatar: pav,
+      avatarEmoji: String((profile && profile.avatarEmoji) || "").slice(0,8),
+      avatarBg: String((profile && profile.avatarBg) || "").slice(0,20),
+      avatarFrame: String((profile && profile.avatarFrame) || "").slice(0,20),
+      equippedTitles: String((profile && profile.equippedTitles) || "").slice(0,120),
       customTitle: email === OWNER_EMAIL ? String((profile && profile.customTitle) || "").slice(0, 28) : "",
       customBadge: email === OWNER_EMAIL ? String((profile && profile.customBadge) || "").slice(0, 14) : "",
       role: email === OWNER_EMAIL ? "owner" : "",
       email: email,
-      subject: SUBJECT,
-      activity: ACTIVITY + (chalId ? " · ⚔️ thách đấu" : ""),
+      subject: String(SUBJECT || "").slice(0,40),
+      activity: String(ACTIVITY + (chalId ? " · ⚔️ thách đấu" : "")).slice(0,190),
       online: true,
       lastSeen: TS,
       source: "quiz"
