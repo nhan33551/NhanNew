@@ -177,7 +177,7 @@ body.locked main,body.locked .dock{pointer-events:none;opacity:.35}
 .hero-art .f2{animation:tagFloat 3.2s ease-in-out -1.6s infinite}
 /* dock đều nhau: 3 nút bằng nhau, icon bằng nhau, chữ bằng nhau */
 .dock{align-items:stretch}
-.dock button{position:relative;flex:1 1 0!important;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px!important;font-size:12px!important;font-weight:750!important;line-height:1.2;text-align:center;white-space:nowrap}
+.dock button{position:relative;flex:1 1 0!important;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px!important;font-size:12px!important;font-weight:750!important;line-height:1.2;text-align:center;white-space:nowrap}
 .dock-ic{font-size:19px!important;height:23px;display:grid;place-items:center;line-height:1}
 .dock-label{font-size:clamp(10.5px,3.3vw,12.5px);line-height:1.2;white-space:nowrap}
 .dock-badge{position:absolute;top:3px;right:8px;background:#ef4444;color:#fff;font-size:10px;font-weight:850;border-radius:99px;padding:1px 6px;line-height:1.4}
@@ -276,7 +276,7 @@ button,input,select,a{touch-action:manipulation}
 #account{min-height:44px}
 
 /* owner-live-time */
-#ownerDockBtn{display:inline-flex!important}
+#ownerDockBtn{display:none}
 .live-time{font-weight:850;color:var(--a);font-variant-numeric:tabular-nums}
 .clock-time{font-weight:750;font-variant-numeric:tabular-nums}
 
@@ -586,16 +586,29 @@ header.wrap{gap:10px;padding:18px 0 10px}
 }
 </style>
 
+<style>
+/* nang-cap-4-muc */
+.brand-text strong{margin-right:2px}
+.hot-folder b{margin-bottom:1px}
+.dock-label{font-size:clamp(9.5px,2.9vw,12px)}
+#ownerDockBtn .dock-label{max-width:64px;overflow:hidden;text-overflow:ellipsis}
+#importText{width:100%;min-height:150px;resize:vertical;line-height:1.55;font-family:inherit}
+#importPreview{font-size:12.5px;line-height:1.6}
+.view .section-head{margin-top:18px}
+#homeView .section-head{margin-top:16px}
+</style>
 </head>
 <body><div class="bg"></div>
-<header class="wrap"><div class="brand"><div class="logo">🎓</div><div class="brand-text"><strong>StudyHub</strong><small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="shareBtn" aria-label="Chia sẻ StudyHub" title="Chia sẻ StudyHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 4.6 20.4 11l-7.2 6.4v-3.7c-4.9 0-7.9 1.7-10.1 5.2-.5-6.3 2.6-10.3 10.1-10.6V4.6Z"/></svg></button><button class="btn icon" id="theme" aria-label="Đổi giao diện" title="Đổi giao diện">◐</button><button class="btn" id="account" aria-label="Đăng nhập / Đăng ký" title="Đăng nhập / Đăng ký">👤 <span class="label">Đăng nhập</span></button></div></header>
+<header class="wrap"><div class="brand"><div class="logo">🎓</div><div class="brand-text"><strong>StudyHub</strong> <small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="shareBtn" aria-label="Chia sẻ StudyHub" title="Chia sẻ StudyHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 4.6 20.4 11l-7.2 6.4v-3.7c-4.9 0-7.9 1.7-10.1 5.2-.5-6.3 2.6-10.3 10.1-10.6V4.6Z"/></svg></button><button class="btn icon" id="theme" aria-label="Đổi giao diện" title="Đổi giao diện">◐</button><button class="btn" id="account" aria-label="Đăng nhập / Đăng ký" title="Đăng nhập / Đăng ký">👤 <span class="label">Đăng nhập</span></button></div></header>
 <main class="wrap">
 <section class="view active" id="homeView">
- <div class="hero glass"><div><div class="welcome-line">👋 Chào Mừng Các Em Đến Với <span>Địa Bàn Của Anh</span></div><div class="eyebrow">Learn · Practice · Improve</div><h1>Tri thức ở đây,<br><span style="color:var(--a)">tiến bộ mỗi ngày.</span></h1><p>Ôn tập và rèn luyện theo môn học. Cứ xem đề trước, đăng nhập khi muốn làm bài và lưu tiến trình nha.</p><div class="search"><input id="heroSearch" placeholder="Tìm tài liệu gì?"/><button class="btn primary" id="searchGo">⌕ Tìm kiếm</button></div></div><div class="hero-art"><div class="orb"><span class="book-float">📚</span></div><div class="float f1 glass">✨ Tài liệu chọn lọc</div><div class="float f2 glass">🎯 Học tập thông minh</div></div></div>
- <div class="panel glass" id="publicOnlinePanel" style="margin-top:14px">
+ <div class="hero glass"><div><div class="welcome-line">👋 Chào Mừng Các Em Đến Với <span>Địa Bàn Của Anh</span></div><div class="eyebrow">Learn · Practice · Improve</div><h1>Tri thức ở đây,<br><span style="color:var(--a)">tiến bộ mỗi ngày.</span></h1><p>Ôn tập theo môn, làm đề có chấm điểm và lời giải. Xem đề tự do, đăng nhập khi muốn làm bài và lưu tiến trình.</p><div class="search"><input id="heroSearch" placeholder="Tìm tài liệu gì?"/><button class="btn primary" id="searchGo">⌕ Tìm kiếm</button></div></div><div class="hero-art"><div class="orb"><span class="book-float">📚</span></div><div class="float f1 glass">✨ Tài liệu chọn lọc</div><div class="float f2 glass">🎯 Học tập thông minh</div></div></div>
+ <div class="section-head"><div><h2>Chọn mục ôn tập</h2><p>Bấm vô mục, trong đó có từng môn</p></div></div>
+ <div id="homeCats" style="display:grid;gap:12px"></div>
+<div class="panel glass" id="publicOnlinePanel" style="margin-top:14px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
    <b>🟢 Đang online <span id="publicOnlineCount"></span></b>
-   <span class="muted" style="font-size:12px">Ai đang học cùng nè</span>
+   <span class="muted" style="font-size:12px">Bạn học đang trực tuyến</span>
   </div>
   <div id="publicOnlineList" style="display:flex;gap:8px;flex-wrap:wrap" aria-label="Đang tải danh sách online"><div class="skl skl-pill" style="width:118px" aria-hidden="true"></div><div class="skl skl-pill" style="width:96px" aria-hidden="true"></div><div class="skl skl-pill" style="width:132px" aria-hidden="true"></div></div>
  </div>
@@ -607,10 +620,12 @@ header.wrap{gap:10px;padding:18px 0 10px}
   </div>
   <div id="leaderboardList" style="display:grid;gap:8px"><div class="skl-stack" aria-label="Đang tải"><div class="skl skl-row"></div><div class="skl skl-row"></div><div class="skl skl-row"></div></div></div>
  </div>
- <div class="panel glass" id="pomoPanel" style="margin-top:12px">
+ </section>
+<section class="view" id="libraryView"><div class="section-head"><div><div class="eyebrow">KHO ĐỀ</div><h2>Kho đề ôn tập</h2><p>Tìm đề theo mục, môn và lớp</p></div></div><div id="subjects" class="subjects" style="margin-bottom:12px"></div><div class="toolbar glass"><input class="field" id="query" placeholder="Tìm tên bài, môn học..."></div><div class="filters" id="catFilters"></div><div id="libraryDocs"></div></section>
+<section class="view" id="studyView"><div class="section-head"><div><div class="eyebrow">GÓC HỌC TẬP</div><h2>Không gian học tập</h2><p>Mục tiêu, Pomodoro, câu từng sai và tiến độ của riêng bạn</p></div></div><div class="personal-grid"><div class="panel glass"><b>🎯 Mục tiêu hôm nay</b><p class="muted" style="font-size:12px">Hoàn thành 2 đề hoặc tài liệu</p><div style="display:flex;justify-content:space-between;margin-top:14px"><strong id="goalValue">0 / 2</strong><button class="link" id="editGoal">Chỉnh sửa</button></div><div class="progressbar"><i id="goalBar"></i></div></div><div class="panel glass"><b>⏱ Pomodoro</b><div style="font-size:34px;font-weight:800;margin:8px 0" id="clock">25:00</div><button class="btn primary" id="pomo">Bắt đầu tập trung</button><button class="btn" id="resetPomo">Đặt lại</button></div><div class="panel glass"><b>📈 Tiến độ học tập</b><div style="display:flex;gap:22px;margin-top:14px"><div><strong id="completed">0</strong><div class="muted" style="font-size:11px">Đã hoàn thành</div></div><div><strong id="minutes">0p</strong><div class="muted" style="font-size:11px">Thời gian học</div></div><div><strong id="streak">0</strong><div class="muted" style="font-size:11px">Ngày liên tiếp</div></div></div></div><div class="panel glass"><b>⭐ Tài liệu yêu thích</b><p class="muted" style="font-size:12px">Lưu lại nội dung muốn học sau.</p><div id="favorites" class="muted" style="font-size:12px;margin-top:10px">Chưa có tài liệu yêu thích.</div></div></div><div class="panel glass" id="pomoPanel" style="margin-top:12px">
   <div style="margin-bottom:6px">
    <b>🍅 Phòng Pomodoro</b>
-   <div class="muted" style="font-size:12.5px;margin-top:3px">Hẹn nhau học tập trung, ai thoát sớm là bị réo tên 👀</div>
+   <div class="muted" style="font-size:12.5px;margin-top:3px">Học tập trung cùng bạn bè, giữ nhịp đều mỗi ngày</div>
   </div>
   <div id="pomoStatus" style="font-size:13px"></div>
   <div id="pomoMembers" style="display:grid;gap:8px;margin-top:8px"></div>
@@ -627,7 +642,7 @@ header.wrap{gap:10px;padding:18px 0 10px}
  <div id="hotWrongPanel" style="margin-top:12px">
   <button type="button" class="glass hot-folder" id="hotFolderBtn" aria-expanded="false">
    <span class="hot-folder-ic">📁</span>
-   <span style="flex:1;min-width:0"><b>Câu nhiều người sai nhất</b><small id="hotFolderSub">Câu nào cả lớp hay dính bẫy nhất, bấm để mở</small></span>
+   <span style="flex:1;min-width:0"><b>Câu nhiều người sai nhất</b> <small id="hotFolderSub">Câu nào cả lớp hay dính bẫy nhất, bấm để mở</small></span>
    <span class="hot-folder-badge" id="hotFolderBadge">🔒</span>
    <span class="hot-chev">▸</span>
   </button>
@@ -635,88 +650,10 @@ header.wrap{gap:10px;padding:18px 0 10px}
    <div id="hotWrongList"><div class="skl-stack" aria-label="Đang tải"><div class="skl skl-row"></div><div class="skl skl-row"></div></div></div>
   </div>
  </div>
- <div class="section-head"><div><h2>Chọn mục ôn tập</h2><p>Bấm vô mục, trong đó có từng môn</p></div></div>
- <div id="homeCats" style="display:grid;gap:12px"></div>
-</section>
-<section class="view" id="libraryView"><div class="section-head"><div><div class="eyebrow">BÀI ÔN TẬP</div><h2>Bài ôn tập</h2><p>Tìm kiếm bài ôn theo nhu cầu</p></div></div><div id="subjects" class="subjects" style="margin-bottom:12px"></div><div class="toolbar glass"><input class="field" id="query" placeholder="Tìm tên bài, môn học..."></div><div class="filters" id="catFilters"></div><div id="libraryDocs"></div></section>
-<section class="view" id="studyView"><div class="section-head"><div><div class="eyebrow">MY LEARNING</div><h2>Không gian học tập</h2><p>Theo dõi mục tiêu và duy trì thói quen học tập</p></div></div><div class="personal-grid"><div class="panel glass"><b>🎯 Mục tiêu hôm nay</b><p class="muted" style="font-size:12px">Hoàn thành 2 đề hoặc tài liệu</p><div style="display:flex;justify-content:space-between;margin-top:14px"><strong id="goalValue">0 / 2</strong><button class="link" id="editGoal">Chỉnh sửa</button></div><div class="progressbar"><i id="goalBar"></i></div></div><div class="panel glass"><b>⏱ Pomodoro</b><div style="font-size:34px;font-weight:800;margin:8px 0" id="clock">25:00</div><button class="btn primary" id="pomo">Bắt đầu tập trung</button><button class="btn" id="resetPomo">Đặt lại</button></div><div class="panel glass"><b>📈 Tiến độ học tập</b><div style="display:flex;gap:22px;margin-top:14px"><div><strong id="completed">0</strong><div class="muted" style="font-size:11px">Đã hoàn thành</div></div><div><strong id="minutes">0p</strong><div class="muted" style="font-size:11px">Thời gian học</div></div><div><strong id="streak">0</strong><div class="muted" style="font-size:11px">Ngày liên tiếp</div></div></div></div><div class="panel glass"><b>⭐ Tài liệu yêu thích</b><p class="muted" style="font-size:12px">Lưu lại nội dung muốn học sau.</p><div id="favorites" class="muted" style="font-size:12px;margin-top:10px">Chưa có tài liệu yêu thích.</div></div></div><div class="notice" id="accountNotice">Chưa đăng nhập vẫn xem đề được, làm bài mới cần tài khoản.</div></section>
-<section class="view" id="ownerView">
-<div class="section-head"><div><div class="eyebrow">ĐỀ CƯƠNG</div><h2>Cập nhật đề cương</h2><p>🔒 Chỉ tài khoản chủ web mới thấy khu này. Bấm vô avatar của ai là xem tất tần tật của người đó.</p></div>
-<button class="btn" id="ownerLogout">Về trang chủ</button></div>
-<div class="panel glass" style="margin-bottom:12px">
-<b>📝 Đăng đề cương mới</b>
-<p class="muted" style="font-size:12px;margin:4px 0 10px">Điền mục, môn, tên bài với link file rồi bấm Đăng lên là học sinh thấy liền, mục đó có chữ <b>NEW</b> kèm ngày giờ. File bài mới thì quăng lên GitHub trước rồi dán tên file vô đây, hoặc dán link Drive.</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<select class="field" id="docCat"><option>KTTX</option><option>KTGK</option><option>KTCK</option></select>
-<select class="field" id="docSubject"><option>Toán</option><option>Văn</option><option>Sử</option><option>Địa</option><option>Lí</option><option>Hoá</option><option>Quốc Phòng</option><option>Tiếng Anh</option><option>Công Nghệ</option></select>
-<input class="field" id="docTitle" placeholder="Tên bài, vd: Trắc nghiệm Sử 11" style="grid-column:1/-1">
-<input class="field" id="docUrl" placeholder="Tên file, vd: trac-nghiem-su-11.html" style="grid-column:1/-1">
-<select class="field" id="docGrade"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select>
-<button type="button" class="btn primary" id="docPublish">Đăng lên</button>
-</div>
-<div id="ownerDocsList" style="display:grid;gap:8px;margin-top:12px"></div>
-</div>
-<div class="panel glass" style="margin-bottom:12px">
-<b>📚 Kho đề Firebase</b>
-<p class="muted" style="font-size:12px;margin:4px 0 10px">Nạp file HTML trắc nghiệm là đường chính. Web tự rút câu hỏi, tự nhận môn với mục, đăng xong học sinh làm bằng trang chung nên có báo sai, thách đấu với chặn. File gốc không cần gắn gì thêm.</p>
-<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:14px">
-<b>📄 Nạp file HTML trắc nghiệm</b>
-<p class="muted" style="font-size:12px;margin:0">Chọn file .html của đề. Nó tự hiện tên đề, môn, mục, lớp với số câu. Đoán sai chỗ nào thì sửa ngay trước khi đăng.</p>
-<input class="field" type="file" id="htmlQuizFile" accept=".html,.htm,text/html" style="width:100%;min-width:0;max-width:100%">
-<div class="muted" id="htmlQuizInfo" style="font-size:12px">Chưa chọn file HTML nào.</div>
-<div id="htmlQuizPreview" style="display:none;grid-template-columns:minmax(0,1fr);gap:8px">
-<input class="field" type="text" id="htmlQuizTitle" placeholder="Tên đề" style="width:100%;min-width:0">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<select class="field" id="htmlQuizSubject" style="min-width:0"></select>
-<select class="field" id="htmlQuizCat" style="min-width:0"></select>
-</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<input class="field" type="number" id="htmlQuizMinutes" min="5" max="180" value="45" placeholder="Số phút" style="min-width:0">
-<select class="field" id="htmlQuizGrade" style="min-width:0"><option>Lớp 10</option><option selected>Lớp 11</option><option>Lớp 12</option></select>
-</div>
-<div class="muted" id="htmlQuizMeta" style="font-size:12px"></div>
-<label style="display:flex;gap:9px;align-items:flex-start;background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.4);border-radius:13px;padding:10px 12px;cursor:pointer"><input type="checkbox" id="htmlQuizAiExplain" checked style="width:19px;height:19px;margin-top:1px;flex:0 0 19px"><span style="font-size:13px;line-height:1.45"><b>🤖 AI tạo lời giải sẵn cho từng câu</b><br><span class="muted">Dùng khóa Gemini ở mục AI bên dưới, tạo 1 lần lúc đăng rồi lưu vô đề. Học sinh nộp bài xong là xem lời giải miễn phí, không cần khóa riêng. Câu nào đã có lời giải sẵn thì giữ nguyên.<br>Đang tạo mà muốn dừng: bấm nút Đăng Lên Kho lần nữa, hoặc bỏ tick ô này.</span></span></label>
-<div class="muted" id="htmlQuizExplainStatus" style="font-size:12px"></div>
-<button type="button" class="btn primary" id="htmlQuizPublish" style="width:100%;min-width:0">Đăng Lên Kho</button>
-</div>
-</div>
-<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:4px"><b>🗑️ Đề đã đăng trong kho</b> <span class="muted" style="font-size:12px">xóa đề nào bấm Xóa ngay đây</span></div>
-<div id="ownerQuizzesList" style="display:grid;gap:8px;margin-top:8px"></div>
-</div>
-<div class="panel glass" style="margin-bottom:12px">
-<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">
-<b>🤖 AI hỏi gì đáp đó</b>
-<p class="muted" style="font-size:12px;margin:0">Hỏi bài, giải câu khó, tóm tắt, dịch, viết lại cho dễ hiểu. Kèm ảnh được luôn. Khóa Gemini chỉ lưu trên máy này, không đưa lên web.</p>
-<input class="field" type="password" id="aiKey" placeholder="Dán khóa Gemini API vào đây" autocomplete="off" style="width:100%;min-width:0">
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-<a class="btn" style="padding:8px 14px;text-decoration:none" target="_blank" rel="noopener" href="https://aistudio.google.com/app/apikey">Lấy khóa Gemini miễn phí</a>
-<span class="muted" id="aiKeyStatus" style="font-size:12px">Chưa có khóa.</span>
-</div>
-<div id="aiChatLog"><div class="muted" style="font-size:12px">Chưa hỏi gì. Gõ câu hỏi ở dưới rồi bấm Chạy.</div></div>
-<textarea class="field" id="aiQuestion" rows="3" placeholder="Hỏi gì cũng được, vd: Giải câu này cho tui, tóm tắt bài này, câu nào đúng..."></textarea>
-<input class="field" type="file" id="aiImages" accept="image/*" multiple style="width:100%;min-width:0;max-width:100%">
-<div class="muted" id="aiImgInfo" style="font-size:12px">Chưa kèm ảnh nào. Kèm tối đa 6 ảnh một lần.</div>
-<div class="ai-actions">
-<button type="button" class="btn" id="aiClear">🗑️ Xóa chat</button>
-<button type="button" class="btn primary" id="aiRun">▶ Chạy</button>
-</div>
-<div class="muted" id="aiStatus" style="font-size:12px"></div>
-</div>
-</div>
-<div class="panel glass" style="margin-bottom:12px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap"><b style="flex:1;min-width:190px">🚩 Báo sai &amp; lời nhắn bị chặn <span id="reportCount"></span></b><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="muted" style="font-size:12px">Báo mới tự gửi về Gmail chủ web</span><button type="button" class="btn" id="reportEmailTest" style="padding:6px 12px;font-size:12px">✉️ Gửi thử email</button></span></div>
-<div id="ownerReportsList" style="display:grid;gap:8px"><div class="skl-stack" aria-label="Đang tải"><div class="skl skl-row"></div><div class="skl skl-row"></div><div class="skl skl-row"></div></div></div>
-</div>
-<div class="owner-stats">
-<div class="stat glass"><strong id="owOnline">0</strong><span class="muted" style="font-size:12px">Đang online</span></div>
-<div class="stat glass"><strong id="owToday">0</strong><span class="muted" style="font-size:12px">Hoạt động hôm nay</span></div>
-<div class="stat glass"><strong id="owAccounts">0</strong><span class="muted" style="font-size:12px">Tài khoản đã tạo</span></div>
-</div>
-<div class="panel glass" style="margin-bottom:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><b>🔴 Trực tiếp · <span class="clock-time" id="ownerNow">--:--:--</span></b><button type="button" class="btn" id="ownerReload" title="Tải lại danh sách" style="padding:6px 14px">↻</button></div><div class="online-list" id="onlineList"><div class="muted" style="font-size:13px">Chưa có ai online.</div></div></div>
-<div class="panel glass" id="personDetail" style="display:none;margin-bottom:12px"></div>
-</section>
+ <div class="notice" id="accountNotice">Chưa đăng nhập vẫn xem đề được, làm bài mới cần tài khoản.</div></section>
+<section class="view" id="ownerView" aria-label="Khu vực quản trị"></section>
 </main>
-<nav class="dock glass"><button class="active" data-go="home"><span class="dock-ic">⌂</span><span class="dock-label">Trang chủ</span></button><button data-go="study"><span class="dock-ic">◷</span><span class="dock-label">Học tập</span></button><button data-go="owner" id="ownerDockBtn" style="display:none"><span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span></button></nav><div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="dialog"><div class="share-head"><div><h2 id="shareTitle">Chia sẻ StudyHub</h2><p>Đưa mã này cho bạn quét, hoặc sao chép đường link gửi qua.</p></div><button class="btn" id="shareClose" aria-label="Đóng" title="Đóng">×</button></div><div class="share-qr"><svg viewBox="0 0 29 29" role="img" aria-label="Mã QR StudyHub" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM17 10h1v1h-1zM22 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM0 13h1v1h-1zM3 13h1v1h-1zM8 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1z" fill="#17122e"/></svg></div><div class="share-link">https://nhan33551.github.io/NhanNew/</div><div class="share-actions"><button class="btn" id="copyLinkBtn">🔗 Sao chép đường link</button><button class="btn" id="nativeShareBtn">↪ Chia sẻ qua ứng dụng khác</button></div></div></div><div class="toast" id="toast"></div><div class="modal" id="loginModal"><div class="dialog"><div class="auth-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow" id="authEyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" id="authCloseBtn" data-close="loginModal" aria-label="Đóng" title="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><div class="pass-wrap"><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 8 ký tự"><button type="button" id="authEye" aria-label="Hiện mật khẩu" title="Hiện / ẩn mật khẩu">👁️</button></div></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" id="authActions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><button type="button" class="btn" id="authSkip" style="width:100%;min-height:48px;margin-top:10px">Bỏ qua, xem đề trước</button><button type="button" class="link" id="authForgot">Quên mật khẩu?</button><div id="avatarBox" class="avatar-box" style="display:none">
+<nav class="dock glass"><button class="active" data-go="home"><span class="dock-ic">⌂</span><span class="dock-label">Trang chủ</span></button><button data-go="library"><span class="dock-ic">📚</span><span class="dock-label">Kho đề</span></button><button data-go="study"><span class="dock-ic">◷</span><span class="dock-label">Học tập</span></button><button type="button" id="profileDockBtn"><span class="dock-ic">👤</span><span class="dock-label">Cá nhân</span></button><button data-go="owner" id="ownerDockBtn" style="display:none"><span class="dock-ic">📝</span><span class="dock-label">Quản trị</span></button></nav><div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="dialog"><div class="share-head"><div><h2 id="shareTitle">Chia sẻ StudyHub</h2><p>Đưa mã này cho bạn quét, hoặc sao chép đường link gửi qua.</p></div><button class="btn" id="shareClose" aria-label="Đóng" title="Đóng">×</button></div><div class="share-qr"><svg viewBox="0 0 29 29" role="img" aria-label="Mã QR StudyHub" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM17 10h1v1h-1zM22 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM0 13h1v1h-1zM3 13h1v1h-1zM8 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1z" fill="#17122e"/></svg></div><div class="share-link">https://nhan33551.github.io/NhanNew/</div><div class="share-actions"><button class="btn" id="copyLinkBtn">🔗 Sao chép đường link</button><button class="btn" id="nativeShareBtn">↪ Chia sẻ qua ứng dụng khác</button></div></div></div><div class="toast" id="toast"></div><div class="modal" id="loginModal"><div class="dialog"><div class="auth-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow" id="authEyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" id="authCloseBtn" data-close="loginModal" aria-label="Đóng" title="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><div class="pass-wrap"><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 8 ký tự"><button type="button" id="authEye" aria-label="Hiện mật khẩu" title="Hiện / ẩn mật khẩu">👁️</button></div></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" id="authActions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><button type="button" class="btn" id="authSkip" style="width:100%;min-height:48px;margin-top:10px">Bỏ qua, xem đề trước</button><button type="button" class="link" id="authForgot">Quên mật khẩu?</button><div id="avatarBox" class="avatar-box" style="display:none">
 <div class="avatar-head"><span id="avatarPreview"></span><div><b style="font-size:18px">Đổi tên &amp; avatar</b><div class="muted" id="avatarFrameName" style="font-size:12px;margin-top:3px">Chưa đeo viền</div><div id="avatarTitleLine"></div></div></div>
 <div class="rename-label">✏️ Tên hiển thị</div>
 <div class="rename-row"><input id="renameInput" maxlength="30" autocomplete="name" placeholder="Nhập tên mới"><button class="btn primary" id="renameBtn" type="button">Đổi tên</button></div>
@@ -769,7 +706,7 @@ function loadUserData(){try{const d=JSON.parse(localStorage.getItem(userKey())||
 function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('authTitle').textContent=signup?'Tạo tài khoản':'Đăng nhập';$('authSubtitle').textContent=signup?'Tạo tài khoản để làm bài và lưu tiến trình. Xem đề thì bấm Bỏ qua.':'Đăng nhập để làm bài và lưu tiến trình. Chưa muốn thì bấm Bỏ qua xem đề trước.';$('authNameRow').style.display=signup?'grid':'none';$('authSubmit').textContent=signup?'Đăng ký':'Đăng nhập';$('authSwitch').textContent=signup?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký';$('logoutBtn').style.display=currentUser?'block':'none';$('authNotice').textContent='Mỗi bạn dùng một tài khoản riêng nha.'}
 
 function fileIcon(t){return ({HTML:'🌐',PDF:'📕',Word:'📘',PowerPoint:'📊','Hình ảnh':'🖼️','Tài liệu':'📚'})[t]||'📄'}
-function renderSubjects(){if(!$('subjects'))return;const all=[['📚','Tất cả'],...subjects];$('subjects').innerHTML=all.map(([i,n])=>`<div class="subject glass" data-sub="${n}" style="${activeSubject===n?'outline:2px solid #7c3aed;outline-offset:-2px':''}"><span class="emoji">${i}</span><b>${n}</b><small>${n==='Tất cả'?'Mọi môn học':'Khối 10 · 11 · 12'}</small></div>`).join('');$('subjects').querySelectorAll('[data-sub]').forEach(x=>x.onclick=()=>{activeSubject=x.dataset.sub;renderSubjects();renderLibrary()})}
+function renderSubjects(){if(!$('subjects'))return;const all=[['📚','Tất cả'],...subjects];$('subjects').innerHTML=all.map(([i,n])=>`<div class="subject glass" data-sub="${n}" style="${activeSubject===n?'outline:2px solid #7c3aed;outline-offset:-2px':''}"><span class="emoji">${i}</span><b>${n}</b> <small>${n==='Tất cả'?'Mọi môn học':'Khối 10 · 11 · 12'}</small></div>`).join('');$('subjects').querySelectorAll('[data-sub]').forEach(x=>x.onclick=()=>{activeSubject=x.dataset.sub;renderSubjects();renderLibrary()})}
 function fmtDT(ts){if(!ts)return '';let d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' · '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
 function newestDoc(){let best=null;docs.forEach(d=>{if(d.updatedAt&&(!best||d.updatedAt>best.updatedAt))best=d});return best}
 function isNewDoc(d){let n=newestDoc();return !!(n&&d.updatedAt&&d.updatedAt===n.updatedAt)}
@@ -1152,12 +1089,13 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     const b=$('ownerDockBtn');
     if(!b)return;
     if(!b.querySelector('.dock-label'))
-      b.innerHTML='<span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span>';
+      b.innerHTML='<span class="dock-ic">📝</span><span class="dock-label">Quản trị</span>';
     const owner=isOwner();
     b.style.display=owner?'inline-flex':'none';
     if(!owner){
       ownerUnlocked=false;
       const ov=$('ownerView');
+      if(ov&&ov.innerHTML)ov.innerHTML='';
       if(ov&&ov.classList.contains('active')){
         document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
         $('homeView').classList.add('active');
@@ -1765,7 +1703,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         +'<span class="online-meta"><span class="lb-meta-item">🎓 Lớp '+esc(p.className||'?')+'</span><span aria-hidden="true">·</span><span class="lb-meta-item">'+r.count+' môn</span></span>'
         +'<span class="rank-lv"><span class="lb-meta-item">⭐ Lv.'+lv.lv+'</span><span aria-hidden="true">·</span><span class="lb-meta-item">'+lv.xp+' XP</span></span>'
         +chipsHTML+'</span>'
-        +'<span class="rank-score"><b>'+fmtLbScore(r.total)+'</b><small>điểm</small></span>'
+        +'<span class="rank-score"><b>'+fmtLbScore(r.total)+'</b> <small>điểm</small></span>'
         +gridHTML+'</div>';
     }).join('');
     box.querySelectorAll('[data-lb-more]').forEach(b=>b.onclick=()=>{
@@ -2257,16 +2195,48 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
 
 
-  function enterOwner(){
+  let adminUiPromise=null;
+  function bindOwnerUi(){
+    initAiPanel();initHtmlQuizUpload();bindOwnerTools();bindDocPublish();
+    if($('ownerLogout'))$('ownerLogout').onclick=()=>{go('home');setOwnerDock();};
+    if(window.__shInitQuizImport)window.__shInitQuizImport();
+    renderOwnerDocs();renderOwnerQuizzes();renderReports();renderOwner();
+  }
+  function ensureAdminUi(){
+    if($('htmlQuizFile'))return Promise.resolve(true);
+    if(adminUiPromise)return adminUiPromise;
+    $('ownerView').innerHTML='<div class="panel glass" style="margin-top:14px">⏳ Đang tải khu vực quản trị…</div>';
+    adminUiPromise=new Promise(resolve=>{
+      const sc=document.createElement('script');
+      sc.src='admin-ui.js?v=20261226';
+      sc.onload=()=>{
+        adminUiPromise=null;
+        if(!isOwner()){$('ownerView').innerHTML='';resolve(false);return;}
+        $('ownerView').innerHTML=window.__SH_ADMIN_HTML||'';
+        try{bindOwnerUi();}catch(e){}
+        resolve(!!$('htmlQuizFile'));
+      };
+      sc.onerror=()=>{
+        adminUiPromise=null;
+        $('ownerView').innerHTML='<div class="panel glass" style="margin-top:14px;line-height:1.7"><b>⚠️ Chưa tải được giao diện quản trị</b><br><span class="muted" style="font-size:13px">File <b>admin-ui.js</b> phải nằm cùng thư mục với index.html trên GitHub. Up file đó lên rồi bấm Cập nhật đề cương lại nha.</span></div>';
+        resolve(false);
+      };
+      document.head.appendChild(sc);
+    });
+    return adminUiPromise;
+  }
+  async function enterOwner(){
     if(!isOwner()){ownerUnlocked=false;toast('🔒 Khu này chỉ tài khoản chủ web mới vào được');return;}
     ownerUnlocked=true;
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     $('ownerView').classList.add('active');
     document.querySelectorAll('.dock [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go==='owner'));
-    startOwnerListeners(true);
-    renderOwner();
-    startLiveClock();
     window.scrollTo({top:0,behavior:'auto'});
+    const ok=await ensureAdminUi();
+    if(!ok||!isOwner())return;
+    startOwnerListeners(true);
+    renderOwner();renderOwnerDocs();renderOwnerQuizzes();renderReports();
+    startLiveClock();
     setFbActivity('Cập nhật đề cương','Đang cập nhật đề cương');
   }
 
@@ -2607,7 +2577,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   }
 
   renderOwner=function(){
-    if(!ownerUnlocked||!isOwner())return;
+    if(!ownerUnlocked||!isOwner()||!$('onlineList'))return;
     const uids=new Set([...Object.keys(profilesData),...Object.keys(presenceData)]);
     const people=[...uids].map(uid=>{
       const p=profilesData[uid]||{}, pr=presenceData[uid]||{}, bv=blockedData[uid];
@@ -2936,7 +2906,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     const open=rows.filter(r=>!seen.has(r.uid+'/'+r.id));
     const cnt=$('reportCount');if(cnt)cnt.textContent=open.length?'('+open.length+' chưa xem)':'';
     const dock=$('ownerDockBtn');
-    if(dock&&isOwner())dock.innerHTML='<span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span>'+(open.length?'<span class="dock-badge">🚩'+open.length+'</span>':'');
+    if(dock&&isOwner())dock.innerHTML='<span class="dock-ic">📝</span><span class="dock-label">Quản trị</span>'+(open.length?'<span class="dock-badge">🚩'+open.length+'</span>':'');
     if(!open.length){
       box.innerHTML='<div style="font-size:13.5px;padding:12px 14px;border-radius:14px;background:rgba(34,197,94,.10)">🎉 Không có báo sai nào chưa xem. Có bạn báo sai hoặc nhắn lúc bị chặn là nó nhảy vô đây liền.</div>';
       return;
@@ -3145,6 +3115,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   };
 
   $('ownerDockBtn').addEventListener('click',()=>go('owner'));
+  function bindOwnerTools(){
   if($('ownerReload'))$('ownerReload').onclick=()=>{startOwnerListeners(true);renderOwner();toast('Đang tải lại danh sách trực tuyến');};
   if($('reportEmailTest'))$('reportEmailTest').onclick=async()=>{
     const btn=$('reportEmailTest');btn.disabled=true;btn.textContent='⏳ Đang gửi thử…';
@@ -3154,6 +3125,8 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     else if(/activ/i.test(r.message||''))toast('📩 Gmail có thư Activate Form, bấm kích hoạt rồi gửi thử lại nha');
     else toast('Chưa gửi được email thử, kiểm tra mạng rồi bấm lại nha');
   };
+  }
+  bindOwnerTools();
   let customDocs=[], docMetaData={}, docFullData={}; const docUrlFetching=new Set(); let docMetaBackfillSig='';
   function renderOwnerDocs(){
     const box=$('ownerDocsList');if(!box)return;
@@ -3862,8 +3835,25 @@ function renderOwnerQuizzes(){
       };
     }
     initHtmlQuizUpload();
+    window.__shImportQuiz=function(parsed){
+      if(!isOwner())return false;
+      parsed.subject=parsed.subject||htmlSubjectAlias(parsed.exams[0].title)||htmlSubjectAlias(parsed.fileName||'')||'';
+      parsed.cat=parsed.cat||htmlCatAlias(parsed.exams[0].title)||htmlCatAlias(parsed.fileName||'')||'';
+      parsed.grade=parsed.grade||htmlGradeAlias(parsed.exams[0].title)||'Lớp 11';
+      pendingHtmlQuiz=parsed;
+      $('htmlQuizTitle').value=parsed.exams[0].title;$('htmlQuizTitle').disabled=false;
+      $('htmlQuizMinutes').value=parsed.exams[0].minutes;$('htmlQuizMinutes').disabled=false;
+      $('htmlQuizSubject').value=parsed.subject||'';$('htmlQuizCat').value=parsed.cat||'';
+      $('htmlQuizGrade').value=parsed.grade;
+      const total=parsed.exams[0].questions.length;
+      $('htmlQuizInfo').textContent='Đã đưa '+total+' câu vào form đăng. Kiểm tra tên đề, môn, mục rồi bấm Đăng Lên Kho.';
+      $('htmlQuizMeta').innerHTML='Tự nhận: <b>'+esc(parsed.subject||'chưa rõ môn, chọn tay nha')+' · '+esc(parsed.cat||'chưa rõ mục, chọn tay nha')+' · '+esc(parsed.grade)+'</b> · '+total+' câu.';
+      $('htmlQuizPreview').style.display='grid';
+      $('htmlQuizPublish').scrollIntoView({behavior:'smooth',block:'center'});
+      return true;
+    };
     /* ===== Het nap file HTML ===== */
-   if($('docPublish'))$('docPublish').onclick=async()=>{
+   function bindDocPublish(){if(!$('docPublish')||$('docPublish').dataset.bound)return;$('docPublish').dataset.bound='1';$('docPublish').onclick=async()=>{
     if(!isOwner())return toast('Chỉ chủ web mới đăng được nha');
     const title=$('docTitle').value.trim();
     let url=$('docUrl').value.trim();
@@ -3891,9 +3881,10 @@ function renderOwnerQuizzes(){
       $('docTitle').value='';$('docUrl').value='';
     }catch(e){toast('Chưa đăng được, kiểm tra Rules mục docs nha');}
     finally{btn.disabled=false;btn.textContent='Đăng lên';}
-  };
+  };}
+  bindDocPublish();
   setOwnerDock();
-  $('ownerLogout').onclick=()=>{
+  if($('ownerLogout'))$('ownerLogout').onclick=()=>{
     go('home');
     setOwnerDock();
   };
@@ -4140,6 +4131,210 @@ function renderOwnerQuizzes(){
   };
   var btn=document.getElementById('hotFolderBtn');
   if(btn)btn.addEventListener('click',function(){window.__setHotFolderOpen(!open);});
+})();
+</script>
+<script>
+/* Nạp đề từ Word/PDF/TXT + soạn trực tiếp (chỉ chạy trong khu quản trị) */
+(function(){
+  var profileBtn=document.getElementById('profileDockBtn');
+  if(profileBtn)profileBtn.addEventListener('click',function(){
+    var acc=document.getElementById('account');if(acc)acc.click();
+  });
+
+  function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function loadScript(src){
+    return new Promise(function(resolve,reject){
+      var sc=document.createElement('script');sc.src=src;
+      sc.onload=function(){resolve();};sc.onerror=function(){reject(new Error('load'));};
+      document.head.appendChild(sc);
+    });
+  }
+  function cleanLine(t){return String(t||'').replace(/[ \t]+/g,' ').trim();}
+
+  /* Tách text đề thành câu hỏi: Câu 1: ... A. ... B. ... Đáp án: B
+     Phương án có dấu * hoặc ✓ ở đầu cũng được tính là đáp án đúng. */
+  function parseQuizText(text){
+    var src=String(text||'').replace(/\r/g,'');
+    var parts=src.split(/(?:^|\n)\s*(?:Câu|Question)\s*\d+\s*[:.)]\s*/i);
+    var questions=[],missing=[];
+    parts.forEach(function(chunk){
+      chunk=chunk.trim();if(!chunk)return;
+      var ansLetter='',ansText='';
+      var am=chunk.match(/(?:Đáp án|Answer|ĐA)\s*[:：]\s*([^\n]+)/i);
+      if(am){
+        var raw=cleanLine(am[1]);
+        if(/^[A-Da-d][.)]?$/.test(raw))ansLetter=raw[0].toUpperCase();else ansText=raw;
+        chunk=chunk.replace(am[0],' ').trim();
+      }
+      var optRe=/(?:^|\n|\s)([*✓✔]?)\s*([A-D])\s*[.)]\s+/g,m,opts=[];
+      while((m=optRe.exec(chunk))!==null){
+        opts.push({star:!!m[1],letter:m[2],start:m.index,end:optRe.lastIndex});
+      }
+      /* chỉ nhận dãy phương án bắt đầu từ A và tăng dần */
+      var seq=[];
+      for(var i=0;i<opts.length;i++){
+        if(opts[i].letter==='ABCDEFGH'[seq.length])seq.push(opts[i]);
+        else if(seq.length>=2)break;
+      }
+      if(seq.length>=2){
+        var qText=cleanLine(chunk.slice(0,seq[0].start));
+        var options=seq.map(function(o,k){
+          var end=(k+1<seq.length)?seq[k+1].start:chunk.length;
+          return cleanLine(chunk.slice(o.end,end));
+        });
+        if(!qText||options.some(function(x){return !x;}))return;
+        var correct=-1;
+        if(ansLetter)correct=ansLetter.charCodeAt(0)-65;
+        seq.forEach(function(o,k){if(o.star)correct=k;});
+        if(correct<0||correct>=options.length){missing.push(questions.length+1);correct=0;}
+        questions.push({type:'single',q:qText,a:options,correct:correct,sec:'tn'});
+      }else if(ansText){
+        var q2=cleanLine(chunk);
+        if(q2)questions.push({type:'fill',q:q2,ans:[ansText],sec:'tn'});
+      }
+    });
+    return {questions:questions,missing:missing};
+  }
+
+  function docxToText(buf){
+    return loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js')
+      .then(function(){return window.JSZip.loadAsync(buf);})
+      .then(function(zip){
+        var f=zip.file('word/document.xml');
+        if(!f)throw new Error('docx');
+        return f.async('string');
+      })
+      .then(function(xml){
+        var doc=new DOMParser().parseFromString(xml,'text/xml');
+        var paras=doc.getElementsByTagNameNS('*','p'),lines=[];
+        for(var i=0;i<paras.length;i++){
+          var runs=paras[i].getElementsByTagNameNS('*','r'),line='',marked=false;
+          for(var j=0;j<runs.length;j++){
+            var r=runs[j],txt='';
+            var ts=r.getElementsByTagNameNS('*','t');
+            for(var k=0;k<ts.length;k++)txt+=ts[k].textContent;
+            if(r.getElementsByTagNameNS('*','tab').length)txt+=' ';
+            if(!txt)continue;
+            var rPr=r.getElementsByTagNameNS('*','rPr')[0];
+            if(rPr){
+              var hl=rPr.getElementsByTagNameNS('*','highlight')[0];
+              var col=rPr.getElementsByTagNameNS('*','color')[0];
+              var colVal=col?(col.getAttribute('w:val')||col.getAttribute('val')||''):'';
+              if(rPr.getElementsByTagNameNS('*','b').length||
+                 rPr.getElementsByTagNameNS('*','u').length||
+                 (hl&&((hl.getAttribute('w:val')||hl.getAttribute('val')||'none')!=='none'))||
+                 (colVal&&colVal!=='auto'&&colVal.toUpperCase()!=='000000'))marked=true;
+            }
+            line+=txt;
+          }
+          line=cleanLine(line);
+          if(!line)continue;
+          /* phương án được tô đậm/gạch chân/tô màu = đáp án đúng */
+          if(marked&&/^[A-D]\s*[.)]/.test(line))line='*'+line;
+          lines.push(line);
+        }
+        return lines.join('\n');
+      });
+  }
+
+  function pdfToText(buf){
+    return loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js')
+      .then(function(){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc=
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        return window.pdfjsLib.getDocument({data:buf}).promise;
+      })
+      .then(function(pdf){
+        var chain=Promise.resolve(''),pageNo;
+        for(pageNo=1;pageNo<=pdf.numPages;pageNo++){
+          (function(n){
+            chain=chain.then(function(acc){
+              return pdf.getPage(n).then(function(page){return page.getTextContent();})
+                .then(function(tc){
+                  var rows={};
+                  tc.items.forEach(function(it){
+                    var y=Math.round(it.transform[5]);
+                    (rows[y]=rows[y]||[]).push({x:it.transform[4],t:it.str});
+                  });
+                  var ys=Object.keys(rows).map(Number).sort(function(a,b){return b-a;});
+                  var lines=ys.map(function(y){
+                    return cleanLine(rows[y].sort(function(a,b){return a.x-b.x;})
+                      .map(function(o){return o.t;}).join(' '));
+                  }).filter(Boolean);
+                  return acc+lines.join('\n')+'\n';
+                });
+            });
+          })(pageNo);
+        }
+        return chain;
+      });
+  }
+
+  window.__shInitQuizImport=function(){
+    var fileEl=document.getElementById('importFile');
+    if(!fileEl||fileEl.dataset.ready)return;
+    fileEl.dataset.ready='1';
+    var textEl=document.getElementById('importText'),
+        titleEl=document.getElementById('importTitle'),
+        infoEl=document.getElementById('importInfo'),
+        prevEl=document.getElementById('importPreview'),
+        parseBtn=document.getElementById('importParse'),
+        toFormBtn=document.getElementById('importToForm');
+    var parsed=null,fileName='';
+
+    function doParse(){
+      var r=parseQuizText(textEl.value);
+      parsed=r;
+      if(!r.questions.length){
+        infoEl.textContent='Chưa đọc được câu nào. Đề cần dạng: Câu 1: ... rồi A. B. C. D. và dòng Đáp án: B.';
+        prevEl.innerHTML='';toFormBtn.disabled=true;return;
+      }
+      var msg='Đọc được '+r.questions.length+' câu.';
+      if(r.missing.length)msg+=' ⚠️ Câu '+r.missing.join(', ')+' chưa rõ đáp án đúng, bổ sung dòng Đáp án: X hoặc dấu * trước phương án đúng rồi đọc lại.';
+      infoEl.textContent=msg;
+      prevEl.innerHTML=r.questions.slice(0,3).map(function(q,i){
+        var opts=q.type==='fill'
+          ?'Đáp án: '+escHtml(q.ans[0])
+          :q.a.map(function(a,k){return 'ABCD'[k]+'. '+escHtml(a)+(k===q.correct?' ✅':'');}).join('<br>');
+        return '<div class="glass" style="padding:10px 12px;border-radius:14px;margin-top:8px"><b>Câu '+(i+1)+':</b> '+escHtml(q.q)+'<br>'+opts+'</div>';
+      }).join('')+(r.questions.length>3?'<div class="muted" style="margin-top:6px">… và '+(r.questions.length-3)+' câu nữa.</div>':'');
+      toFormBtn.disabled=!!r.missing.length;
+    }
+    parseBtn.addEventListener('click',doParse);
+
+    fileEl.addEventListener('change',function(){
+      var f=fileEl.files&&fileEl.files[0];if(!f)return;
+      fileName=f.name;
+      if(!titleEl.value)titleEl.value=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ');
+      infoEl.textContent='Đang đọc '+f.name+'…';
+      var ext=(f.name.split('.').pop()||'').toLowerCase();
+      var job;
+      if(ext==='docx')job=f.arrayBuffer().then(docxToText);
+      else if(ext==='pdf')job=f.arrayBuffer().then(pdfToText);
+      else if(ext==='txt'||ext==='md')job=f.text();
+      else{infoEl.textContent='File này chưa hỗ trợ. Dùng .docx, .pdf hoặc .txt nha, file .doc cũ thì lưu lại thành .docx.';return;}
+      job.then(function(text){
+        textEl.value=text;
+        infoEl.textContent='Đọc xong '+f.name+', đang tách câu hỏi…';
+        doParse();
+      }).catch(function(){
+        infoEl.textContent='Chưa đọc được file này, kiểm tra mạng rồi thử lại, hoặc mở file copy nội dung dán vào ô soạn.';
+      });
+    });
+
+    toFormBtn.addEventListener('click',function(){
+      if(!parsed||!parsed.questions.length||parsed.missing.length)return;
+      var title=titleEl.value.trim()||'Đề trắc nghiệm';
+      var ok=window.__shImportQuiz&&window.__shImportQuiz({
+        exams:[{raw:{},title:title,minutes:45,shuffle:false,
+          sections:[{id:'tn',title:title,short:'Ôn tập',desc:parsed.questions.length+' câu hỏi.',min:45,on:true}],
+          questions:parsed.questions}],
+        subject:'',cat:'',grade:'Lớp 11',fileName:fileName
+      });
+      if(ok)infoEl.textContent='Đã đưa vào form đăng ở trên, kiểm tra môn/mục rồi bấm Đăng Lên Kho.';
+    });
+  };
+  if(document.getElementById('importFile'))window.__shInitQuizImport();
 })();
 </script>
 </body></html>
