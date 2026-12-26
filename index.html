@@ -240,9 +240,11 @@ body.locked main,body.locked .dock{pointer-events:none;opacity:.35}
 .public-online-chip .avatar{position:relative;flex:0 0 auto}
 .public-online-chip .dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--bg,#fff);animation:onlinePulse 1.6s infinite}
 @keyframes onlinePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-#fbBlockedBanner{position:fixed;left:14px;right:14px;bottom:92px;z-index:9999;pointer-events:auto;display:none;
- padding:13px 15px;border-radius:16px;background:rgba(239,68,68,.92);color:#fff;
- font-weight:700;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+#fbBlockedBanner{position:fixed;left:50%;transform:translateX(-50%);width:min(430px,calc(100vw - 28px));
+ bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:9999;pointer-events:auto;display:none;
+ padding:18px;border-radius:24px;background:linear-gradient(180deg,#171e3a,#121830);color:#f4f6ff;
+ border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.5);
+ font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
 .fb-block-btn{flex:0 0 auto;background:#ef4444!important;color:#fff!important;border:0!important;font-weight:850;min-height:46px;padding:11px 16px}
 .online-card .avatar .dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#94a3b8;border:2px solid var(--bg)}
 .online-card .avatar .dot.on{background:#22c55e}
@@ -614,7 +616,7 @@ header.wrap{gap:10px;padding:18px 0 10px}
 </div>
 </div>
 <div class="panel glass" style="margin-bottom:12px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><b>🚩 Báo sai &amp; lời nhắn bị chặn <span id="reportCount"></span></b><span class="muted" style="font-size:12px">Báo sai trong bài và lời nhắn lúc bị chặn hiện ở đây</span></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap"><b style="flex:1;min-width:190px">🚩 Báo sai &amp; lời nhắn bị chặn <span id="reportCount"></span></b><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="muted" style="font-size:12px">Báo mới tự gửi về Gmail chủ web</span><button type="button" class="btn" id="reportEmailTest" style="padding:6px 12px;font-size:12px">✉️ Gửi thử email</button></span></div>
 <div id="ownerReportsList" style="display:grid;gap:8px"><div class="muted" style="font-size:13px">Đang tải báo cáo…</div></div>
 </div>
 <div class="owner-stats">
@@ -812,19 +814,84 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   classRow.innerHTML='<label>Lớp</label><input id="authClass" placeholder="Ví dụ: 11A1">';
   $('authNameRow').after(classRow);
 
+
+  function notifyOwnerByEmail(data,force){
+    if(!data||(data.type!=='report_question'&&data.type!=='blocked_message'))return Promise.resolve({ok:false,message:''});
+    if(!force&&fbUser&&(fbUser.email||'').toLowerCase()===OWNER_EMAIL)return Promise.resolve({ok:false,message:''});
+    if(!force){
+      try{
+        const lastKey='studyhub-owner-email-notify-'+data.type;
+        const lastAt=Number(localStorage.getItem(lastKey)||0);
+        if(Date.now()-lastAt<45000)return Promise.resolve({ok:false,message:'cooldown'});
+        localStorage.setItem(lastKey,String(Date.now()));
+      }catch(e){}
+    }
+    const blocked=data.type==='blocked_message';
+    const payload={
+      _subject:blocked?'⛔ StudyHub: có lời nhắn khi bị chặn'
+        :'🚩 StudyHub: báo sai mới'+(data.subject?' · '+data.subject:'')+(data.questionNo?' · Câu '+data.questionNo:''),
+      _template:'table',_captcha:'false',
+      'Loại':blocked?'Lời nhắn khi bị chặn':'Báo đáp án sai',
+      'Người gửi':((fbProfile&&fbProfile.name)||((fbUser&&fbUser.email)||'').split('@')[0]||'Chủ web')+' · Lớp '+((fbProfile&&fbProfile.className)||'?'),
+      'Email người gửi':(fbUser&&fbUser.email)||'',
+      'Môn':data.subject||'','Bài':data.title||'',
+      'Câu':data.questionNo?('Câu '+data.questionNo):'',
+      'Nội dung câu hỏi':data.question||'',
+      'Đáp án web đang để đúng':data.correctAnswer||'',
+      'Bạn đó đã chọn':data.selectedAnswer||'',
+      'Lời nhắn':data.note||'',
+      'Link bài':'https://nhan33551.github.io/NhanNew/'+(data.url||'index.html'),
+      'Mở StudyHub':'https://nhan33551.github.io/NhanNew/'
+    };
+    Object.keys(payload).forEach(k=>{if(!payload[k])delete payload[k];});
+    let ctrl=null,timer=null;
+    try{ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),4000);}catch(e){}
+    return fetch('https://formsubmit.co/ajax/'+encodeURIComponent(OWNER_EMAIL),{
+      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload),signal:ctrl?ctrl.signal:undefined,keepalive:true
+    }).then(r=>{
+      if(timer)clearTimeout(timer);
+      return r.json().catch(()=>({})).then(j=>({ok:r.ok&&String(j.success)!=='false',message:j.message||''}));
+    }).catch(()=>{if(timer)clearTimeout(timer);return{ok:false,message:''};});
+  }
+
+  const MESS_URL='https://m.me/thanh.nhan.405547';
+  function openOwnerMessenger(text){
+    const who=(fbProfile&&fbProfile.name)?('Em là '+fbProfile.name+' · Lớp '+(fbProfile.className||'?')+'\n'):'';
+    const full=who+String(text||'');
+    const done=()=>window.open(MESS_URL,'_blank');
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(full).then(done).catch(done);
+    else{
+      try{
+        const ta=document.createElement('textarea');
+        ta.value=full;ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();
+        document.execCommand('copy');ta.remove();
+      }catch(e){}
+      done();
+    }
+  }
   const banner=document.createElement('div');
   banner.id='fbBlockedBanner';
-  banner.innerHTML='⛔ Đang bị tạm khóa<br><span style="font-weight:600">Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....</span>'
-    +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">'
-    +'<a href="https://www.facebook.com/share/192NYiT2d9/" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#1877f2;color:#fff;font-weight:850;text-decoration:none;pointer-events:auto;touch-action:manipulation">💬 Nhắn tin cho Nhàn Đẹp Zai</a>'
+  banner.innerHTML='<div style="display:flex;gap:12px;align-items:center">'
+    +'<div style="width:48px;height:48px;flex:0 0 auto;border-radius:16px;background:rgba(239,68,68,.16);display:flex;align-items:center;justify-content:center;font-size:24px">⛔</div>'
+    +'<div style="min-width:0"><b style="font-size:16.5px">Tài khoản đang bị khóa</b>'
+    +'<div style="color:#aab3d6;font-size:13px;margin-top:2px">Nhắn Nhàn để mở lại nha.</div></div></div>'
+    +'<div style="display:flex;gap:8px;margin-top:16px">'
+    +'<input id="fbBlockedMsg" maxlength="500" placeholder="Gõ lời nhắn cho Nhàn..." style="flex:1;min-width:0;padding:13px 14px;border:0;border-radius:14px;font:inherit;font-size:14px;color:#111">'
+    +'<button type="button" id="fbBlockedSend" style="padding:13px 18px;border:0;border-radius:14px;background:#fff;color:#111827;font-weight:850;cursor:pointer">Gửi</button>'
     +'</div>'
-    +'<div style="margin-top:8px;font-size:12px;font-weight:600;opacity:.92">Hoặc nhắn ngay tại đây, Nhàn sẽ thấy trong web luôn, khỏi qua app nào hết</div>'
-    +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center">'
-    +'<input id="fbBlockedMsg" maxlength="500" placeholder="Ví dụ: Em bị chặn oan, mở cho em với..." style="flex:1;min-width:200px;padding:12px 14px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#111">'
-    +'<button type="button" id="fbBlockedSend" style="padding:12px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:850;cursor:pointer">Gửi lời nhắn</button>'
-    +'</div>'
-    +'<div id="fbBlockedStatus" style="margin-top:8px;font-size:12px;font-weight:700"></div>';
+    +'<button type="button" id="fbBlockedMess" style="width:100%;margin-top:10px;padding:13px 18px;border:0;border-radius:14px;background:linear-gradient(90deg,#00b2ff,#006aff 55%,#a033ff);color:#fff;font:inherit;font-weight:850;cursor:pointer">💬 Nhắn qua Messenger</button>'
+    +'<div style="color:#8b94b8;font-size:11.5px;text-align:center;margin-top:8px">Bấm Messenger là copy sẵn lời nhắn, qua đó dán rồi gửi</div>'
+    +'<div id="fbBlockedStatus" style="margin-top:8px;font-size:12.5px;font-weight:700;text-align:center;color:#aab3d6"></div>';
   document.body.appendChild(banner);
+  document.getElementById('fbBlockedMess').onclick=()=>{
+    const inp=document.getElementById('fbBlockedMsg');
+    const note=(inp.value||'').trim()||'Em bị khóa, mở cho em với ạ';
+    openOwnerMessenger('⛔ Em bị khóa StudyHub\nLời nhắn: '+note);
+    document.getElementById('fbBlockedStatus').textContent='Đã copy lời nhắn, qua Messenger dán rồi gửi nha.';
+  };
   document.getElementById('fbBlockedSend').onclick=async()=>{
     const inp=document.getElementById('fbBlockedMsg'),btn=document.getElementById('fbBlockedSend'),st=document.getElementById('fbBlockedStatus');
     if(!fbUser){st.textContent='Đăng nhập rồi mới gửi được nha.';return;}
@@ -836,11 +903,12 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         name:(fbProfile&&fbProfile.name)||(fbUser.email||'').split('@')[0],
         className:(fbProfile&&fbProfile.className)||'?',email:(fbUser.email||'').toLowerCase()
       });
-      inp.value='';st.textContent='✅ Đã gửi cho Nhàn Đẹp Zai rồi, đợi xíu nha.';
+      await notifyOwnerByEmail({type:'blocked_message',subject:'Trang chủ',title:'Trang chủ StudyHub',note:note.slice(0,500),url:'index.html'});
+      inp.value='';st.textContent='✅ Đã gửi rồi, đợi xíu nha.';
       btn.textContent='Đã gửi ✅';
     }catch(e){
       st.textContent='Chưa gửi được, kiểm tra mạng rồi thử lại nha.';
-      btn.disabled=false;btn.textContent='Gửi lời nhắn';
+      btn.disabled=false;btn.textContent='Gửi';
     }
   };
 
@@ -1662,14 +1730,14 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       el.innerHTML='<div style="max-width:380px;width:100%;background:#151b33;border:1px solid rgba(255,255,255,.16);'
         +'border-radius:22px;padding:28px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55)">'
         +'<div style="font-size:46px">😵</div>'
-        +'<h2 style="margin:10px 0 8px">Bị cấm vào web 15 phút</h2>'
+        +'<h2 style="margin:10px 0 8px">Tạm nghỉ 15 phút</h2>'
         +'<p id="tempBanText" style="color:#aab3d6;line-height:1.55;margin:0"></p>'
         +'<div id="tempBanClock" style="font-size:34px;font-weight:900;margin-top:14px"></div></div>';
       document.body.appendChild(el);
     }
     el.style.display='flex';
     $('tempBanText').textContent='Điểm thách đấu '+(tempBanData.score!=null?tempBanData.score:'dưới 5')
-      +' điểm, dưới 5 là bị cấm 15 phút nha. Ngồi ôn lại câu sai trong đầu đi rồi quay lại.';
+      +' điểm. Hết giờ vô lại nha.';
     $('tempBanClock').textContent='⏳ '+fmtClock(left);
     if(!tempBanTimer)tempBanTimer=setInterval(renderTempBan,500);
   }
@@ -2596,7 +2664,6 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         const v=snap.val();
         fbBlocked=v===true||(v&&v.blocked===true);
         banner.style.display=fbBlocked?'block':'none';
-        if(fbBlocked)toast('Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....');
       });
     }
     if(isOwner())startOwnerListeners(true);
@@ -2689,6 +2756,14 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
 
   $('ownerDockBtn').addEventListener('click',()=>go('owner'));
   if($('ownerReload'))$('ownerReload').onclick=()=>{startOwnerListeners(true);renderOwner();toast('Đang tải lại danh sách trực tuyến');};
+  if($('reportEmailTest'))$('reportEmailTest').onclick=async()=>{
+    const btn=$('reportEmailTest');btn.disabled=true;btn.textContent='⏳ Đang gửi thử…';
+    const r=await notifyOwnerByEmail({type:'report_question',subject:'Kiểm tra thông báo',title:'Email thử từ StudyHub',questionNo:'thử',question:'Đây là email thử của nút Báo sai.',note:'Thấy email này là từ nay có bạn báo sai hoặc nhắn lúc bị chặn, Gmail của bạn sẽ nhận thư liền.',url:'index.html'},true);
+    btn.disabled=false;btn.textContent='✉️ Gửi thử email';
+    if(r.ok)toast('✉️ Đã gửi thử, mở Gmail coi nha (kể cả mục Spam)');
+    else if(/activ/i.test(r.message||''))toast('📩 Gmail có thư Activate Form, bấm kích hoạt rồi gửi thử lại nha');
+    else toast('Chưa gửi được email thử, kiểm tra mạng rồi bấm lại nha');
+  };
   let customDocs=[];
   function renderOwnerDocs(){
     const box=$('ownerDocsList');if(!box)return;
@@ -3383,7 +3458,7 @@ function renderOwnerQuizzes(){
     if(!fbUser||!fbProfile)return;
     if(fbBlocked&&(doc||pomo)){
       e.preventDefault(); e.stopPropagation();
-      toast('Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....');
+      toast('⛔ Tài khoản đang bị khóa');
       return;
     }
     if(sub)setFbActivity(sub.dataset.sub,'Đang xem môn '+sub.dataset.sub);

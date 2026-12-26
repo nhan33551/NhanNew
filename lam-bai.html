@@ -1002,7 +1002,18 @@ async function reportQ(i){
   }catch(e){ok=false;}
   if(ok){
     if(btn)btn.textContent="✅ Đã báo";
-    alert("Đã gửi báo cáo câu "+(i+1)+" cho chủ web rồi nha. Cảm ơn bạn!");
+    const messText="🚩 Báo sai StudyHub\nMôn: "+(window.__shSubject||"")+" · Câu "+(i+1)
+      +"\nBài: "+EXAM.title+"\nCâu hỏi: "+String(q.q||"").slice(0,500)
+      +"\nĐáp án web đang để đúng: "+reportAnsText(q,ans[i],true)
+      +"\nEm đã chọn: "+reportAnsText(q,ans[i],false)
+      +(String(note||"").trim()?"\nLời nhắn: "+String(note).trim():"")
+      +"\nLink: "+location.href;
+    sheet('<h3>✅ Đã báo câu '+(i+1)+'</h3><p class="sm">Nhàn nhận trong web với email rồi.</p>',
+      [{label:"💬 Nhắn thêm qua Messenger",fn:()=>{
+          if(window.__shMessenger)window.__shMessenger(messText);
+          else window.open("https://m.me/thanh.nhan.405547","_blank");
+        }},
+       {label:"Đóng",cls:"soft"}]);
   }else{
     if(btn){btn.disabled=false;btn.textContent="🚩 Báo sai";}
     alert("Chưa gửi được báo cáo. Kiểm tra mạng, đăng nhập StudyHub rồi thử lại nha.");
@@ -1102,19 +1113,17 @@ function submit(auto){
     h.unshift({name:student,date:Date.now(),score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,spent,retry:isRetry,
       d:{sig:sigOf(),order,perms,ans,limit}});
     saveHist(h);
-    const _wrongs=[],_rights=[],_answers=[];
+    const _wrongs=[],_rights=[];
     Q.forEach((q,i)=>{
       let h=0;const str=(window.__shSubject||'')+'|'+(q.q||'');
       for(let k=0;k<str.length;k++)h=(h*31+str.charCodeAt(k))>>>0;
       const key='q'+h.toString(36);
-      const detail={key:key,question:String(q.q||'').slice(0,500),
-        correct:reportAnsText(q,ans[i],true).slice(0,500),
-        yours:reportAnsText(q,ans[i],false).slice(0,500),status:gr[i].s};
-      _answers.push(detail);
       if(gr[i].s==='ok')_rights.push(key);
-      else _wrongs.push(detail);
+      else _wrongs.push({key:key,question:String(q.q||'').slice(0,500),
+        correct:reportAnsText(q,ans[i],true).slice(0,500),
+        yours:reportAnsText(q,ans[i],false).slice(0,500)});
     });
-    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs.slice(0,40),rights:_rights,answers:_answers.slice(0,120),challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
+    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs.slice(0,40),rights:_rights,challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
   }
 
   const verdict=score>=9?"Xuất sắc!":score>=8?"Rất tốt!":score>=6.5?"Khá tốt":score>=5?"Đạt, cố thêm chút nữa nhé":"Cần ôn lại thêm";
@@ -1358,22 +1367,48 @@ bootPlayer();
   overlay.id = "shGuardOverlay";
   overlay.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,20,.9);backdrop-filter:blur(6px);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#f4f6ff;text-align:center";
   overlay.innerHTML =
-    '<div style="max-width:380px;width:100%;background:#151b33;border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:28px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55)">' +
-    '<div id="shGuardIcon" style="font-size:44px">⏳</div>' +
-    '<h2 id="shGuardTitle" style="margin:12px 0 8px;font-size:22px">Đang kiểm tra tài khoản</h2>' +
-    '<p id="shGuardText" style="color:#aab3d6;line-height:1.55;margin:0">Đợi chút nha...</p>' +
-    '<a id="shGuardHome" href="index.html" style="display:none;margin-top:18px;padding:13px 18px;border-radius:13px;background:#4f7cff;color:#fff;font-weight:800;text-decoration:none">Về StudyHub đăng nhập</a>' +
-    '<div id="shGuardContact" style="display:none;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap">' +
-    '<a href="https://www.facebook.com/share/192NYiT2d9/" target="_blank" rel="noopener" style="display:inline-block;padding:13px 18px;border-radius:13px;background:#1877f2;color:#fff;font-weight:800;text-decoration:none;pointer-events:auto;touch-action:manipulation">💬 Nhắn tin cho Nhàn Đẹp Zai</a>' +
+    '<div style="max-width:350px;width:100%;background:linear-gradient(180deg,#171e3a,#121830);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:26px 22px 22px;box-shadow:0 24px 70px rgba(0,0,0,.55)">' +
+    '<div id="shGuardIcon" style="width:64px;height:64px;margin:0 auto;border-radius:20px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:32px">⏳</div>' +
+    '<h2 id="shGuardTitle" style="margin:16px 0 6px;font-size:21px">Đang kiểm tra</h2>' +
+    '<p id="shGuardText" style="color:#aab3d6;font-size:14px;line-height:1.5;margin:0">Đợi chút nha...</p>' +
+    '<a id="shGuardHome" href="index.html" style="display:none;margin-top:18px;padding:13px 18px;border-radius:14px;background:#4f7cff;color:#fff;font-weight:800;text-decoration:none">Về StudyHub đăng nhập</a>' +
+    '<div id="shGuardContact" style="display:none;flex-direction:column;gap:10px;margin-top:20px">' +
+    '<div id="shBlockedForm" style="display:flex;gap:8px">' +
+    '<input id="shBlockedMsg" maxlength="500" placeholder="Gõ lời nhắn cho Nhàn..." style="flex:1;min-width:0;padding:13px 14px;border:0;border-radius:14px;font:inherit;font-size:14px;color:#111">' +
+    '<button type="button" id="shBlockedSend" style="padding:13px 18px;border:0;border-radius:14px;background:#fff;color:#111827;font-weight:850;cursor:pointer">Gửi</button>' +
     '</div>' +
-    '<p id="shGuardContactNote" style="display:none;color:#aab3d6;font-size:12px;line-height:1.5;margin:10px 0 0">Hoặc nhắn ngay tại đây, Nhàn sẽ thấy trong web luôn, khỏi qua app nào hết</p>' +
-    '<div id="shBlockedForm" style="display:none;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center">' +
-    '<input id="shBlockedMsg" maxlength="500" placeholder="Ví dụ: Em bị chặn oan, mở cho em với..." style="flex:1;min-width:190px;padding:12px 14px;border:0;border-radius:13px;font:inherit;font-size:14px;color:#111">' +
-    '<button type="button" id="shBlockedSend" style="padding:12px 16px;border:0;border-radius:13px;background:#fff;color:#111827;font-weight:850;cursor:pointer">Gửi lời nhắn</button>' +
+    '<button type="button" id="shGuardMess" style="width:100%;padding:13px 18px;border:0;border-radius:14px;background:linear-gradient(90deg,#00b2ff,#006aff 55%,#a033ff);color:#fff;font:inherit;font-weight:850;cursor:pointer">💬 Nhắn qua Messenger</button>' +
+    '<div style="color:#8b94b8;font-size:11.5px;line-height:1.45">Bấm Messenger là copy sẵn lời nhắn, qua đó dán rồi gửi</div>' +
     '</div>' +
-    '<p id="shBlockedStatus" style="display:none;color:#aab3d6;font-size:12px;font-weight:700;margin:8px 0 0"></p>' +
+    '<p id="shBlockedStatus" style="display:none;color:#aab3d6;font-size:12.5px;font-weight:700;margin:12px 0 0"></p>' +
     '</div>';
   document.body.appendChild(overlay);
+  var MESS_URL = "https://m.me/thanh.nhan.405547";
+  function shCopyText(t){
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      return navigator.clipboard.writeText(t).catch(function(){});
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }catch(e){}
+    return Promise.resolve();
+  }
+  window.__shMessenger = function(text){
+    var who = (typeof profile !== "undefined" && profile && profile.name)
+      ? "Em là " + profile.name + " · Lớp " + (profile.className || "?") + "\n" : "";
+    var full = who + String(text || "");
+    return shCopyText(full).then(function(){ window.open(MESS_URL, "_blank"); });
+  };
+  document.getElementById("shGuardMess").onclick = function(){
+    var inp = document.getElementById("shBlockedMsg");
+    var note = (inp.value || "").trim() || "Em bị khóa, mở cho em với ạ";
+    window.__shMessenger("⛔ Em bị khóa StudyHub\nLời nhắn: " + note);
+    var st = document.getElementById("shBlockedStatus");
+    st.style.display = "block";
+    st.textContent = "Đã copy lời nhắn, qua Messenger dán rồi gửi nha.";
+  };
   document.getElementById("shBlockedSend").onclick = async function(){
     var inp = document.getElementById("shBlockedMsg"), btn = this, st = document.getElementById("shBlockedStatus");
     var note = (inp.value || "").trim() || "Em bị chặn, cho em hỏi lí do ạ";
@@ -1387,11 +1422,11 @@ bootPlayer();
     }catch(e){ ok = false; }
     st.style.display = "block";
     if (ok){
-      inp.value = ""; st.textContent = "✅ Đã gửi cho Nhàn Đẹp Zai rồi, đợi xíu nha.";
+      inp.value = ""; st.textContent = "✅ Đã gửi rồi, đợi xíu nha.";
       btn.textContent = "Đã gửi ✅";
     }else{
       st.textContent = "Chưa gửi được, kiểm tra mạng rồi thử lại nha.";
-      btn.disabled = false; btn.textContent = "Gửi lời nhắn";
+      btn.disabled = false; btn.textContent = "Gửi";
     }
   };
 
@@ -1402,10 +1437,6 @@ bootPlayer();
     document.getElementById("shGuardText").textContent = text;
     document.getElementById("shGuardHome").style.display = home ? "inline-block" : "none";
     document.getElementById("shGuardContact").style.display = contact ? "flex" : "none";
-    var note = document.getElementById("shGuardContactNote");
-    if (note) note.style.display = contact ? "block" : "none";
-    var form = document.getElementById("shBlockedForm");
-    if (form) form.style.display = contact ? "flex" : "none";
   }
   function hide(){ overlay.style.display = "none"; }
 
@@ -1441,33 +1472,52 @@ bootPlayer();
     var week = 1 + Math.round(((d - first) / 86400000 - 3 + ((first.getDay() + 6) % 7)) / 7);
     return d.getFullYear() + "-W" + String(week).padStart(2, "0");
   }
-  // Người được mời: đăng nhập + nộp xong 1 bài mới tính cho người mời.
-  function markReferralDone(){
-    if (!profile || !profile.invitedBy || profile.referralDoneAt || email === OWNER_EMAIL) return;
-    var inviter = profile.invitedBy;
-    if (!/^[A-Za-z0-9_-]{10,}$/.test(inviter) || inviter === uid) return;
-    profile.referralDoneAt = Date.now();
-    db.ref("profiles/" + uid).update({referralDoneAt: TS}).catch(function(){});
-    db.ref("referrals/" + inviter + "/people/" + uid).update({
-      name: profile.name || "", className: profile.className || "",
-      status: "done", doneAt: TS
-    }).then(function(){
-      // Giữ 1 trong 3 chỗ mở khóa vĩnh viễn cho người mời.
-      var slots = ["1", "2", "3"];
-      (function claim(i){
-        if (i >= slots.length) return;
-        db.ref("referrals/" + inviter + "/slots/" + slots[i])
-          .transaction(function(cur){ return cur === null ? uid : undefined; })
-          .then(function(res){
-            if (res.committed) return;
-            db.ref("referrals/" + inviter + "/slots/" + slots[i]).once("value")
-              .then(function(snap){ if (snap.val() !== uid) claim(i + 1); })
-              .catch(function(){ claim(i + 1); });
-          })
-          .catch(function(){ claim(i + 1); });
-      })(0);
-    }).catch(function(){});
+
+  function notifyOwnerByEmail(data){
+    if (!data || (data.type !== "report_question" && data.type !== "blocked_message")) return Promise.resolve(false);
+    if (email === OWNER_EMAIL) return Promise.resolve(false);
+    try{
+      var lastKey = "studyhub-owner-email-notify-" + data.type;
+      var lastAt = Number(localStorage.getItem(lastKey) || 0);
+      if (Date.now() - lastAt < 45000) return Promise.resolve(false);
+      localStorage.setItem(lastKey, String(Date.now()));
+    }catch(e){}
+    var blocked = data.type === "blocked_message";
+    var payload = {
+      _subject: blocked ? "⛔ StudyHub: có lời nhắn khi bị chặn"
+        : "🚩 StudyHub: báo sai mới" + (data.subject ? " · " + data.subject : "") + (data.questionNo ? " · Câu " + data.questionNo : ""),
+      _template: "table",
+      _captcha: "false",
+      "Loại": blocked ? "Lời nhắn khi bị chặn" : "Báo đáp án sai",
+      "Người gửi": ((profile && profile.name) || email.split("@")[0]) + " · Lớp " + ((profile && profile.className) || "?"),
+      "Email người gửi": email,
+      "Môn": data.subject || SUBJECT || "",
+      "Bài": data.title || document.title || "",
+      "Câu": data.questionNo ? ("Câu " + data.questionNo + (data.originalNo && data.originalNo !== data.questionNo ? " (câu gốc " + data.originalNo + ")" : "")) : "",
+      "Nội dung câu hỏi": data.question || "",
+      "Đáp án web đang để đúng": data.correctAnswer || "",
+      "Bạn đó đã chọn": data.selectedAnswer || "",
+      "Lời nhắn": data.note || "",
+      "Link bài": "https://nhan33551.github.io/NhanNew/" + (data.url || location.pathname.split("/").pop()),
+      "Mở StudyHub": "https://nhan33551.github.io/NhanNew/"
+    };
+    Object.keys(payload).forEach(function(k){ if (!payload[k]) delete payload[k]; });
+    var ctrl = null, timer = null;
+    try{ ctrl = new AbortController(); timer = setTimeout(function(){ ctrl.abort(); }, 4000); }catch(e){}
+    return fetch("https://formsubmit.co/ajax/" + encodeURIComponent(OWNER_EMAIL), {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined,
+      keepalive: true
+    }).then(function(r){
+      if (timer) clearTimeout(timer);
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        return r.ok && String(j.success) !== "false";
+      });
+    }).catch(function(){ if (timer) clearTimeout(timer); return false; });
   }
+
   window.__shReport = function(data){
     if (!uid) return Promise.resolve(false);
     try{
@@ -1486,37 +1536,6 @@ bootPlayer();
         (data.rights || []).forEach(function(k){
           db.ref("profiles/" + uid + "/wrongQuestions/" + k).remove().catch(function(){});
         });
-        // Lưu từng câu đúng/sai cho chủ web xem theo môn + gom câu nhiều người sai nhất.
-        // Mỗi người chỉ tính 1 lần cho 1 câu theo lần nộp gần nhất; chủ web không tính vào thống kê lớp.
-        (function(){
-          var upd = {}, quizUrl = location.pathname.split("/").pop()
-            + (window.__shQuiz && window.__shQuiz.id ? "?id=" + encodeURIComponent(window.__shQuiz.id) : "");
-          (data.answers || []).slice(0, 120).forEach(function(a){
-            if (!a || !a.key) return;
-            var status = ["ok","part","no","blank"].includes(a.status) ? a.status : "no";
-            upd["profiles/" + uid + "/answerBank/" + a.key] = {
-              subject: data.subject || SUBJECT, title: data.title || "", cat: wrongCat, url: quizUrl,
-              question: String(a.question || "").slice(0, 500),
-              correct: String(a.correct || "").slice(0, 500),
-              yours: String(a.yours || "").slice(0, 500),
-              status: status, at: TS
-            };
-            if (email !== OWNER_EMAIL){
-              var base = "questionStats/" + a.key + "/";
-              upd[base + "subject"] = data.subject || SUBJECT;
-              upd[base + "title"] = data.title || "";
-              upd[base + "cat"] = wrongCat;
-              upd[base + "url"] = quizUrl;
-              upd[base + "question"] = String(a.question || "").slice(0, 500);
-              upd[base + "correct"] = String(a.correct || "").slice(0, 500);
-              upd[base + "updatedAt"] = TS;
-              upd[base + "wrongUsers/" + uid] = status === "ok" ? null : true;
-              upd[base + "rightUsers/" + uid] = status === "ok" ? true : null;
-            }
-          });
-          if (Object.keys(upd).length) db.ref().update(upd).catch(function(){});
-        })();
-        markReferralDone();
         if (data.challengeId && data.challengeId === chalId && !chalResultWritten){
           chalResultWritten = true;
           var nowTs = Date.now();
@@ -1574,13 +1593,13 @@ bootPlayer();
     }catch(e){}
     try{
       var hist = Object.assign({}, data || {});
-      delete hist.wrongs; delete hist.rights; delete hist.answers;
+      delete hist.wrongs; delete hist.rights;
       return db.ref("history/" + uid).push(Object.assign({
         at: TS,
         name: (profile && profile.name) || email.split("@")[0],
         className: (profile && profile.className) || "?",
         email: email
-      }, hist)).then(function(){return true;}).catch(function(){return false;});
+      }, hist)).then(function(){return notifyOwnerByEmail(hist).then(function(){return true;});}).catch(function(){return false;});
     }catch(e){return Promise.resolve(false);}
   };
 
@@ -1606,7 +1625,7 @@ bootPlayer();
         + "padding:20px;background:rgba(5,8,20,.95);color:#f4f6ff;text-align:center;font-family:system-ui";
       el.innerHTML = '<div style="max-width:380px;width:100%;background:#151b33;border:1px solid rgba(255,255,255,.16);'
         + 'border-radius:22px;padding:28px 22px"><div style="font-size:46px">😵</div>'
-        + '<h2 style="margin:10px 0 8px">Bị cấm vào web 15 phút</h2>'
+        + '<h2 style="margin:10px 0 8px">Tạm nghỉ 15 phút</h2>'
         + '<p id="shTempBanText" style="color:#aab3d6;line-height:1.55;margin:0"></p>'
         + '<div id="shTempBanClock" style="font-size:34px;font-weight:900;margin-top:14px"></div>'
         + '<a href="index.html" style="display:inline-block;margin-top:16px;color:#c4b5fd;font-weight:800">🏠 Về trang chủ</a></div>';
@@ -1614,7 +1633,7 @@ bootPlayer();
     }
     el.style.display = "flex";
     document.getElementById("shTempBanText").textContent =
-      "Điểm thách đấu " + (v.score != null ? v.score : "dưới 5") + " điểm, dưới 5 là bị cấm 15 phút nha.";
+      "Điểm thách đấu " + (v.score != null ? v.score : "dưới 5") + " điểm. Hết giờ vô lại nha.";
     var sec = Math.ceil(left / 1000);
     document.getElementById("shTempBanClock").textContent =
       "⏳ " + String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
@@ -1959,8 +1978,8 @@ bootPlayer();
       var v = snap.val();
       var blocked = (v === true || (v && v.blocked === true)) && email !== OWNER_EMAIL;
       if (blocked){
-        show("⛔", "Đang bị tạm khóa",
-          "Hãy liên hệ với Nhàn Đẹp Zai để giải quyết hiểu lầm hoặc biết thêm lí do....",
+        show("⛔", "Tài khoản đang bị khóa",
+          "Nhắn Nhàn để mở lại nha.",
           false, true);
       }else{
         hide();
