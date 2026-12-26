@@ -419,10 +419,86 @@ main.wrap{padding-bottom:104px}
 </style><style id="welcome-line-style">
 .welcome-line{display:inline-flex;align-items:center;max-width:100%;margin:0 0 12px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:clamp(13px,3.6vw,16px);font-weight:800;line-height:1.35;letter-spacing:.01em;text-shadow:0 1px 8px rgba(76,29,149,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .welcome-line span{color:#fde68a}
+
+/* Header cân đối + nút chia sẻ QR/link */
+header.wrap{gap:10px;padding:18px 0 10px}
+.brand{min-width:0;gap:9px;flex:0 1 auto}
+.brand-text{min-width:0}
+.brand .logo{width:42px;height:42px;flex:0 0 auto;border-radius:14px}
+.brand strong{font-size:19px;line-height:1.1;white-space:nowrap}
+.brand small{display:block;margin-top:3px;font-size:8.5px;letter-spacing:.09em;white-space:nowrap}
+.head-actions{align-items:center;gap:7px;flex:0 0 auto}
+.head-actions .btn.icon{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;flex:0 0 auto}
+#shareBtn svg{width:19px;height:19px;display:block}
+#account{height:40px;min-height:40px;padding:0 13px;gap:6px;white-space:nowrap;max-width:154px}
+#account .label{display:inline!important;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#account .avatar{width:26px;height:26px;flex:0 0 auto}
+#shareModal{padding:14px}
+#shareModal .dialog{width:min(360px,100%);text-align:center;padding:20px 18px 18px}
+.share-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;text-align:left}
+.share-head h2{font-size:21px}
+.share-head p{margin:3px 0 0}
+#shareClose{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:23px;line-height:1;flex:0 0 auto}
+.share-qr{width:min(224px,72vw);margin:16px auto 12px;padding:14px;background:#fff;border-radius:20px;box-shadow:0 12px 30px rgba(20,10,60,.22)}
+.share-qr svg{display:block;width:100%;height:auto}
+.share-link{margin:0 auto 14px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--glass2);color:var(--sub);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share-actions{display:grid;gap:9px}
+.share-actions .btn{width:100%;height:50px;min-height:50px;border-radius:15px;font-size:14.5px;font-weight:850;white-space:nowrap}
+#copyLinkBtn{background:linear-gradient(120deg,#7c3aed,#db2777);color:#fff;border:0;box-shadow:0 10px 24px rgba(124,58,237,.32)}
+@media(max-width:430px){
+ header.wrap{gap:8px}
+ .brand{gap:8px}.brand .logo{width:38px;height:38px;border-radius:13px}
+ .brand strong{font-size:17px}.brand small{font-size:7.8px;letter-spacing:.06em}
+ .head-actions{gap:6px}.head-actions .btn.icon{width:37px;height:37px;min-height:37px}
+ #account{height:38px;min-height:38px;padding:0 10px;max-width:126px}
+ #account .label{font-size:12px}
+}
+@media(max-width:370px){
+ header.wrap{gap:7px}
+ .brand{gap:7px}.brand .logo{width:34px;height:34px;border-radius:12px;font-size:19px}
+ .brand strong{font-size:15.5px}.brand small{font-size:7px;letter-spacing:.04em}
+ .head-actions{gap:5px}.head-actions .btn.icon{width:34px;height:34px;min-height:34px}
+ #shareBtn svg{width:17px;height:17px}
+ #account{height:36px;min-height:36px;padding:0 8px;max-width:108px}
+ #account .label{font-size:11.5px}
+}
+
+  /* Câu nhiều người sai nhất */
+  .hot-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+  .hot-chips::-webkit-scrollbar{display:none}
+  .hot-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--glass2);color:inherit;border-radius:99px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:750;cursor:pointer}
+  .hot-chip.on{background:linear-gradient(135deg,#f97316,#ec4899);color:#fff;border-color:transparent}
+  .hot-row{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--glass2)}
+  .hot-rank{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:rgba(249,115,22,.16);color:#fb923c}
+  .hot-row:nth-child(1) .hot-rank{background:linear-gradient(135deg,#f97316,#ec4899);color:#fff}
+  .hot-q{font-size:13.5px;line-height:1.55;font-weight:650;overflow-wrap:anywhere}
+  .hot-meta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .hot-bar{height:7px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden;margin-top:8px}
+  .hot-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f97316,#ef4444)}
+  .hot-correct{font-size:12.5px;line-height:1.55;margin-top:7px;color:#22c55e;overflow-wrap:anywhere}
+  .hot-mine{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:99px;background:rgba(239,68,68,.16);color:#f87171;font-size:11px;font-weight:800}
+  .hot-lock{position:relative;overflow:hidden;padding:2px}
+  .hot-blur{filter:blur(5px);opacity:.55;user-select:none;pointer-events:none;display:grid;gap:8px}
+  .hot-blur div{height:42px;border-radius:12px;background:rgba(148,163,184,.22)}
+
+  .invite-link-row{display:flex;gap:8px;margin-top:10px}
+  .invite-link-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--glass);color:inherit;padding:9px 11px;font:inherit;font-size:12px}
+  .invite-people{display:grid;gap:6px;margin-top:9px;text-align:left}
+  .invite-person{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--glass);font-size:12.5px}
+  .invite-person .st{margin-left:auto;font-size:11.5px;font-weight:800;white-space:nowrap}
+
+  .hot-folder{width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:11px 12px;border-radius:18px;border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+  .hot-folder-ic{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;font-size:19px;flex:0 0 auto;background:linear-gradient(135deg,rgba(249,115,22,.20),rgba(236,72,153,.20))}
+  .hot-folder b{display:block;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hot-folder small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hot-folder-badge{font-size:11px;font-weight:850;padding:4px 7px;border-radius:99px;background:rgba(249,115,22,.14);color:#fb923c;white-space:nowrap}
+  .hot-chev{font-size:17px;line-height:1;color:var(--muted);transition:transform .2s ease}
+  .hot-folder.open .hot-chev{transform:rotate(90deg)}
+  .hot-body{margin-top:8px;padding:12px;border-radius:18px}
 </style>
 </head>
 <body><div class="bg"></div>
-<header class="wrap"><div class="brand"><div class="logo">🎓</div><div><strong>StudyHub</strong><small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="theme" aria-label="Đổi giao diện">◐</button><button class="btn" id="account">👤 <span class="label">Đăng nhập / Đăng ký</span></button></div></header>
+<header class="wrap"><div class="brand"><div class="logo">🎓</div><div class="brand-text"><strong>StudyHub</strong><small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="shareBtn" aria-label="Chia sẻ StudyHub" title="Chia sẻ StudyHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 4.6 20.4 11l-7.2 6.4v-3.7c-4.9 0-7.9 1.7-10.1 5.2-.5-6.3 2.6-10.3 10.1-10.6V4.6Z"/></svg></button><button class="btn icon" id="theme" aria-label="Đổi giao diện" title="Đổi giao diện">◐</button><button class="btn" id="account" aria-label="Đăng nhập / Đăng ký" title="Đăng nhập / Đăng ký">👤 <span class="label">Đăng nhập</span></button></div></header>
 <main class="wrap">
 <section class="view active" id="homeView">
  <div class="hero glass"><div><div class="welcome-line">👋 Chào Mừng Các Em Đến Với <span>Địa Bàn Của Anh</span></div><div class="eyebrow">Learn · Practice · Improve</div><h1>Tri thức ở đây,<br><span style="color:var(--a)">tiến bộ mỗi ngày.</span></h1><p>Ôn tập và rèn luyện theo môn học. Cứ xem đề trước, đăng nhập khi muốn làm bài và lưu tiến trình nha.</p><div class="search"><input id="heroSearch" placeholder="Tìm tài liệu gì?"/><button class="btn primary" id="searchGo">⌕ Tìm kiếm</button></div></div><div class="hero-art"><div class="orb"><span class="book-float">📚</span></div><div class="float f1 glass">✨ Tài liệu chọn lọc</div><div class="float f2 glass">🎯 Học tập thông minh</div></div></div>
@@ -457,6 +533,17 @@ main.wrap{padding-bottom:104px}
  </div>
  <div class="panel glass" id="wrongPanel" style="margin-top:12px;padding:12px 14px">
   <div id="wrongList"></div>
+ </div>
+ <div id="hotWrongPanel" style="margin-top:12px">
+  <button type="button" class="glass hot-folder" id="hotFolderBtn" aria-expanded="false">
+   <span class="hot-folder-ic">📁</span>
+   <span style="flex:1;min-width:0"><b>Câu nhiều người sai nhất</b><small id="hotFolderSub">Câu nào cả lớp hay dính bẫy nhất, bấm để mở</small></span>
+   <span class="hot-folder-badge" id="hotFolderBadge">🔒</span>
+   <span class="hot-chev">▸</span>
+  </button>
+  <div class="panel glass hot-body" id="hotWrongBody" style="display:none">
+   <div id="hotWrongList"><div class="muted" style="font-size:13px">Đang kiểm tra...</div></div>
+  </div>
  </div>
  <div class="section-head"><div><h2>Chọn mục ôn tập</h2><p>Bấm vô mục, trong đó có từng môn</p></div></div>
  <div id="homeCats" style="display:grid;gap:12px"></div>
@@ -539,7 +626,7 @@ main.wrap{padding-bottom:104px}
 <div class="panel glass" id="personDetail" style="display:none;margin-bottom:12px"></div>
 </section>
 </main>
-<nav class="dock glass"><button class="active" data-go="home"><span class="dock-ic">⌂</span><span class="dock-label">Trang chủ</span></button><button data-go="study"><span class="dock-ic">◷</span><span class="dock-label">Học tập</span></button><button data-go="owner" id="ownerDockBtn" style="display:none"><span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span></button></nav><div class="toast" id="toast"></div><div class="modal" id="loginModal"><div class="dialog"><div class="auth-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow" id="authEyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" id="authCloseBtn" data-close="loginModal" aria-label="Đóng" title="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" id="authActions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><div id="avatarBox" class="avatar-box" style="display:none">
+<nav class="dock glass"><button class="active" data-go="home"><span class="dock-ic">⌂</span><span class="dock-label">Trang chủ</span></button><button data-go="study"><span class="dock-ic">◷</span><span class="dock-label">Học tập</span></button><button data-go="owner" id="ownerDockBtn" style="display:none"><span class="dock-ic">📝</span><span class="dock-label">Cập nhật đề cương</span></button></nav><div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="dialog"><div class="share-head"><div><h2 id="shareTitle">Chia sẻ StudyHub</h2><p>Đưa mã này cho bạn quét, hoặc sao chép đường link gửi qua.</p></div><button class="btn" id="shareClose" aria-label="Đóng" title="Đóng">×</button></div><div class="share-qr"><svg viewBox="0 0 29 29" role="img" aria-label="Mã QR StudyHub" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM17 10h1v1h-1zM22 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM0 13h1v1h-1zM3 13h1v1h-1zM8 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1z" fill="#17122e"/></svg></div><div class="share-link">https://nhan33551.github.io/NhanNew/</div><div class="share-actions"><button class="btn" id="copyLinkBtn">🔗 Sao chép đường link</button><button class="btn" id="nativeShareBtn">↪ Chia sẻ qua ứng dụng khác</button></div></div></div><div class="toast" id="toast"></div><div class="modal" id="loginModal"><div class="dialog"><div class="auth-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow" id="authEyebrow">STUDYHUB ACCOUNT</div><h2 id="authTitle">Đăng nhập</h2></div><button class="btn icon" id="authCloseBtn" data-close="loginModal" aria-label="Đóng" title="Đóng">×</button></div><p id="authSubtitle">Xem đề thì không cần đăng nhập. Làm bài mới cần tài khoản nha.</p><div id="authNameRow" class="formrow" style="display:none"><label>Họ và tên</label><input id="authName" autocomplete="name" placeholder="Tên của bạn"></div><div class="formrow"><label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div><div class="formrow"><label>Mật khẩu</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div><div id="authConfirmRow" class="formrow" style="display:none"><label>Nhập lại mật khẩu</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></div><div class="notice" id="authNotice">Đăng ký bằng tên, lớp, email và mật khẩu. Mỗi bạn dùng một tài khoản riêng nha.</div><div class="dialog-actions" id="authActions" style="justify-content:space-between"><button class="link" id="authSwitch">Chưa có tài khoản? Đăng ký</button><button class="btn primary" id="authSubmit">Đăng nhập</button></div><div id="avatarBox" class="avatar-box" style="display:none">
 <div class="avatar-head"><span id="avatarPreview"></span><div><b style="font-size:18px">Đổi tên &amp; avatar</b><div class="muted" id="avatarFrameName" style="font-size:12px;margin-top:3px">Chưa đeo viền</div></div></div>
 <div class="rename-label">✏️ Tên hiển thị</div>
 <div class="rename-row"><input id="renameInput" maxlength="30" autocomplete="name" placeholder="Nhập tên mới"><button class="btn primary" id="renameBtn" type="button">Đổi tên</button></div>
@@ -609,7 +696,7 @@ function heartbeat(){if(!currentUser)return;const users=readUsers();const name=u
 function startPresence(){heartbeat();clearInterval(presenceTimer);presenceTimer=setInterval(heartbeat,5000);window.addEventListener('storage',()=>{renderOwner()})}
 function stopPresence(){clearInterval(presenceTimer);if(!currentUser)return;const map=readPresence();if(map[currentUser]){map[currentUser].lastSeen=0;writePresence(map)}}
 function openOwnerGate(){}
-function updateAccountButton(){const btn=$('account');if(!btn)return;const users=readUsers();if(currentUser){const name=users[currentUser]?.name||currentUser.split('@')[0];btn.className='user-chip';btn.innerHTML=`<span class="avatar" style="background:${avatarColor(currentUser)}">${initials(name)}<i class="dot" title="Online"></i></span><span class="label">${name}</span>`;$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}else{btn.className='btn';btn.innerHTML='👤 <span class="label">Đăng nhập / Đăng ký</span>';$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}const notice=$('accountNotice');if(notice)notice.textContent=currentUser?'Đã đăng nhập.':'Đăng nhập để vào học.'}
+function updateAccountButton(){const btn=$('account');if(!btn)return;const users=readUsers();if(currentUser){const name=users[currentUser]?.name||currentUser.split('@')[0];btn.className='user-chip';btn.innerHTML=`<span class="avatar" style="background:${avatarColor(currentUser)}">${initials(name)}<i class="dot" title="Online"></i></span><span class="label">${name}</span>`;$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}else{btn.className='btn';btn.innerHTML='👤 <span class="label">Đăng nhập</span>';$('ownerDockBtn')&&($('ownerDockBtn').style.display='none')}const notice=$('accountNotice');if(notice)notice.textContent=currentUser?'Đã đăng nhập.':'Đăng nhập để vào học.'}
 const fmtClock=ts=>{if(!ts)return 'chưa rõ';const d=new Date(ts);const p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
 const fmtDur=ms=>{const sec=Math.max(0,Math.floor((ms||0)/1000));const p=n=>String(n).padStart(2,'0');return p(Math.floor(sec/3600))+':'+p(Math.floor(sec%3600/60))+':'+p(sec%60)};
 const readLocalBlocked=()=>{try{return JSON.parse(localStorage.getItem('studyhub-blocked-local')||'{}')}catch{return {}}};
@@ -648,6 +735,14 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   try{fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
   const fbDb=firebase.database();
   const TS=firebase.database.ServerValue.TIMESTAMP;
+  try{
+    const refParam=new URLSearchParams(location.search).get('ref')||'';
+    if(/^[A-Za-z0-9_-]{10,}$/.test(refParam)){
+      localStorage.setItem('studyhub-pending-ref',refParam);
+      const clean=new URL(location.href);clean.searchParams.delete('ref');
+      history.replaceState(null,'',clean.pathname+clean.search+clean.hash);
+    }
+  }catch(e){}
   let fbUser=null, fbProfile=null, fbBlocked=false, pendingProfile=false;
   let fbAuthReady=false;
   let cachedProfile=null;
@@ -664,6 +759,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   let publicPresenceData={}, publicListeningUid='';
   let leaderboardData={}, leaderboardListeningUid='';
   let lbMode='all', wrongData={}, wrongListeningUid='';
+  let hotWrongData=null, hotWrongSubject='Tất cả', hotWrongListeningUid='';
+  let referralData={}, referralListeningUid='';
+  let hotFolderOpen=false;
   let wrongNav={subject:null,cat:null};
   let myBusyChallenge=null, tempBanData=null, tempBanListeningUid='', tempBanTimer=null;
   let pomoEndsAt=Number(localStorage.getItem('sh_pomo_ends')||0)||0, prevPomoMembers={};
@@ -809,10 +907,10 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
           +'<span class="label">'+esc(cachedProfile.name)+'</span>';
       }else if(!fbAuthReady){
         btn.className='btn';
-        btn.innerHTML='⏳ <span class="label">Đang kiểm tra...</span>';
+        btn.innerHTML='⏳ <span class="label">Đang kiểm tra</span>';
       }else{
         btn.className='btn';
-        btn.innerHTML='👤 <span class="label">Đăng nhập / Đăng ký</span>';
+        btn.innerHTML='👤 <span class="label">Đăng nhập</span>';
       }
     }
     setOwnerDock();
@@ -1311,7 +1409,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         entries:lbEntriesFor(lbMode==='week'?wsubs:subs)};
     }).filter(r=>r.count>0&&r.p.role!=='owner')
       .sort((a,b)=>(b.total-a.total)||((a.p.updatedAt||0)-(b.p.updatedAt||0)))
-      .slice(0,10);
+      .slice(0,5);
     if(!rows.length){
       box.innerHTML=bossHTML+(lbMode==='week'?'<div class="muted" style="font-size:13px;padding:4px 2px">Tuần này chưa ai có điểm, làm bài mở hàng đi nè 📅</div>':'');
       return;
@@ -1589,6 +1687,224 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     fbDb.ref('profiles/'+fbUser.uid+'/wrongQuestions').on('value',snap=>{
       wrongData=snap.val()||{};renderWrongs();
     },()=>renderWrongs());
+  }
+  function pendingRef(){
+    try{
+      const v=localStorage.getItem('studyhub-pending-ref')||'';
+      return /^[A-Za-z0-9_-]{10,}$/.test(v)?v:'';
+    }catch(e){return '';}
+  }
+  function newProfileWithRef(base,uid){
+    const p=Object.assign({},base,{createdAt:Date.now()});
+    const ref=pendingRef();
+    if(ref&&ref!==uid)p.invitedBy=ref;
+    return p;
+  }
+  async function registerReferralJoined(profile,uid){
+    if(!profile||!profile.invitedBy||profile.invitedBy===uid)return;
+    try{
+      const ref=fbDb.ref('referrals/'+profile.invitedBy+'/people/'+uid);
+      const snap=await ref.once('value');
+      if(!snap.exists()){
+        await ref.set({name:profile.name||'',className:profile.className||'',at:TS,status:'joined'});
+      }
+      localStorage.removeItem('studyhub-pending-ref');
+    }catch(e){}
+  }
+  async function claimReferralSlot(inviter){
+    if(!fbUser||!inviter||inviter===fbUser.uid)return;
+    for(const slot of ['1','2','3']){
+      try{
+        const res=await fbDb.ref('referrals/'+inviter+'/slots/'+slot)
+          .transaction(cur=>cur===null?fbUser.uid:undefined);
+        if(res.committed)return;
+        const snap=await fbDb.ref('referrals/'+inviter+'/slots/'+slot).once('value');
+        if(snap.val()===fbUser.uid)return;
+      }catch(e){}
+    }
+  }
+  async function ensureReferralDoneClaim(){
+    if(!fbUser||!fbProfile||!fbProfile.invitedBy||!fbProfile.referralDoneAt)return;
+    try{
+      await fbDb.ref('referrals/'+fbProfile.invitedBy+'/people/'+fbUser.uid)
+        .update({name:fbProfile.name||'',className:fbProfile.className||'',status:'done',doneAt:fbProfile.referralDoneAt});
+      await claimReferralSlot(fbProfile.invitedBy);
+    }catch(e){}
+  }
+  function referralPeople(){
+    const people=(referralData&&referralData.people)||{};
+    return Object.keys(people).map(uid=>Object.assign({uid:uid},people[uid]||{}))
+      .sort((x,y)=>(x.at||0)-(y.at||0));
+  }
+  function referralDoneCount(){
+    const done=referralPeople().filter(p=>p.status==='done').length;
+    const slots=Object.keys((referralData&&referralData.slots)||{}).length;
+    return Math.max(done,slots);
+  }
+  function canSeeHotWrongs(){
+    return isOwner()||!!(fbProfile&&fbProfile.hotWrongUnlocked)||referralDoneCount()>=3;
+  }
+  function inviteLink(){
+    if(!fbUser)return '';
+    return location.origin+location.pathname+'?ref='+encodeURIComponent(fbUser.uid);
+  }
+  function startReferralListener(){
+    if(!fbUser)return;
+    if(referralListeningUid===fbUser.uid)return;
+    referralListeningUid=fbUser.uid;
+    referralData={};
+    fbDb.ref('referrals/'+fbUser.uid).on('value',snap=>{
+      if(referralListeningUid!==fbUser.uid)return;
+      referralData=snap.val()||{};
+      if(referralDoneCount()>=3&&fbProfile&&!fbProfile.hotWrongUnlocked){
+        // Mở khóa vĩnh viễn: ghi cờ vào hồ sơ, sau này không bị khóa lại nữa.
+        fbProfile=Object.assign({},fbProfile,{hotWrongUnlocked:true});
+        fbDb.ref('profiles/'+fbUser.uid).update({hotWrongUnlocked:true,hotWrongUnlockedAt:TS}).catch(()=>{});
+        const seenKey='studyhub-hot-unlocked-'+fbUser.uid;
+        if(!localStorage.getItem(seenKey)){
+          localStorage.setItem(seenKey,'1');
+          toast('🎉 Đủ 3 người rồi, Câu nhiều người sai nhất đã mở khóa vĩnh viễn!');
+          setHotFolderOpen(true);
+        }
+      }
+      startHotWrongListener();
+      renderHotWrongs();
+    },()=>renderHotWrongs());
+  }
+  function startHotWrongListener(){
+    if(!fbUser||!canSeeHotWrongs()){renderHotWrongs();return;}
+    if(hotWrongListeningUid===fbUser.uid){renderHotWrongs();return;}
+    hotWrongListeningUid=fbUser.uid;
+    fbDb.ref('questionStats').on('value',snap=>{
+      hotWrongData=snap.val()||{};renderHotWrongs();
+    },()=>{hotWrongData={};renderHotWrongs();});
+    renderHotWrongs();
+  }
+  function copyInviteLink(){
+    const link=inviteLink();if(!link)return;
+    const done=()=>toast('Đã sao chép link mời của bạn 🔗 Gửi cho 3 người bạn nha');
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(done).catch(()=>toast(link));
+    }else{
+      const ta=document.createElement('textarea');
+      ta.value=link;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}catch(e){toast(link);}
+      ta.remove();
+    }
+  }
+  function shareInviteLink(){
+    const link=inviteLink();if(!link)return;
+    if(navigator.share){
+      navigator.share({title:'StudyHub',
+        text:'Vô StudyHub ôn tập với mình nè, đăng nhập rồi làm thử 1 bài nha 📚',
+        url:link}).catch(()=>{});
+    }else copyInviteLink();
+  }
+  function setHotFolderOpen(open){
+    hotFolderOpen=!!open;
+    if(window.__setHotFolderOpen){window.__setHotFolderOpen(hotFolderOpen);return;}
+    const btn=$('hotFolderBtn'), body=$('hotWrongBody');
+    if(btn){btn.classList.toggle('open',hotFolderOpen);btn.setAttribute('aria-expanded',hotFolderOpen?'true':'false');}
+    if(body)body.style.display=hotFolderOpen?'block':'none';
+  }
+  function updateHotFolderMeta(){
+    const badge=$('hotFolderBadge'), sub=$('hotFolderSub');
+    if(!badge||!sub)return;
+    if(!fbUser){
+      badge.textContent='🔒';badge.style.color='#fb923c';badge.style.background='rgba(249,115,22,.14)';
+      sub.textContent='Bấm để xem cách mở khóa';
+    }else if(canSeeHotWrongs()){
+      badge.textContent=isOwner()?'🔥 Chủ web':'✅ Đã mở';
+      badge.style.color='#22c55e';badge.style.background='rgba(34,197,94,.14)';
+      sub.textContent='Câu nào cả lớp hay dính bẫy nhất, bấm để mở';
+    }else{
+      badge.textContent='🔒'+Math.min(3,referralDoneCount())+'/3';
+      badge.style.color='#fb923c';badge.style.background='rgba(249,115,22,.14)';
+      sub.textContent='Mời 3 bạn để mở khóa vĩnh viễn';
+    }
+  }
+  function renderHotWrongs(){
+    updateHotFolderMeta();
+    const box=$('hotWrongList');if(!box)return;
+    if(fbUser)window.__shInviteLink=inviteLink();
+    if(!fbUser){
+      box.innerHTML='<div class="hot-lock">'
+        +'<b style="font-size:13.5px">🔒 Muốn mở khóa, hãy chia sẻ cho 3 người bạn của bạn</b>'
+        +'<div class="muted" style="font-size:12px;margin-top:5px;line-height:1.6">Đăng nhập để lấy link mời riêng của bạn.<br>'
+        +'⚠️ Lưu ý: người được mời phải <b>đăng nhập và làm xong ít nhất 1 bài</b> thì mới được tính nha.</div>'
+        +'</div>';
+      return;
+    }
+    if(!canSeeHotWrongs()){
+      const done=Math.min(3,referralDoneCount());
+      const people=referralPeople();
+      const peopleHTML=people.length
+        ?'<div class="invite-people">'+people.map(p=>
+            '<div class="invite-person"><span>'+(p.status==='done'?'✅':'⏳')+'</span>'
+            +'<span style="min-width:0"><b>'+esc(p.name||'Bạn mới')+'</b>'
+            +(p.className?' <span class="muted">· Lớp '+esc(p.className)+'</span>':'')+'</span>'
+            +'<span class="st" style="color:'+(p.status==='done'?'#22c55e':'#fb923c')+'">'
+            +(p.status==='done'?'Đã làm bài':'Chưa làm bài')+'</span></div>').join('')+'</div>'
+        :'';
+      box.innerHTML='<div class="hot-lock">'
+        +'<b style="font-size:13.5px">🔒 Muốn mở khóa, hãy chia sẻ cho 3 người bạn của bạn</b>'
+        +'<div class="muted" style="font-size:12px;margin-top:5px;line-height:1.6">'
+        +'⚠️ Lưu ý: người được mời phải <b>đăng nhập và làm xong ít nhất 1 bài</b> thì mới được tính nha. '
+        +'Đủ 3 người là mở khóa <b>vĩnh viễn</b> luôn 🎉</div>'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">'
+        +'<span class="muted" style="font-size:12px">Đã đủ điều kiện</span><b style="font-size:13px">'+done+'/3 người</b></div>'
+        +'<div class="hot-bar" style="margin-top:6px"><i style="width:'+(done/3*100)+'%"></i></div>'
+        +peopleHTML
+        +'<div class="invite-link-row"><input id="inviteLinkInput" readonly value="'+esc(inviteLink())+'">'
+        +'<button type="button" class="btn" id="inviteCopyBtn" style="min-height:40px">Sao chép</button></div>'
+        +'<button type="button" class="btn primary" id="hotShareBtn" style="margin-top:9px;width:100%;min-height:42px">↪ Chia sẻ cho bạn bè</button>'
+        +'</div>';
+      const cb=$('inviteCopyBtn');if(cb)cb.onclick=copyInviteLink;
+      const sb=$('hotShareBtn');if(sb)sb.onclick=shareInviteLink;
+      const inp=$('inviteLinkInput');if(inp)inp.onclick=()=>inp.select();
+      return;
+    }
+    if(hotWrongData===null){
+      box.innerHTML='<div class="muted" style="font-size:13px">Đang tải thống kê câu sai...</div>';return;
+    }
+    const all=Object.keys(hotWrongData||{}).map(key=>{
+      const q=hotWrongData[key]||{};
+      const wrong=Object.keys(q.wrongUsers||{}).length;
+      const right=Object.keys(q.rightUsers||{}).length;
+      return Object.assign({key:key,wrong:wrong,right:right,total:wrong+right},q);
+    }).filter(q=>q.total>0&&q.wrong>0);
+    const unlockedNote=isOwner()?''
+      :'<div class="muted" style="font-size:11.5px;margin-top:8px">🎉 Đã mở khóa vĩnh viễn nhờ mời đủ 3 người bạn đăng nhập và làm bài.</div>';
+    if(!all.length){
+      box.innerHTML='<div class="muted" style="font-size:13px;line-height:1.6">Chưa có dữ liệu câu sai nào. Thống kê bắt đầu tính từ lúc cập nhật file làm bài mới, có người nộp bài là hiện ở đây nha.</div>'+unlockedNote;
+      return;
+    }
+    const subjectsPresent=['Tất cả'].concat(subjects.map(x=>x[1]).filter(name=>all.some(q=>q.subject===name)));
+    if(!subjectsPresent.includes(hotWrongSubject))hotWrongSubject='Tất cả';
+    const rows=all.filter(q=>hotWrongSubject==='Tất cả'||q.subject===hotWrongSubject)
+      .sort((x,y)=>y.wrong-x.wrong||(y.wrong/y.total)-(x.wrong/x.total)||(y.updatedAt||0)-(x.updatedAt||0))
+      .slice(0,10);
+    box.innerHTML='<div class="hot-chips">'+subjectsPresent.map(name=>
+        '<button type="button" class="hot-chip'+(name===hotWrongSubject?' on':'')+'" data-hot-subject="'+esc(name)+'">'+esc(name)+'</button>').join('')
+      +'</div><div style="display:grid;gap:8px">'
+      +rows.map((q,i)=>{
+        const pct=Math.round(q.wrong/q.total*100);
+        const mine=fbUser&&q.wrongUsers&&q.wrongUsers[fbUser.uid];
+        return '<div class="hot-row"><div class="hot-rank">'+(i+1)+'</div><div>'
+          +'<div class="hot-q">'+esc(q.question||'Câu hỏi chưa có nội dung')+'</div>'
+          +'<div class="hot-meta">'+esc(q.subject||'')+(q.cat?' · '+esc(q.cat):'')+(q.title?' · '+esc(q.title):'')
+          +' · <b style="color:#fb923c">'+q.wrong+'/'+q.total+' người sai ('+pct+'%)</b></div>'
+          +'<div class="hot-bar"><i style="width:'+pct+'%"></i></div>'
+          +(q.correct?'<div class="hot-correct">✅ Đáp án đúng: '+esc(q.correct)+'</div>':'')
+          +(mine?'<span class="hot-mine">😅 Bạn cũng sai câu này</span>':'')
+          +'</div></div>';
+      }).join('')
+      +'</div><div class="muted" style="font-size:11.5px;margin-top:8px">Hiện 5 câu sai nhiều nhất · mỗi người chỉ tính 1 lần cho 1 câu, theo lần nộp gần nhất.</div>'
+      +unlockedNote;
+    box.querySelectorAll('[data-hot-subject]').forEach(btn=>btn.onclick=()=>{
+      hotWrongSubject=btn.dataset.hotSubject;renderHotWrongs();
+    });
   }
 
   function setFbActivity(subject,activity){
@@ -2027,6 +2343,49 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
       .join('');
     return html||'<div class="muted" style="font-size:13px;padding:8px 2px">Chưa có hoạt động nào.</div>';
   }
+  function answerRowsOf(uid){
+    const p=profilesData[uid]||{};
+    const bank=Object.assign({},p.answerBank||{});
+    Object.keys(p.wrongQuestions||{}).forEach(key=>{
+      if(!bank[key])bank[key]=Object.assign({status:'no'},p.wrongQuestions[key]);
+    });
+    return Object.keys(bank).map(key=>Object.assign({key:key},bank[key]));
+  }
+  function answerBankInnerHTML(uid){
+    const rows=answerRowsOf(uid);
+    if(!rows.length)return '<div class="muted" style="font-size:13px;padding:8px 2px;line-height:1.6">Chưa có dữ liệu từng câu. Dữ liệu bắt đầu ghi từ lúc cập nhật file làm bài mới, bạn này nộp bài lại là hiện đủ câu đúng/sai ở đây nha.</div>';
+    const meta={ok:['✅','Đúng','#4ade80'],part:['🟠','Một phần','#fb923c'],no:['❌','Sai','#f87171'],blank:['⚪','Bỏ trống','#94a3b8']};
+    const order={no:0,part:1,blank:2,ok:3};
+    const bySubject={};
+    rows.forEach(r=>{const k=r.subject||'Khác';(bySubject[k]=bySubject[k]||[]).push(r);});
+    return Object.keys(bySubject).sort((a,b)=>{
+      const wa=bySubject[a].filter(r=>r.status!=='ok').length;
+      const wb=bySubject[b].filter(r=>r.status!=='ok').length;
+      return wb-wa||a.localeCompare(b,'vi');
+    }).map(subject=>{
+      const list=bySubject[subject].slice().sort((a,b)=>
+        (order[a.status]??9)-(order[b.status]??9)||(b.at||0)-(a.at||0));
+      const ok=list.filter(r=>r.status==='ok').length;
+      const part=list.filter(r=>r.status==='part').length;
+      const no=list.filter(r=>r.status==='no').length;
+      const blank=list.filter(r=>r.status==='blank').length;
+      const inner=list.slice(0,80).map(r=>{
+        const m=meta[r.status]||meta.no;
+        return '<div style="padding:10px 2px;border-top:1px solid var(--line);font-size:13px;line-height:1.6">'
+          +'<b style="color:'+m[2]+'">'+m[0]+' '+m[1]+'</b>'
+          +(r.cat?' <span class="muted">· '+esc(r.cat)+'</span>':'')
+          +(r.title?' <span class="muted">· '+esc(r.title)+'</span>':'')
+          +'<br>'+esc(r.question||'Câu hỏi chưa có nội dung')
+          +'<br><span class="muted">Bạn này chọn:</span> '+esc(r.yours||'Chưa chọn')
+          +'<br><span style="color:#4ade80">Đáp án đúng:</span> '+esc(r.correct||'')
+          +(r.at?'<br><span class="muted" style="font-size:11.5px">'+esc(fmtDateTime(r.at))+'</span>':'')
+          +'</div>';
+      }).join('')+(list.length>80?'<div class="muted" style="font-size:12px;padding:8px 2px">Đang hiện 80 câu đầu, còn '+(list.length-80)+' câu nữa.</div>':'');
+      return folderHTML(uid+'|answers|'+subject,'📘',subject,
+        '✅ '+ok+' đúng · ❌ '+no+' sai'+(part?' · 🟠 '+part+' một phần':'')+(blank?' · ⚪ '+blank+' bỏ trống':''),
+        list.length+' câu',inner);
+    }).join('');
+  }
   function openPerson(uid){
     const panel=$('personDetail');
     if(!panel)return;
@@ -2093,6 +2452,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         +'<div class="stat glass" style="padding:10px 6px;text-align:center"><strong style="display:block;font-size:18px">'+(subs.length?best:'—')+'</strong><span class="muted" style="font-size:11px">Điểm cao nhất</span></div>'
         +'<div class="stat glass" style="padding:10px 6px;text-align:center"><strong style="display:block;font-size:18px">'+(subs.length?(Math.round(avg*100)/100):'—')+'</strong><span class="muted" style="font-size:11px">Điểm trung bình</span></div>'
         +'</div>'
+        +folderHTML(uid+'|answers','✅','Câu đúng / sai theo môn','Chủ web xem từng câu bạn này đã làm',answerRowsOf(uid).length+' câu',answerBankInnerHTML(uid))
         +folderHTML(uid+'|subjects','📚','Từng môn đã làm','Bấm vô môn để xem tiếp',subjectRows.length+' môn',subjectsInner)
         +folderHTML(uid+'|history','🕘','Lịch sử chi tiết','Chia theo loại hoạt động, mới nhất ở trên',events.length+' mục',
             catFoldersHTML(uid+'|history',events));
@@ -2211,6 +2571,10 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     renderLeaderboard();
     startCheerListener();
     startWrongListener();
+    startReferralListener();
+    registerReferralJoined(fbProfile,fbUser.uid);
+    ensureReferralDoneClaim();
+    startHotWrongListener();
     startTempBanListener();
     startChallengeListener();
     const summaryId=new URLSearchParams(location.search).get('summary');
@@ -2252,6 +2616,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     renderLeaderboard();
     renderPomodoro();
     renderWrongs();
+    renderHotWrongs();
   }
 
   function authErrorText(e){
@@ -2276,8 +2641,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         if(!name)return toast('Hãy nhập họ và tên');
         if(!className)return toast('Hãy nhập lớp');
         busy('⏳ Đang lưu hồ sơ…');
-        fbProfile={name,className,email:(fbUser.email||'').toLowerCase()};
+        fbProfile=newProfileWithRef({name,className,email:(fbUser.email||'').toLowerCase()},fbUser.uid);
         await fbDb.ref('profiles/'+fbUser.uid).set(fbProfile);
+        await registerReferralJoined(fbProfile,fbUser.uid);
         pendingProfile=false;
         enterApp();
         toast('Vào học thôi');
@@ -2294,8 +2660,9 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
         if($('authConfirm').value!==password)return toast('Mật khẩu nhập lại chưa khớp');
         busy('⏳ Đang đăng ký…');
         const cred=await fbAuth.createUserWithEmailAndPassword(email,password);
-        fbProfile={name,className,email};
+        fbProfile=newProfileWithRef({name,className,email},cred.user.uid);
         await fbDb.ref('profiles/'+cred.user.uid).set(fbProfile);
+        await registerReferralJoined(fbProfile,cred.user.uid);
         toast('Đăng ký thành công');
       }else{
         busy('⏳ Đang đăng nhập…');
@@ -3049,9 +3416,11 @@ function renderOwnerQuizzes(){
       if(!profile)await new Promise(r=>setTimeout(r,600));
     }
     if(profile){
-      fbProfile=profile; pendingProfile=false; enterApp();
+      fbProfile=profile; pendingProfile=false;
+      if(!profile.invitedBy){try{localStorage.removeItem('studyhub-pending-ref');}catch(e){}}
+      enterApp();
     }else if(fbProfile&&fbProfile.email===(user.email||'').toLowerCase()){
-      try{await fbDb.ref('profiles/'+user.uid).set(fbProfile);}catch(e){}
+      try{await fbDb.ref('profiles/'+user.uid).set(fbProfile);await registerReferralJoined(fbProfile,user.uid);}catch(e){}
       pendingProfile=false; enterApp();
     }else if((user.email||'').toLowerCase()===OWNER_EMAIL){
       fbProfile={name:'Chủ web',className:'Chủ web',email:OWNER_EMAIL};
@@ -3193,6 +3562,54 @@ function renderOwnerQuizzes(){
       });
     })
     .catch(function(){});
+})();
+</script>
+
+<script>
+(function(){
+  var STUDYHUB_URL='https://nhan33551.github.io/NhanNew/';
+  var modal=document.getElementById('shareModal');
+  var copyBtn=document.getElementById('copyLinkBtn');
+  function closeShare(){modal.classList.remove('open')}
+  document.getElementById('shareBtn').addEventListener('click',function(){modal.classList.add('open')});
+  document.getElementById('shareClose').addEventListener('click',closeShare);
+  modal.addEventListener('click',function(e){if(e.target===modal)closeShare()});
+  function copied(){
+    copyBtn.textContent='Đã sao chép ✓';
+    if(typeof toast==='function')toast('Đã sao chép đường link StudyHub 🔗');
+    setTimeout(function(){copyBtn.textContent='🔗 Sao chép đường link'},1800);
+  }
+  function copyLink(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(window.__shInviteLink||STUDYHUB_URL).then(copied).catch(fallbackCopy);
+    }else fallbackCopy();
+  }
+  function fallbackCopy(){
+    var ta=document.createElement('textarea');
+    ta.value=window.__shInviteLink||STUDYHUB_URL;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');copied()}catch(e){if(typeof toast==='function')toast(STUDYHUB_URL)}
+    ta.remove();
+  }
+  copyBtn.addEventListener('click',copyLink);
+  document.getElementById('nativeShareBtn').addEventListener('click',function(){
+    if(navigator.share){
+      navigator.share({title:'StudyHub',text:'Vô StudyHub ôn tập với mình nè, làm bài để có tên sánh vai với Nhàn Dep Zai',url:window.__shInviteLink||STUDYHUB_URL}).catch(function(){});
+    }else copyLink();
+  });
+})();
+</script>
+<script>
+(function(){
+  var open=false;
+  window.__setHotFolderOpen=function(v){
+    open=!!v;
+    var btn=document.getElementById('hotFolderBtn'), body=document.getElementById('hotWrongBody');
+    if(btn){btn.classList.toggle('open',open);btn.setAttribute('aria-expanded',open?'true':'false');}
+    if(body)body.style.display=open?'block':'none';
+  };
+  var btn=document.getElementById('hotFolderBtn');
+  if(btn)btn.addEventListener('click',function(){window.__setHotFolderOpen(!open);});
 })();
 </script>
 </body></html>

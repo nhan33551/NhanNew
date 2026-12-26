@@ -1102,17 +1102,19 @@ function submit(auto){
     h.unshift({name:student,date:Date.now(),score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,spent,retry:isRetry,
       d:{sig:sigOf(),order,perms,ans,limit}});
     saveHist(h);
-    const _wrongs=[],_rights=[];
+    const _wrongs=[],_rights=[],_answers=[];
     Q.forEach((q,i)=>{
       let h=0;const str=(window.__shSubject||'')+'|'+(q.q||'');
       for(let k=0;k<str.length;k++)h=(h*31+str.charCodeAt(k))>>>0;
       const key='q'+h.toString(36);
-      if(gr[i].s==='ok')_rights.push(key);
-      else _wrongs.push({key:key,question:String(q.q||'').slice(0,500),
+      const detail={key:key,question:String(q.q||'').slice(0,500),
         correct:reportAnsText(q,ans[i],true).slice(0,500),
-        yours:reportAnsText(q,ans[i],false).slice(0,500)});
+        yours:reportAnsText(q,ans[i],false).slice(0,500),status:gr[i].s};
+      _answers.push(detail);
+      if(gr[i].s==='ok')_rights.push(key);
+      else _wrongs.push(detail);
     });
-    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs.slice(0,40),rights:_rights,challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
+    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs.slice(0,40),rights:_rights,answers:_answers.slice(0,120),challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
   }
 
   const verdict=score>=9?"Xuất sắc!":score>=8?"Rất tốt!":score>=6.5?"Khá tốt":score>=5?"Đạt, cố thêm chút nữa nhé":"Cần ôn lại thêm";
@@ -1439,6 +1441,33 @@ bootPlayer();
     var week = 1 + Math.round(((d - first) / 86400000 - 3 + ((first.getDay() + 6) % 7)) / 7);
     return d.getFullYear() + "-W" + String(week).padStart(2, "0");
   }
+  // Người được mời: đăng nhập + nộp xong 1 bài mới tính cho người mời.
+  function markReferralDone(){
+    if (!profile || !profile.invitedBy || profile.referralDoneAt || email === OWNER_EMAIL) return;
+    var inviter = profile.invitedBy;
+    if (!/^[A-Za-z0-9_-]{10,}$/.test(inviter) || inviter === uid) return;
+    profile.referralDoneAt = Date.now();
+    db.ref("profiles/" + uid).update({referralDoneAt: TS}).catch(function(){});
+    db.ref("referrals/" + inviter + "/people/" + uid).update({
+      name: profile.name || "", className: profile.className || "",
+      status: "done", doneAt: TS
+    }).then(function(){
+      // Giữ 1 trong 3 chỗ mở khóa vĩnh viễn cho người mời.
+      var slots = ["1", "2", "3"];
+      (function claim(i){
+        if (i >= slots.length) return;
+        db.ref("referrals/" + inviter + "/slots/" + slots[i])
+          .transaction(function(cur){ return cur === null ? uid : undefined; })
+          .then(function(res){
+            if (res.committed) return;
+            db.ref("referrals/" + inviter + "/slots/" + slots[i]).once("value")
+              .then(function(snap){ if (snap.val() !== uid) claim(i + 1); })
+              .catch(function(){ claim(i + 1); });
+          })
+          .catch(function(){ claim(i + 1); });
+      })(0);
+    }).catch(function(){});
+  }
   window.__shReport = function(data){
     if (!uid) return Promise.resolve(false);
     try{
@@ -1457,6 +1486,37 @@ bootPlayer();
         (data.rights || []).forEach(function(k){
           db.ref("profiles/" + uid + "/wrongQuestions/" + k).remove().catch(function(){});
         });
+        // Lưu từng câu đúng/sai cho chủ web xem theo môn + gom câu nhiều người sai nhất.
+        // Mỗi người chỉ tính 1 lần cho 1 câu theo lần nộp gần nhất; chủ web không tính vào thống kê lớp.
+        (function(){
+          var upd = {}, quizUrl = location.pathname.split("/").pop()
+            + (window.__shQuiz && window.__shQuiz.id ? "?id=" + encodeURIComponent(window.__shQuiz.id) : "");
+          (data.answers || []).slice(0, 120).forEach(function(a){
+            if (!a || !a.key) return;
+            var status = ["ok","part","no","blank"].includes(a.status) ? a.status : "no";
+            upd["profiles/" + uid + "/answerBank/" + a.key] = {
+              subject: data.subject || SUBJECT, title: data.title || "", cat: wrongCat, url: quizUrl,
+              question: String(a.question || "").slice(0, 500),
+              correct: String(a.correct || "").slice(0, 500),
+              yours: String(a.yours || "").slice(0, 500),
+              status: status, at: TS
+            };
+            if (email !== OWNER_EMAIL){
+              var base = "questionStats/" + a.key + "/";
+              upd[base + "subject"] = data.subject || SUBJECT;
+              upd[base + "title"] = data.title || "";
+              upd[base + "cat"] = wrongCat;
+              upd[base + "url"] = quizUrl;
+              upd[base + "question"] = String(a.question || "").slice(0, 500);
+              upd[base + "correct"] = String(a.correct || "").slice(0, 500);
+              upd[base + "updatedAt"] = TS;
+              upd[base + "wrongUsers/" + uid] = status === "ok" ? null : true;
+              upd[base + "rightUsers/" + uid] = status === "ok" ? true : null;
+            }
+          });
+          if (Object.keys(upd).length) db.ref().update(upd).catch(function(){});
+        })();
+        markReferralDone();
         if (data.challengeId && data.challengeId === chalId && !chalResultWritten){
           chalResultWritten = true;
           var nowTs = Date.now();
@@ -1514,7 +1574,7 @@ bootPlayer();
     }catch(e){}
     try{
       var hist = Object.assign({}, data || {});
-      delete hist.wrongs; delete hist.rights;
+      delete hist.wrongs; delete hist.rights; delete hist.answers;
       return db.ref("history/" + uid).push(Object.assign({
         at: TS,
         name: (profile && profile.name) || email.split("@")[0],
