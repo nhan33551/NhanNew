@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0a0818" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#e8ebff" media="(prefers-color-scheme: light)"><meta name="description" content="StudyHub - Ôn tập và rèn luyện dành cho học sinh THPT">
+<meta name="theme-color" content="#0a0818" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#e8ebff" media="(prefers-color-scheme: light)"><meta name="description" content="StudyHub - Ôn tập và rèn luyện dành cho học sinh THPT"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StudyHub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>StudyHub — Ôn tập THPT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -532,6 +532,17 @@ header.wrap{gap:10px;padding:18px 0 10px}
   #authEye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:12px;background:transparent;font-size:19px;cursor:pointer;transition:transform .16s cubic-bezier(.34,1.56,.64,1)}
   #authEye:active{transform:translateY(-50%) scale(.88)}
   #authForgot{display:block;margin:8px auto 0;min-height:40px;padding:8px 12px}
+
+  /* Mobile: chong zoom iPhone, nut de cham, thanh loc vuot ngang */
+  @media(max-width:768px){
+    input,select,textarea{font-size:16px!important}
+    button{min-height:42px}
+    .head-actions .btn,#authEye,.dock button{min-height:0}
+    .filters{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .filters::-webkit-scrollbar{display:none}
+  }
+  .toast.success{background:linear-gradient(135deg,#065f46,#059669)}
+  .toast.error{background:linear-gradient(135deg,#7f1d1d,#dc2626)}
 </style>
 </head>
 <body><div class="bg"></div>
@@ -691,7 +702,7 @@ const cats=[['KTTX','Kiểm tra thường xuyên'],['KTGK','Kiểm tra giữa k�
 let docs=[
  {title:'Trắc nghiệm Công Nghệ 11',subject:'Công Nghệ',cat:'KTGK',grade:'Lớp 11',type:'HTML',icon:'⚙️',meta:'Bài làm trắc nghiệm',date:'2026-12-24',url:'trac-nghiem-cong-nghe-11.html'}];
 let activeSubject='Tất cả',activeCat='Tất cả',favs=new Set(),completed=0,minutes=0,goal=2,remaining=1500,timer=null;
-const $=id=>document.getElementById(id);let toastTimer=null;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3200)}
+const $=id=>document.getElementById(id);let toastTimer=null;function toast(t,type){const el=$('toast');el.textContent=t;el.className='toast show'+(type==='success'||type==='error'?' '+type:'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3200)}function showToast(t,type){toast(t,type)}
 // Tài khoản demo lưu cục bộ trên trình duyệt; cần backend để dùng an toàn trên Internet.
 let currentUser=localStorage.getItem('studyhub-current-user')||'';
 let authMode='login';
@@ -1660,7 +1671,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
   function renderWrongs(){
     const box=$('wrongList');if(!box)return;
     if(!fbUser){
-      box.innerHTML='<div class="muted" style="font-size:13px">📚 Đăng nhập để xem câu sai cần học nha.</div>';
+      box.innerHTML='<div class="muted" style="font-size:13px">📚 Đăng nhập để luyện lại câu bạn từng sai nha.</div>';
       return;
     }
     const rows=wrongRows();
@@ -1674,7 +1685,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     box.innerHTML='<button type="button" id="wrongOpen" style="width:100%;display:flex;align-items:center;gap:10px;'
       +'background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:2px 0">'
       +'<span style="font-size:24px">📚</span>'
-      +'<span style="flex:1;min-width:0"><b>Bạn có '+rows.length+' câu sai cần học</b><br>'
+      +'<span style="flex:1;min-width:0"><b>Luyện lại '+rows.length+' câu bạn từng sai</b><br>'
       +'<span class="muted" style="font-size:12.5px">'+summary+'</span></span>'
       +'<span style="font-size:20px;font-weight:900">›</span></button>';
     $('wrongOpen').onclick=()=>{wrongNav={subject:null,cat:null};buildWrongModal();$('wrongModal').classList.add('open');renderWrongModal();};
@@ -1686,7 +1697,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     m.className='modal';m.id='wrongModal';
     m.innerHTML='<div class="dialog glass" style="background:var(--bg);max-height:86vh;display:flex;flex-direction:column">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
-      +'<div><div class="eyebrow">📚 CÂU SAI CẦN HỌC</div><h2 id="wrongTitle" style="margin:2px 0 0">Chọn môn</h2></div>'
+      +'<div><div class="eyebrow">📚 LUYỆN LẠI CÂU TỪNG SAI</div><h2 id="wrongTitle" style="margin:2px 0 0">Chọn môn</h2></div>'
       +'<button class="btn icon" id="wrongClose" aria-label="Đóng" style="width:44px;height:44px;border-radius:50%;font-size:24px">×</button></div>'
       +'<div id="wrongBody" style="overflow-y:auto;margin-top:12px;display:grid;gap:8px;padding-right:2px"></div></div>';
     document.body.appendChild(m);

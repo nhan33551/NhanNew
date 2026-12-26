@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#6c4dff"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StudyHub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <title>StudyHub · Làm bài</title>
 <style>
@@ -414,6 +414,14 @@ body.study .tf-ans{display:none}
 .tbl td:first-child,.tbl th:first-child{text-align:left;white-space:normal;min-width:104px}
 .tcap{text-align:center;font-size:13px;font-weight:700;margin-bottom:6px;line-height:1.4}
 .tsrc{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
+
+#toast-container{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:16px;left:16px;z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.sh-toast{background:#1e293b;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);border-left:4px solid #3b82f6;animation:shToastIn .3s cubic-bezier(.34,1.56,.64,1);max-width:min(92vw,420px)}
+.sh-toast.success{border-left-color:#10b981}
+.sh-toast.error{border-left-color:#ef4444}
+@keyframes shToastIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.btn.khoe{background:linear-gradient(135deg,#f59e0b,#ec4899 55%,#7c3aed);box-shadow:0 10px 24px -6px rgba(236,72,153,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+@media(max-width:768px){input,select,textarea{font-size:16px!important}.seg button{min-height:42px}}
 </style>
 </head>
 <body>
@@ -1200,6 +1208,7 @@ function submit(auto){
       <button data-f="blank" onclick="filt('blank')">Trống ${cnt.blank}</button>
     </div></div>
     <div class="ractions">
+      ${score>=9&&!viewing?`<button class="btn khoe" onclick="downloadScoreCard(${score},${cnt.ok},${Q.length})">🏆 Tải ảnh khoe điểm</button>`:""}
       ${notOk?`<button class="btn" onclick="retryWrong()">${ic("refresh",18)}Làm lại ${notOk} câu chưa đúng</button>`:""}
       <button class="btn soft" onclick="startExam()">${ic("play",16)}Làm lại cả đề</button>
     </div>`;
@@ -1269,8 +1278,63 @@ function stopSpeak(){
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
   document.querySelectorAll(".spk.on").forEach(b=>{b.classList.remove("on");b.innerHTML=ic("play",14)+" Nghe (giọng đọc máy)"});
 }
+
+function showToast(msg,type){
+  let c=document.getElementById("toast-container");
+  if(!c){c=document.createElement("div");c.id="toast-container";document.body.appendChild(c)}
+  const el=document.createElement("div");el.className="sh-toast "+(type||"info");el.textContent=msg;c.appendChild(el);
+  setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .3s";setTimeout(()=>el.remove(),300)},3200);
+}
+const SH_QR=["11111110001011101001001111111", "10000010100100111111001000001", "10111010000001110000101011101", "10111010001111100010001011101", "10111010100110111011001011101", "10000010000111011001001000001", "11111110101010101010101111111", "00000000011001101101100000000", "10101010001000100110000010010", "01111101111010101000101101001", "01110010111011000100001000111", "10011001110000011101001010010", "01100011111000001101101001011", "10010000100001001000101001001", "01110010110110101010001111011", "00000000011101101110101101010", "01100111000000111100101001011", "01110100101100111000101001101", "10111010011011001100111010011", "01110000101000001110100111010", "10101110001100011111111110000", "00000000111011001001100010111", "11111110001110100101101011011", "10000010010111110111100011010", "10111010101100101000111110011", "10111010010011101000010110111", "10111010101100101100110111001", "10000010011000010100100110010", "11111110110011111100111100011"];
+function downloadScoreCard(score,ok,total){
+  try{
+    const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");
+    const F=(w,px)=>w+" "+px+"px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+    const g=x.createLinearGradient(0,0,1080,1350);
+    g.addColorStop(0,"#2e1065");g.addColorStop(.55,"#7c3aed");g.addColorStop(1,"#ec4899");
+    x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    x.globalAlpha=.15;x.fillStyle="#fff";
+    [[930,110,210],[80,1200,260],[990,720,110],[110,320,75]].forEach(c=>{x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()});
+    x.globalAlpha=1;x.textAlign="center";x.fillStyle="#fff";
+    x.font=F(800,42);x.fillText("📚 S T U D Y H U B",540,118);
+    x.font=F(800,66);x.fillText(score>=9.5?"🏆 Xuất sắc!":"🎉 Rất tốt!",540,232);
+    const name=String(student||"Thí sinh");let fs=74;x.font=F(800,fs);
+    while(x.measureText(name).width>920&&fs>34){fs-=4;x.font=F(800,fs)}
+    x.fillText(name,540,348);
+    const title=((window.__shSubject||"")?(window.__shSubject+" · "):"")+EXAM.title;
+    x.font=F(600,40);x.globalAlpha=.93;
+    const words=title.split(" ");let line="",lines=[];
+    words.forEach(w=>{if(x.measureText(line+" "+w).width>900&&line){lines.push(line);line=w}else line=line?line+" "+w:w});
+    if(line)lines.push(line);
+    lines.slice(0,2).forEach((ln,k)=>x.fillText(ln,540,425+k*52));
+    x.globalAlpha=1;
+    x.beginPath();x.arc(540,745,205,0,7);x.fillStyle="rgba(255,255,255,.14)";x.fill();
+    x.lineWidth=10;x.strokeStyle="rgba(255,255,255,.85)";x.stroke();
+    x.fillStyle="#fff";x.font=F(900,182);x.fillText(String(score),540,795);
+    x.font=F(700,44);x.globalAlpha=.92;x.fillText("/ 10 điểm",540,868);x.globalAlpha=1;
+    x.font=F(700,48);x.fillText("Đúng "+ok+"/"+total+" câu",540,1040);
+    const qx=800,qy=1085,qs=200;
+    x.fillStyle="#fff";
+    if(x.roundRect){x.beginPath();x.roundRect(qx,qy,qs,qs,24);x.fill()}else x.fillRect(qx,qy,qs,qs);
+    const cell=(qs-28)/29;x.fillStyle="#14122c";
+    SH_QR.forEach((row,ry)=>{for(let rx=0;rx<29;rx++)if(row[rx]==="1")x.fillRect(qx+14+rx*cell,qy+14+ry*cell,cell+.5,cell+.5)});
+    x.textAlign="left";x.fillStyle="#fff";
+    x.font=F(800,42);x.fillText("Quét mã vô học",80,1150);
+    x.fillText("cùng mình nha 👉",80,1208);
+    x.font=F(500,30);x.globalAlpha=.9;x.fillText("nhan33551.github.io/NhanNew",80,1262);x.globalAlpha=1;
+    const done=blob=>{
+      const a=document.createElement("a");
+      a.href=blob?URL.createObjectURL(blob):cv.toDataURL("image/png");
+      a.download="studyhub-khoe-diem-"+score+".png";
+      document.body.appendChild(a);a.click();a.remove();
+      if(blob)setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      showToast("Đã tạo ảnh khoe điểm 🏆 Đăng story thôi!","success");
+    };
+    if(cv.toBlob)cv.toBlob(done,"image/png");else done(null);
+  }catch(e){showToast("Chưa tạo được ảnh, thử lại nha","error")}
+}
 function speak(gid,btn){
-  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){alert("Trình duyệt này chưa hỗ trợ đọc thành tiếng.");return}
+  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){showToast("Trình duyệt này chưa hỗ trợ đọc thành tiếng.","error");return}
   const was=btn.classList.contains("on");stopSpeak();if(was)return;
   btn.classList.add("on");btn.innerHTML=ic("x",14,2.6)+" Dừng";
   const lines=EXAM.groups[gid].audio.split("\n").filter(Boolean),who={};let n=0;
@@ -2086,5 +2150,6 @@ bootPlayer();
 })();
 </script>
 
+<div id="toast-container"></div>
 </body>
 </html>
