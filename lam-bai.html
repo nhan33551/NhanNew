@@ -1164,17 +1164,17 @@ function submit(auto){
     h.unshift({name:student,date:Date.now(),score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,spent,retry:isRetry,
       d:{sig:sigOf(),order,perms,ans,limit}});
     saveHist(h);
-    const _wrongs=[],_rights=[];
+    const _wrongs=[],_rights=[],_rightsDetailed=[];
     Q.forEach((q,i)=>{
       let h=0;const str=(window.__shSubject||'')+'|'+(q.q||'');
       for(let k=0;k<str.length;k++)h=(h*31+str.charCodeAt(k))>>>0;
       const key='q'+h.toString(36);
-      if(gr[i].s==='ok')_rights.push(key);
+      if(gr[i].s==='ok'){_rights.push(key);_rightsDetailed.push({key:key,question:String(q.q||'').slice(0,500),correct:reportAnsText(q,ans[i],true).slice(0,500)});}
       else _wrongs.push({key:key,question:String(q.q||'').slice(0,500),
         correct:reportAnsText(q,ans[i],true).slice(0,500),
         yours:reportAnsText(q,ans[i],false).slice(0,500)});
     });
-    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs.slice(0,40),rights:_rights,challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
+    try{window.__shReport&&window.__shReport({type:'submit',subject:window.__shSubject||'',title:EXAM.title,score:score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,total:Q.length,auto:!!auto,retry:!!isRetry,wrongs:_wrongs.slice(0,40),rights:_rights,rightsDetailed:_rightsDetailed.slice(0,40),challengeId:new URLSearchParams(location.search).get('challenge')||''});}catch(e){}
   }
 
   const verdict=score>=9?"Xuất sắc!":score>=8?"Rất tốt!":score>=6.5?"Khá tốt":score>=5?"Đạt, cố thêm chút nữa nhé":"Cần ôn lại thêm";
@@ -1423,9 +1423,21 @@ async function bootPlayer(){
   if(id && id !== SAMPLE_QUIZ.id){
     $("sTitle").textContent = "Đang tải đề...";
     try{
-      const res = await fetch(STUDYHUB_DB + "/quizzes/" + encodeURIComponent(id) + ".json");
-      if(!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
+      const data = await new Promise((resolve,reject)=>{
+        let waited=0;
+        const tick=()=>{
+          if(window.__shDb && window.__shAuthKnown){
+            if(!window.__shAuthUser){reject(new Error("login"));return;}
+            window.__shDb.ref("quizzes/"+id).once("value")
+              .then(snap=>resolve(snap.val())).catch(reject);
+            return;
+          }
+          waited+=100;
+          if(waited>15000){reject(new Error("timeout"));return;}
+          setTimeout(tick,100);
+        };
+        tick();
+      });
       const quiz = normalizeQuiz(data, id);
       if(!data || !quiz.questions.length) throw new Error("empty");
       EXAMS = [quiz];
@@ -1433,7 +1445,7 @@ async function bootPlayer(){
       window.__shQuizReady = true;
       document.title = "StudyHub · Không tải được đề";
       $("sTitle").textContent = "Không tải được đề";
-      $("metas").innerHTML = "<div>Đề này chưa có trên web hoặc mạng đang chập chờn. Về trang chủ chọn lại nha.</div>";
+      $("metas").innerHTML = "<div>"+(e&&e.message==="login"?"Đăng nhập StudyHub trước rồi mới làm bài được nha.":"Đề này chưa có trên web hoặc mạng đang chập chờn. Về trang chủ chọn lại nha.")+"</div>";
       ["examBox","secBox","scopeBox"].forEach(x=>{const el=$(x); if(el) el.classList.add("hidden")});
       hydrate();
       return;
@@ -1595,6 +1607,7 @@ bootPlayer();
   }catch(e){}
   var auth = firebase.auth();
   var db = firebase.database();
+  window.__shDb = db; window.__shAuthKnown = false; window.__shAuthUser = null;
   var TS = firebase.database.ServerValue.TIMESTAMP;
   var uid = null, email = "", profile = null, heartbeat = null;
   window.__shSubject = SUBJECT;
@@ -1689,6 +1702,55 @@ bootPlayer();
         (data.rights || []).forEach(function(k){
           db.ref("profiles/" + uid + "/wrongQuestions/" + k).remove().catch(function(){});
         });
+        // Thống kê câu nhiều người sai nhất + ghi nhận bạn được mời đã làm bài
+        if (email !== OWNER_EMAIL){
+          try{
+            var qsUpd = {};
+            var qsMeta = function(w){
+              var base = "questionStats/" + w.key + "/";
+              qsUpd[base + "subject"] = data.subject || SUBJECT;
+              qsUpd[base + "title"] = data.title || "";
+              qsUpd[base + "cat"] = wrongCat;
+              qsUpd[base + "question"] = String(w.question || "").slice(0, 500);
+              qsUpd[base + "correct"] = String(w.correct || "").slice(0, 500);
+              qsUpd[base + "updatedAt"] = TS;
+              return base;
+            };
+            (data.wrongs || []).forEach(function(w){
+              if (!w || !w.key) return;
+              var base = qsMeta(w);
+              qsUpd[base + "wrongUsers/" + uid] = true;
+              qsUpd[base + "rightUsers/" + uid] = null;
+            });
+            (data.rightsDetailed || []).forEach(function(w){
+              if (!w || !w.key) return;
+              var base = qsMeta(w);
+              qsUpd[base + "rightUsers/" + uid] = true;
+              qsUpd[base + "wrongUsers/" + uid] = null;
+            });
+            if (Object.keys(qsUpd).length) db.ref().update(qsUpd).catch(function(){});
+          }catch(e){}
+          if (profile && profile.invitedBy && !profile.referralDoneAt){
+            profile.referralDoneAt = Date.now();
+            var inviter = profile.invitedBy;
+            db.ref("profiles/" + uid + "/referralDoneAt").set(TS).then(function(){
+              db.ref("referrals/" + inviter + "/people/" + uid).update({
+                name: (profile && profile.name) || "",
+                className: (profile && profile.className) || "",
+                status: "done", doneAt: TS
+              }).catch(function(){});
+              ["1", "2", "3"].reduce(function(chain, slot){
+                return chain.then(function(done){
+                  if (done) return true;
+                  return db.ref("referrals/" + inviter + "/slots/" + slot)
+                    .transaction(function(cur){ return cur === null ? uid : undefined; })
+                    .then(function(res){ return !!(res && res.committed); })
+                    .catch(function(){ return false; });
+                });
+              }, Promise.resolve(false));
+            }).catch(function(){});
+          }
+        }
         if (data.challengeId && data.challengeId === chalId && !chalResultWritten){
           chalResultWritten = true;
           var nowTs = Date.now();
@@ -1746,7 +1808,7 @@ bootPlayer();
     }catch(e){}
     try{
       var hist = Object.assign({}, data || {});
-      delete hist.wrongs; delete hist.rights;
+      delete hist.wrongs; delete hist.rights; delete hist.rightsDetailed;
       return db.ref("history/" + uid).push(Object.assign({
         at: TS,
         name: (profile && profile.name) || email.split("@")[0],
@@ -2069,6 +2131,10 @@ bootPlayer();
       avatarEmoji: (profile && profile.avatarEmoji) || "",
       avatarBg: (profile && profile.avatarBg) || "",
       avatarFrame: (profile && profile.avatarFrame) || "",
+      equippedTitles: (profile && profile.equippedTitles) || "",
+      customTitle: email === OWNER_EMAIL ? String((profile && profile.customTitle) || "").slice(0, 28) : "",
+      customBadge: email === OWNER_EMAIL ? String((profile && profile.customBadge) || "").slice(0, 14) : "",
+      role: email === OWNER_EMAIL ? "owner" : "",
       email: email,
       subject: SUBJECT,
       activity: ACTIVITY + (chalId ? " · ⚔️ thách đấu" : ""),
@@ -2084,6 +2150,10 @@ bootPlayer();
         avatarEmoji: (profile && profile.avatarEmoji) || "",
         avatarBg: (profile && profile.avatarBg) || "",
         avatarFrame: (profile && profile.avatarFrame) || "",
+        equippedTitles: (profile && profile.equippedTitles) || "",
+        customTitle: email === OWNER_EMAIL ? String((profile && profile.customTitle) || "").slice(0, 28) : "",
+        customBadge: email === OWNER_EMAIL ? String((profile && profile.customBadge) || "").slice(0, 14) : "",
+        role: email === OWNER_EMAIL ? "owner" : "",
         subject: SUBJECT,
         activity: ACTIVITY + (chalId ? " · ⚔️ thách đấu" : ""),
         online: true,
@@ -2093,6 +2163,7 @@ bootPlayer();
   }
 
   auth.onAuthStateChanged(function(user){
+    window.__shAuthKnown = true; window.__shAuthUser = user || null;
     if (!user){
       uid = null;
       clearInterval(heartbeat);
