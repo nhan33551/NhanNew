@@ -597,6 +597,12 @@ header.wrap{gap:10px;padding:18px 0 10px}
 .view .section-head{margin-top:18px}
 #homeView .section-head{margin-top:16px}
 </style>
+<style>
+.guest-wrap{position:relative}
+.guest-lock{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:16px;border-radius:20px;background:rgba(120,120,160,.10);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.guest-lock-card{display:grid;gap:8px;justify-items:center;text-align:center;padding:18px 20px;border-radius:18px;max-width:340px}
+.guest-lock-card span{font-size:12.5px;color:var(--muted);line-height:1.55}
+</style>
 </head>
 <body><div class="bg"></div>
 <header class="wrap"><div class="brand"><div class="logo">🎓</div><div class="brand-text"><strong>StudyHub</strong> <small>ÔN TẬP VÀ RÈN LUYỆN</small></div></div><div class="head-actions"><button class="btn icon" id="shareBtn" aria-label="Chia sẻ StudyHub" title="Chia sẻ StudyHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 4.6 20.4 11l-7.2 6.4v-3.7c-4.9 0-7.9 1.7-10.1 5.2-.5-6.3 2.6-10.3 10.1-10.6V4.6Z"/></svg></button><button class="btn icon" id="theme" aria-label="Đổi giao diện" title="Đổi giao diện">◐</button><button class="btn" id="account" aria-label="Đăng nhập / Đăng ký" title="Đăng nhập / Đăng ký">👤 <span class="label">Đăng nhập</span></button></div></header>
@@ -622,7 +628,7 @@ header.wrap{gap:10px;padding:18px 0 10px}
  </div>
  </section>
 <section class="view" id="libraryView"><div class="section-head"><div><div class="eyebrow">KHO ĐỀ</div><h2>Kho đề ôn tập</h2><p>Tìm đề theo mục, môn và lớp</p></div></div><div id="subjects" class="subjects" style="margin-bottom:12px"></div><div class="toolbar glass"><input class="field" id="query" placeholder="Tìm tên bài, môn học..."></div><div class="filters" id="catFilters"></div><div id="libraryDocs"></div></section>
-<section class="view" id="studyView"><div class="section-head"><div><div class="eyebrow">GÓC HỌC TẬP</div><h2>Không gian học tập</h2><p>Mục tiêu, Pomodoro, câu từng sai và tiến độ của riêng bạn</p></div></div><div class="personal-grid"><div class="panel glass"><b>🎯 Mục tiêu hôm nay</b><p class="muted" style="font-size:12px">Hoàn thành 2 đề hoặc tài liệu</p><div style="display:flex;justify-content:space-between;margin-top:14px"><strong id="goalValue">0 / 2</strong><button class="link" id="editGoal">Chỉnh sửa</button></div><div class="progressbar"><i id="goalBar"></i></div></div><div class="panel glass"><b>⏱ Pomodoro</b><div style="font-size:34px;font-weight:800;margin:8px 0" id="clock">25:00</div><button class="btn primary" id="pomo">Bắt đầu tập trung</button><button class="btn" id="resetPomo">Đặt lại</button></div><div class="panel glass"><b>📈 Tiến độ học tập</b><div style="display:flex;gap:22px;margin-top:14px"><div><strong id="completed">0</strong><div class="muted" style="font-size:11px">Đã hoàn thành</div></div><div><strong id="minutes">0p</strong><div class="muted" style="font-size:11px">Thời gian học</div></div><div><strong id="streak">0</strong><div class="muted" style="font-size:11px">Ngày liên tiếp</div></div></div></div><div class="panel glass"><b>⭐ Tài liệu yêu thích</b><p class="muted" style="font-size:12px">Lưu lại nội dung muốn học sau.</p><div id="favorites" class="muted" style="font-size:12px;margin-top:10px">Chưa có tài liệu yêu thích.</div></div></div><div class="panel glass" id="pomoPanel" style="margin-top:12px">
+<section class="view" id="studyView"><div class="section-head"><div><div class="eyebrow">GÓC HỌC TẬP</div><h2>Không gian học tập</h2><p>Mục tiêu, Pomodoro, câu từng sai và tiến độ của riêng bạn</p></div></div><div class="guest-wrap" id="guestWrap"><div class="personal-grid"><div class="panel glass"><b>🎯 Mục tiêu hôm nay</b><p class="muted" style="font-size:12px">Hoàn thành 2 đề hoặc tài liệu</p><div style="display:flex;justify-content:space-between;margin-top:14px"><strong id="goalValue">0 / 2</strong><button class="link" id="editGoal">Chỉnh sửa</button></div><div class="progressbar"><i id="goalBar"></i></div></div><div class="panel glass"><b>⏱ Pomodoro</b><div style="font-size:34px;font-weight:800;margin:8px 0" id="clock">25:00</div><button class="btn primary" id="pomo">Bắt đầu tập trung</button><button class="btn" id="resetPomo">Đặt lại</button></div><div class="panel glass"><b>📈 Tiến độ học tập</b><div style="display:flex;gap:22px;margin-top:14px"><div><strong id="completed">0</strong><div class="muted" style="font-size:11px">Đã hoàn thành</div></div><div><strong id="minutes">0p</strong><div class="muted" style="font-size:11px">Thời gian học</div></div><div><strong id="streak">0</strong><div class="muted" style="font-size:11px">Ngày liên tiếp</div></div></div></div><div class="panel glass"><b>⭐ Tài liệu yêu thích</b><p class="muted" style="font-size:12px">Lưu lại nội dung muốn học sau.</p><div id="favorites" class="muted" style="font-size:12px;margin-top:10px">Chưa có tài liệu yêu thích.</div></div></div><div class="guest-lock" id="guestLock" style="display:none"><div class="guest-lock-card glass"><b>🔒 Tiến độ này là của riêng bạn</b><span>Đăng nhập để lưu mục tiêu, thời gian học và tài liệu yêu thích.</span><button type="button" class="btn primary" id="guestLoginBtn">Đăng nhập để lưu tiến độ</button></div></div></div><div class="panel glass" id="pomoPanel" style="margin-top:12px">
   <div style="margin-bottom:6px">
    <b>🍅 Phòng Pomodoro</b>
    <div class="muted" style="font-size:12.5px;margin-top:3px">Học tập trung cùng bạn bè, giữ nhịp đều mỗi ngày</div>
@@ -1647,7 +1653,7 @@ unlockApp();$('loginModal').classList.remove('open','required');document.body.cl
     if(!box)return;
     if(!fbAuthReady){box.innerHTML='<div class="skl-stack" aria-label="Đang tải"><div class="skl skl-row"></div><div class="skl skl-row"></div><div class="skl skl-row"></div></div>';return;}
     const bossRec=Object.keys(leaderboardData||{}).map(uid=>({uid:uid,p:leaderboardData[uid]||{}})).find(r=>r.p.role==='owner');
-    const bossP=bossRec?bossRec.p:((fbUser&&isOwner()&&fbProfile)?fbProfile:{name:'Nhàn Đẹp Zai'});
+    const bossP=bossRec?bossRec.p:((fbUser&&isOwner()&&fbProfile)?fbProfile:{name:'Nhàn Dep Zai'});
     const bossName=(bossP.name&&!['Chủ web','Nhàn','Nhan'].includes(String(bossP.name).trim()))?bossP.name:'Nhàn Dep Zai';
     const bossTitles=displayTitleKeys(bossP,undefined,undefined,true);
     const bossHTML='<div class="rank-row boss">'
@@ -3550,6 +3556,10 @@ function renderOwnerQuizzes(){
         let ans=q.ans!==undefined?q.ans:(q.answer!==undefined?q.answer:q.correctAnswer);
         q.ans=(Array.isArray(ans)?ans:[ans]).map(x=>String(x==null?'':x)).filter(Boolean);
         if(!q.ans.length)return null;
+      }else if(q.type==='essay'){
+        q.sample=String(q.sample||(Array.isArray(q.ans)?q.ans.join('\n'):(q.ans||q.answer||''))||'').trim();
+        q.ans=q.sample?[q.sample]:[];
+        q.sec=q.sec||'tl';
       }else return null;
       q.sec=q.sec||'tn';
       const note=String(q.note||q.explain||q.explanation||q.why||q.solution||q.loiGiai||'').trim();
@@ -3597,6 +3607,7 @@ function renderOwnerQuizzes(){
       const L='ABCDEFGH';
       if(q.type==='tf')return (q.items||[]).map((it,k)=>'abcdefgh'[k]+') '+(it.correct?'Đúng':'Sai')).join('; ');
       if(q.type==='fill')return (q.ans||[]).join(' / ');
+      if(q.type==='essay')return q.sample||(q.ans||[]).join(' ')||'Tự luận, đối chiếu đáp án mẫu';
       const arr=Array.isArray(q.correct)?q.correct:[q.correct];
       return arr.map(v=>L[v]+'. '+htmlQuizPlain((q.a||[])[v]||'')).join('; ');
     }
@@ -3750,7 +3761,7 @@ function renderOwnerQuizzes(){
           pendingHtmlQuiz=parsed;
           const total=parsed.exams.reduce((a,x)=>a+x.questions.length,0);
           const counts={};parsed.exams.forEach(x=>x.questions.forEach(q=>counts[q.type]=(counts[q.type]||0)+1));
-          const typeText=[['single','một đáp án'],['multi','nhiều đáp án'],['tf','Đúng/Sai'],['fill','trả lời ngắn']].filter(x=>counts[x[0]]).map(x=>counts[x[0]]+' câu '+x[1]).join(', ');
+          const typeText=[['single','một đáp án'],['multi','nhiều đáp án'],['tf','Đúng/Sai'],['fill','trả lời ngắn'],['essay','tự luận']].filter(x=>counts[x[0]]).map(x=>counts[x[0]]+' câu '+x[1]).join(', ');
           $('htmlQuizTitle').value=parsed.exams.length>1?parsed.exams[0].title+' (+'+(parsed.exams.length-1)+' đề nữa trong file)':parsed.exams[0].title;
           $('htmlQuizTitle').disabled=parsed.exams.length>1;
           $('htmlQuizMinutes').value=parsed.exams[0].minutes;
@@ -4140,6 +4151,20 @@ function renderOwnerQuizzes(){
   if(profileBtn)profileBtn.addEventListener('click',function(){
     var acc=document.getElementById('account');if(acc)acc.click();
   });
+  /* Khách chưa đăng nhập: phủ mờ khu chỉ số học tập */
+  var guestLock=document.getElementById('guestLock');
+  if(guestLock){
+    var guestBtn=document.getElementById('guestLoginBtn');
+    if(guestBtn)guestBtn.addEventListener('click',function(){
+      var acc=document.getElementById('account');if(acc)acc.click();
+    });
+    var syncGuest=function(){
+      var acc=document.getElementById('account');
+      var guest=!acc||/Đăng nhập/.test(acc.textContent||'');
+      guestLock.style.display=guest?'grid':'none';
+    };
+    syncGuest();setInterval(syncGuest,1200);
+  }
 
   function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function loadScript(src){
@@ -4151,49 +4176,126 @@ function renderOwnerQuizzes(){
   }
   function cleanLine(t){return String(t||'').replace(/[ \t]+/g,' ').trim();}
 
-  /* Tách text đề thành câu hỏi: Câu 1: ... A. ... B. ... Đáp án: B
-     Phương án có dấu * hoặc ✓ ở đầu cũng được tính là đáp án đúng. */
+  /* Tách text đề thành câu hỏi, nhận cả 4 dạng:
+     - Một đáp án: Câu 1: ... A. ... B. ... Đáp án: B (hoặc *B. là đúng)
+     - Đúng/Sai: phần có chữ "đúng sai" hoặc ý a) b) c) d),
+       đáp án ghi "Đáp án: a Đúng, b Sai, c Đúng, d Sai" hoặc "Đáp án: Đ S Đ S",
+       hoặc ý được tô đậm/tô màu trong Word (dấu *) là Đúng, ý còn lại là Sai.
+     - Trả lời ngắn: Câu 1: ... Đáp án: 15
+     - Tự luận: phần có chữ "tự luận", đáp án mẫu ghi sau "Đáp án:" hoặc "Lời giải:"
+       (không có đáp án mẫu vẫn nạp được, web sẽ nhắc). */
   function parseQuizText(text){
-    var src=String(text||'').replace(/\r/g,'');
-    var parts=src.split(/(?:^|\n)\s*(?:Câu|Question)\s*\d+\s*[:.)]\s*/i);
-    var questions=[],missing=[];
-    parts.forEach(function(chunk){
-      chunk=chunk.trim();if(!chunk)return;
-      var ansLetter='',ansText='';
-      var am=chunk.match(/(?:Đáp án|Answer|ĐA)\s*[:：]\s*([^\n]+)/i);
-      if(am){
-        var raw=cleanLine(am[1]);
-        if(/^[A-Da-d][.)]?$/.test(raw))ansLetter=raw[0].toUpperCase();else ansText=raw;
-        chunk=chunk.replace(am[0],' ').trim();
-      }
-      var optRe=/(?:^|\n|\s)([*✓✔]?)\s*([A-D])\s*[.)]\s+/g,m,opts=[];
-      while((m=optRe.exec(chunk))!==null){
-        opts.push({star:!!m[1],letter:m[2],start:m.index,end:optRe.lastIndex});
-      }
-      /* chỉ nhận dãy phương án bắt đầu từ A và tăng dần */
-      var seq=[];
-      for(var i=0;i<opts.length;i++){
-        if(opts[i].letter==='ABCDEFGH'[seq.length])seq.push(opts[i]);
-        else if(seq.length>=2)break;
-      }
-      if(seq.length>=2){
-        var qText=cleanLine(chunk.slice(0,seq[0].start));
-        var options=seq.map(function(o,k){
-          var end=(k+1<seq.length)?seq[k+1].start:chunk.length;
-          return cleanLine(chunk.slice(o.end,end));
+    var lines=String(text||'').replace(/\r/g,'').split('\n');
+    var chunks=[],mode='single',cur=null;
+    function sectionMode(line){
+      var l=line.toLowerCase();
+      if(!/phần|part|mục/.test(l)&&!/^(i{1,3}|iv)\s*[.)]/.test(l.trim()))return '';
+      if(/đúng\s*[/\-]?\s*sai/.test(l))return 'tf';
+      if(/tự luận/.test(l))return 'essay';
+      if(/trả lời ngắn|điền/.test(l))return 'fill';
+      if(/nhiều lựa chọn|một đáp án|trắc nghiệm/.test(l))return 'single';
+      return '';
+    }
+    lines.forEach(function(raw){
+      var line=raw.trim();
+      var sm=sectionMode(line);
+      if(sm){mode=sm;cur=null;return;}
+      var m=line.match(/^(?:Câu|Question)\s*\d+\s*[:.)]\s*(.*)$/i);
+      if(m){cur={mode:mode,lines:[m[1]]};chunks.push(cur);return;}
+      if(cur)cur.lines.push(raw);
+    });
+    /* đề không ghi "Câu N:" thì coi cả văn bản là một câu tự luận */
+    if(!chunks.length&&String(text||'').trim())
+      chunks=[{mode:'essay',lines:String(text).split('\n')}];
+
+    var questions=[],missing=[],warnings=[];
+    chunks.forEach(function(chunk){
+      var body=chunk.lines.join('\n').trim();
+      if(!body)return;
+      var qMode=chunk.mode;
+      if(/^\[?\s*tự luận\s*\]?\s*[:\-]?\s*/i.test(body)){qMode='essay';body=body.replace(/^\[?\s*tự luận\s*\]?\s*[:\-]?\s*/i,'');}
+      if(/^\[?\s*đúng\s*[/\-]?\s*sai\s*\]?\s*[:\-]?\s*/i.test(body)){qMode='tf';body=body.replace(/^\[?\s*đúng\s*[/\-]?\s*sai\s*\]?\s*[:\-]?\s*/i,'');}
+
+      /* tách khối đáp án ở cuối câu */
+      var ansText='',main=body;
+      var am=body.match(/(?:^|\n)\s*(?:Đáp án mẫu|Đáp án|Bài làm mẫu|Lời giải|Hướng dẫn giải|Answer)\s*[:：]\s*([\s\S]*)$/i);
+      if(am){ansText=am[1].trim();main=body.slice(0,am.index).trim();}
+      var ansLetter=/^[A-Da-d][.)]?$/.test(ansText)?ansText[0].toUpperCase():'';
+
+      /* --- Đúng / Sai --- */
+      var itemLines=[];
+      main.split('\n').forEach(function(l){
+        var im=l.trim().match(/^([*✓✔✗✘]?)\s*([a-d])\s*[.)]\s+(.+)$/);
+        if(im)itemLines.push({mark:im[1],letter:im[2],t:cleanLine(im[3])});
+      });
+      if(qMode==='tf'||(itemLines.length>=2&&!ansLetter)){
+        if(itemLines.length<2){missing.push(questions.length+1);return;}
+        var firstItem=main.search(/(?:^|\n)\s*[*✓✔✗✘]?\s*a\s*[.)]\s+/);
+        var qText=cleanLine(firstItem>0?main.slice(0,firstItem):main.split('\n')[0]);
+        /* đáp án ghi theo từng ý: a Đúng, b Sai... */
+        var spec={};
+        var re=/([a-d])\s*[.)]?\s*[:\-]?\s*(Đúng|Sai|Đ|S)(?![a-zà-ỹ])/gi,mm;
+        while((mm=re.exec(ansText))!==null)spec[mm[1].toLowerCase()]=/^(đúng|đ)$/i.test(mm[2]);
+        /* hoặc ghi dãy: Đ S Đ S */
+        var seq=ansText.split(/[\s,\/\-]+/).filter(Boolean);
+        var seqOk=seq.length===itemLines.length&&seq.every(function(x){return /^(đúng|sai|đ|s)$/i.test(x);});
+        var anyMark=itemLines.some(function(it){return it.mark;});
+        var unknown=false;
+        var items=itemLines.map(function(it,k){
+          var t=it.t,correct=null;
+          var tail=t.match(/[\(\[]\s*(Đúng|Sai)\s*[\)\]]\s*$/i);
+          if(tail){correct=/đúng/i.test(tail[1]);t=cleanLine(t.slice(0,tail.index));}
+          else if(it.mark==='✗'||it.mark==='✘')correct=false;
+          else if(it.mark)correct=true;
+          else if(spec[it.letter]!==undefined)correct=spec[it.letter];
+          else if(seqOk)correct=/^(đúng|đ)$/i.test(seq[k]);
+          else if(anyMark)correct=false; /* ý không tô = Sai, theo kiểu đề của chủ web */
+          if(correct===null)unknown=true;
+          return {t:t,correct:!!correct};
         });
-        if(!qText||options.some(function(x){return !x;}))return;
+        if(unknown)missing.push(questions.length+1);
+        questions.push({type:'tf',q:qText,items:items,sec:'ds'});
+        return;
+      }
+
+      /* --- Một đáp án --- */
+      var optRe=/(?:^|\n|\s)([*✓✔]?)\s*([A-D])\s*[.)]\s+/g,m,opts=[];
+      while((m=optRe.exec(main))!==null)
+        opts.push({star:!!m[1],letter:m[2],start:m.index,end:optRe.lastIndex});
+      var seq2=[];
+      for(var i=0;i<opts.length;i++){
+        if(opts[i].letter==='ABCDEFGH'[seq2.length])seq2.push(opts[i]);
+        else if(seq2.length>=2)break;
+      }
+      if(seq2.length>=2&&qMode!=='essay'){
+        var q2=cleanLine(main.slice(0,seq2[0].start));
+        var options=seq2.map(function(o,k){
+          var end=(k+1<seq2.length)?seq2[k+1].start:main.length;
+          return cleanLine(main.slice(o.end,end));
+        });
+        if(!q2||options.some(function(x){return !x;}))return;
         var correct=-1;
         if(ansLetter)correct=ansLetter.charCodeAt(0)-65;
-        seq.forEach(function(o,k){if(o.star)correct=k;});
+        seq2.forEach(function(o,k){if(o.star)correct=k;});
         if(correct<0||correct>=options.length){missing.push(questions.length+1);correct=0;}
-        questions.push({type:'single',q:qText,a:options,correct:correct,sec:'tn'});
+        questions.push({type:'single',q:q2,a:options,correct:correct,sec:'tn'});
+        return;
+      }
+
+      /* --- Tự luận / trả lời ngắn --- */
+      var q3=main.replace(/[ \t]+/g,' ').trim();
+      if(!q3)return;
+      if(qMode==='essay'||ansText.length>80||/\n/.test(ansText)){
+        if(!ansText)warnings.push('Câu '+(questions.length+1)+' tự luận chưa có đáp án mẫu');
+        questions.push({type:'essay',q:q3,sample:ansText,ans:ansText?[ansText]:[],sec:'tl'});
       }else if(ansText){
-        var q2=cleanLine(chunk);
-        if(q2)questions.push({type:'fill',q:q2,ans:[ansText],sec:'tn'});
+        questions.push({type:'fill',q:q3,ans:[cleanLine(ansText)],sec:'tn'});
+      }else{
+        missing.push(questions.length+1);
+        questions.push({type:'fill',q:q3,ans:[''],sec:'tn'});
       }
     });
-    return {questions:questions,missing:missing};
+    return {questions:questions,missing:missing,warnings:warnings};
   }
 
   function docxToText(buf){
@@ -4230,7 +4332,7 @@ function renderOwnerQuizzes(){
           line=cleanLine(line);
           if(!line)continue;
           /* phương án được tô đậm/gạch chân/tô màu = đáp án đúng */
-          if(marked&&/^[A-D]\s*[.)]/.test(line))line='*'+line;
+          if(marked&&/^[A-Da-d]\s*[.)]/.test(line))line='*'+line;
           lines.push(line);
         }
         return lines.join('\n');
@@ -4286,15 +4388,27 @@ function renderOwnerQuizzes(){
       var r=parseQuizText(textEl.value);
       parsed=r;
       if(!r.questions.length){
-        infoEl.textContent='Chưa đọc được câu nào. Đề cần dạng: Câu 1: ... rồi A. B. C. D. và dòng Đáp án: B.';
+        infoEl.textContent='Chưa đọc được câu nào. Đề cần có Câu 1:, Câu 2:... kèm phương án A. B. C. D., ý a) b) c) d) cho đúng/sai, hoặc ghi rõ Phần tự luận.';
         prevEl.innerHTML='';toFormBtn.disabled=true;return;
       }
-      var msg='Đọc được '+r.questions.length+' câu.';
+      var cnt={single:0,tf:0,fill:0,essay:0};
+      r.questions.forEach(function(q){cnt[q.type]=(cnt[q.type]||0)+1;});
+      var parts=[];
+      if(cnt.single)parts.push(cnt.single+' một đáp án');
+      if(cnt.tf)parts.push(cnt.tf+' đúng/sai');
+      if(cnt.fill)parts.push(cnt.fill+' trả lời ngắn');
+      if(cnt.essay)parts.push(cnt.essay+' tự luận');
+      var msg='Đọc được '+r.questions.length+' câu ('+parts.join(', ')+').';
+      if(r.warnings&&r.warnings.length)msg+=' ⚠️ '+r.warnings.join('; ')+', vẫn đăng được, học sinh nộp xong sẽ không có đáp án mẫu để đối chiếu.';
       if(r.missing.length)msg+=' ⚠️ Câu '+r.missing.join(', ')+' chưa rõ đáp án đúng, bổ sung dòng Đáp án: X hoặc dấu * trước phương án đúng rồi đọc lại.';
       infoEl.textContent=msg;
       prevEl.innerHTML=r.questions.slice(0,3).map(function(q,i){
         var opts=q.type==='fill'
           ?'Đáp án: '+escHtml(q.ans[0])
+          :q.type==='tf'
+          ?q.items.map(function(it,k){return 'abcd'[k]+') '+escHtml(it.t)+' → <b>'+(it.correct?'Đúng':'Sai')+'</b>';}).join('<br>')
+          :q.type==='essay'
+          ?(q.sample?'Đáp án mẫu: '+escHtml(q.sample.slice(0,300))+(q.sample.length>300?'…':''):'<i>Chưa có đáp án mẫu</i>')
           :q.a.map(function(a,k){return 'ABCD'[k]+'. '+escHtml(a)+(k===q.correct?' ✅':'');}).join('<br>');
         return '<div class="glass" style="padding:10px 12px;border-radius:14px;margin-top:8px"><b>Câu '+(i+1)+':</b> '+escHtml(q.q)+'<br>'+opts+'</div>';
       }).join('')+(r.questions.length>3?'<div class="muted" style="margin-top:6px">… và '+(r.questions.length-3)+' câu nữa.</div>':'');
@@ -4327,7 +4441,14 @@ function renderOwnerQuizzes(){
       var title=titleEl.value.trim()||'Đề trắc nghiệm';
       var ok=window.__shImportQuiz&&window.__shImportQuiz({
         exams:[{raw:{},title:title,minutes:45,shuffle:false,
-          sections:[{id:'tn',title:title,short:'Ôn tập',desc:parsed.questions.length+' câu hỏi.',min:45,on:true}],
+          sections:(function(){
+            var has=function(t){return parsed.questions.some(function(q){return q.type===t;});};
+            var secs=[];
+            if(has('single')||has('fill'))secs.push({id:'tn',title:'Trắc nghiệm',short:'Trắc nghiệm',desc:'Chọn hoặc điền đáp án đúng.',min:45,on:true});
+            if(has('tf'))secs.push({id:'ds',title:'Trắc nghiệm đúng sai',short:'Đúng / Sai',desc:'Chọn Đúng hoặc Sai cho từng ý.',min:45,on:true});
+            if(has('essay'))secs.push({id:'tl',title:'Tự luận',short:'Tự luận',desc:'Viết bài làm, nộp xong đối chiếu đáp án mẫu.',min:45,on:true});
+            return secs.length?secs:[{id:'tn',title:title,short:'Ôn tập',desc:parsed.questions.length+' câu hỏi.',min:45,on:true}];
+          })(),
           questions:parsed.questions}],
         subject:'',cat:'',grade:'Lớp 11',fileName:fileName
       });

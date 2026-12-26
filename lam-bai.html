@@ -571,7 +571,7 @@ function normalizeQuiz(data, id){
 /* ================== MÃ CHƯƠNG TRÌNH ================== */
 const $=id=>document.getElementById(id);
 const L="ABCDEFGH";
-const LABEL={single:"Một đáp án",multi:"Nhiều đáp án",tf:"Đúng / Sai",fill:"Điền từ"};
+const LABEL={single:"Một đáp án",multi:"Nhiều đáp án",tf:"Đúng / Sai",fill:"Điền từ",essay:"Tự luận"};
 const OPTS="tn_opts_v2";
 let EXAM=EXAMS[0],KEY="",SAVE="",TOTAL=0,examIdx=0;
 function setExam(i){examIdx=i;EXAM=EXAMS[i];const kid=(EXAM.id||EXAM.title)+"|"+(EXAM.updatedAt||"");KEY="tn_hist_v2:"+kid;SAVE="tn_save_v2:"+kid;TOTAL=EXAM.minutes*60;save("tn_exam",i);loadSecs();loadScope()}
@@ -612,7 +612,7 @@ function del(k){try{localStorage.removeItem(k)}catch(e){}}
 const scoreColor=s=>s>=8?"var(--green)":s>=5?"var(--orange)":"var(--red)";
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
-const isDone=(t,a)=>t==="single"?a!==null:t==="multi"?a.length>0:t==="fill"?String(a==null?"":a).trim()!=="":a.some(v=>v!==null);
+const isDone=(t,a)=>t==="single"?a!==null:t==="multi"?a.length>0:(t==="fill"||t==="essay")?String(a==null?"":a).trim()!=="":a.some(v=>v!==null);
 
 /* ---- Trạng thái ---- */
 let Q=[],order=[],perms=[],ans=[],flags=[],gr=[],cur=0,one=false,limit=TOTAL,deadline=0,timer=null,submitted=false,student="",isRetry=false,sheetActs=[];
@@ -801,7 +801,7 @@ function startExam(only,retry){
   const doShuffleQ=opts.shuffleQ&&EXAM.shuffle!==false&&!inChallenge;
   if(doShuffleQ)ord=EXAM.sections?EXAM.sections.flatMap(s=>shuffleQs(ord.filter(i=>EXAM.questions[i].sec===s.id))):shuffleQs(ord);
   const pm=ord.map(oi=>{const q=EXAM.questions[oi];
-    if(!opts.shuffleA||EXAM.shuffle===false||inChallenge||q.type==="fill"||lockedQ(q))return null;
+    if(!opts.shuffleA||EXAM.shuffle===false||inChallenge||q.type==="fill"||q.type==="essay"||lockedQ(q))return null;
     return shuffle((q.type==="tf"?q.items:q.a).map((_,j)=>j))});
   const lim=limitFor(ord);
   try{window.__shReport&&window.__shReport({type:'start',subject:window.__shSubject||'',title:EXAM.title,retry:!!retry});}catch(e){}
@@ -820,7 +820,7 @@ function begin(st){
   ans=Q.map((q,i)=>{const a=Array.isArray(st.ans)?st.ans[i]:undefined;
     if(q.type==="single")return (typeof a==="number"&&a>=0&&a<q.a.length)?a:null;
     if(q.type==="multi")return Array.isArray(a)?a.filter(j=>typeof j==="number"&&j>=0&&j<q.a.length):[];
-    if(q.type==="fill")return typeof a==="string"?a:"";
+    if(q.type==="fill"||q.type==="essay")return typeof a==="string"?a:"";
     return (q.items||[]).map((_,k)=>Array.isArray(a)&&(a[k]===true||a[k]===false)?a[k]:null);});
   flags=Q.map((_,i)=>Array.isArray(st.flags)?!!st.flags[i]:false);
   cur=Math.min(st.cur||0,Q.length-1);submitted=false;gr=[];
@@ -880,6 +880,9 @@ function render(){
     }else if(q.type==="fill"){
       hint=q.hint||"Gõ từ hoặc cụm từ còn thiếu vào ô trống";
       body=`<div class="fillbox" id="fb${i}"><div class="row">${q.loose?`<textarea class="field fillin ta" id="f${i}" rows="3" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Gõ phần còn lại…" oninput="setFill(${i},this.value)"></textarea>`:`<input class="field fillin" id="f${i}" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Gõ đáp án…" oninput="setFill(${i},this.value)" onkeydown="fillKey(event,${i})">`}<span class="fmark" id="fm${i}"></span></div><div class="fillans hidden" id="fa${i}"></div></div>`;
+    }else if(q.type==="essay"){
+      hint="Viết bài làm của bạn, nộp xong đối chiếu đáp án mẫu";
+      body=`<div class="fillbox" id="fb${i}"><div class="row"><textarea class="field fillin ta" id="f${i}" rows="6" autocomplete="off" spellcheck="false" placeholder="Viết bài làm tại đây…" oninput="setFill(${i},this.value)"></textarea><span class="fmark" id="fm${i}"></span></div><div class="fillans hidden" id="fa${i}"></div></div>`;
     }else{
       hint="Chọn Đúng hoặc Sai cho từng ý";
       body=q.items.map((it,k)=>`
@@ -913,7 +916,7 @@ function applySaved(){
   Q.forEach((q,i)=>{
     if(q.type==="single"&&ans[i]!==null){const el=$("o"+i+"_"+ans[i]);if(el){el.classList.add("sel");const inp=el.querySelector("input");if(inp)inp.checked=true}}
     else if(q.type==="multi")ans[i].forEach(j=>{const el=$("o"+i+"_"+j);if(el){el.classList.add("sel");const inp=el.querySelector("input");if(inp)inp.checked=true}});
-    else if(q.type==="fill"){const f=$("f"+i);if(f)f.value=ans[i]||"";}
+    else if(q.type==="fill"||q.type==="essay"){const f=$("f"+i);if(f)f.value=ans[i]||"";}
     else if(q.type==="tf")ans[i].forEach((v,k)=>{const b=v!==null&&$("tb"+i+"_"+k+"_"+(v?1:0));if(b)b.classList.add("on")});
     {const fl=$("fl"+i);if(fl)fl.classList.toggle("on",!!flags[i]);}
   });
@@ -1006,6 +1009,7 @@ function reportAnsText(q,a,isCorrect){
     return arr.length?arr.map(j=>L[j]+". "+q.a[j]).join(" | "):"Chưa chọn";
   }
   if(q.type==="fill")return isCorrect?(q.ans||[]).join(" / "):(a||"Chưa điền");
+  if(q.type==="essay")return isCorrect?(q.sample||"Tự luận, đối chiếu đáp án mẫu"):(a||"Chưa viết");
   return q.items.map((it,k)=>{
     const v=isCorrect?it.correct:(a?a[k]:null);
     return "abcdefgh"[k]+") "+it.t+" → "+(v===null||v===undefined?"chưa chọn":v?"Đúng":"Sai");
@@ -1132,6 +1136,7 @@ const normL=s=>String(s==null?"":s).normalize("NFC").toLowerCase().replace(/[^\p
 function norm(s){return String(s==null?"":s).normalize("NFC").toLowerCase().replace(/[–—−]/g,"-").replace(/\s*-\s*/g,"-").replace(/[’‘]/g,"'").replace(/\s+/g," ").trim().replace(/[.,!?;:]+$/,"").trim()}
 function grade(i){
   const q=Q[i],a=ans[i];
+  if(q.type==="essay")return answered(i)?{s:"essay",p:0}:{s:"blank",p:0};
   if(!answered(i))return {s:"blank",p:0};
   if(q.type==="fill"){const nf=q.loose?normL:norm,x=nf(a);return (q.ans||[]).some(t=>nf(t)===x)?{s:"ok",p:1}:{s:"no",p:0}}
   if(q.type==="single")return a===q.correct?{s:"ok",p:1}:{s:"no",p:0};
@@ -1147,7 +1152,7 @@ function grade(i){
 
 function submit(auto){
   if(submitted)return;
-  const cnt={ok:0,part:0,no:0,blank:0};let pts=0;const grAll=[];
+  const cnt={ok:0,part:0,no:0,blank:0,essay:0};let pts=0;const grAll=[];
   try{Q.forEach((q,i)=>{const g=grade(i);grAll[i]=g;cnt[g.s]++;pts+=g.p;});}
   catch(e){alert("Có câu dữ liệu lạ chưa chấm được, bài vẫn còn nguyên. Báo chủ web kiểm tra đề này nha.");return;}
   submitted=true;clearInterval(timer);closeSheet();stopSpeak();wakeOff();if(!viewing)del(SAVE);
@@ -1158,7 +1163,7 @@ function submit(auto){
     const g=grAll[i];gr[i]=g;
     const card=$("q"+i);card.classList.remove("hidden","nx","pv");card.classList.add("locked","s-"+g.s);card.dataset.s=g.s;
     const r=$("res"+i);
-    r.textContent={ok:"Đúng",no:"Sai",part:"Đúng một phần ("+g.info+")",blank:"Bỏ trống"}[g.s]+(g.s!=="blank"?" · "+(+g.p.toFixed(2))+" điểm":"");
+    r.textContent={ok:"Đúng",no:"Sai",part:"Đúng một phần ("+g.info+")",blank:"Bỏ trống",essay:"Tự luận · đối chiếu đáp án mẫu"}[g.s]+((g.s!=="blank"&&g.s!=="essay")?" · "+(+g.p.toFixed(2))+" điểm":"");
     r.className="pill p-"+g.s;
 
     const markBad=el=>{el.classList.add("bad");el.querySelector(".ck").innerHTML=ic("x",14,3)};
@@ -1174,6 +1179,11 @@ function submit(auto){
       if(g.s!=="blank")fb.classList.add(ok?"right":"bad");
       mk.innerHTML=g.s==="blank"?"":ic(ok?"check":"x",15,3);mk.className="fmark "+(ok?"ok":"no");
       fa.classList.remove("hidden");fa.innerHTML=(g.s==="blank"?"Bạn chưa điền":ok?"Chính xác":"Chưa đúng")+" · Đáp án: <b>"+esc(q.ans[0])+"</b>";
+    }else if(q.type==="essay"){
+      const fb=$("fb"+i),inp=$("f"+i),fa=$("fa"+i);
+      if(inp)inp.disabled=true;
+      fa.classList.remove("hidden");
+      fa.innerHTML=(g.s==="blank"?"Bạn chưa viết bài. ":"")+(q.sample?"<b>Đáp án mẫu:</b><br>"+esc(q.sample).replace(/\n/g,"<br>"):"Câu tự luận này chưa có đáp án mẫu, tự đối chiếu với bài giảng nha.");
     }else{
       q.items.forEach((it,k)=>{
         const el=$("t"+i+"_"+k),v=ans[i][k],info=$("ta"+i+"_"+k),right=v===it.correct;
@@ -1185,7 +1195,8 @@ function submit(auto){
     if(q.note)$("note"+i).innerHTML='<div class="note">'+ic("bulb",18)+'<span>'+(/^(lời giải|giải thích)\s*:/i.test(String(q.note).trim())?'':'<b>Lời giải:</b> ')+fx(esc(q.note))+'</span></div>';
   });
 
-  const score=Math.round(pts/Q.length*1000)/100;
+  const gradedCount=Q.filter(q=>q.type!=="essay").length;
+  const score=gradedCount?Math.round(pts/gradedCount*1000)/100:0;
   if(!viewing){
     const h=load(KEY,[]);
     h.unshift({name:student,date:Date.now(),score,ok:cnt.ok,part:cnt.part,no:cnt.no,blank:cnt.blank,spent,retry:isRetry,
@@ -1196,6 +1207,7 @@ function submit(auto){
       let h=0;const str=(EXAM.id||EXAM.title||'')+'|'+(window.__shSubject||'')+'|'+(q.q||'')+'|'+JSON.stringify(q.a||q.items||q.ans||[]);
       for(let k=0;k<str.length;k++)h=(h*31+str.charCodeAt(k))>>>0;
       const key='q'+h.toString(36);
+      if(gr[i].s==='essay')return;
       if(gr[i].s==='ok'){_rights.push(key);_rightsDetailed.push({key:key,question:String(q.q||'').slice(0,500),correct:reportAnsText(q,ans[i],true).slice(0,500)});}
       else _wrongs.push({key:key,question:String(q.q||'').slice(0,500),
         correct:reportAnsText(q,ans[i],true).slice(0,500),
@@ -1209,8 +1221,10 @@ function submit(auto){
   const notOk=cnt.part+cnt.no+cnt.blank;
   let secHTML="";
   if(EXAM.sections){
-    const m={};Q.forEach((q,i)=>{const r=m[q.sec]=m[q.sec]||{n:0,p:0,ok:0};r.n++;r.p+=gr[i].p;if(gr[i].s==="ok")r.ok++});
-    secHTML='<div class="secs">'+EXAM.sections.filter(x=>m[x.id]).map(x=>{const r=m[x.id],pc=Math.round(r.p/r.n*100);
+    const m={};Q.forEach((q,i)=>{const r=m[q.sec]=m[q.sec]||{n:0,p:0,ok:0,e:0};if(q.type==="essay"){r.e++;return}r.n++;r.p+=gr[i].p;if(gr[i].s==="ok")r.ok++});
+    secHTML='<div class="secs">'+EXAM.sections.filter(x=>m[x.id]).map(x=>{const r=m[x.id];
+      if(!r.n)return `<div class="srow"><span>${esc(x.short)}</span><div class="sbar"><i style="width:100%;background:var(--blue,#3b82f6)"></i></div><b>${r.e} câu · tự đối chiếu</b></div>`;
+      const pc=Math.round(r.p/r.n*100);
       return `<div class="srow"><span>${esc(x.short)}</span><div class="sbar"><i style="width:${pc}%;background:${pc>=80?"var(--green)":pc>=50?"var(--orange)":"var(--red)"}"></i></div><b>${r.ok}/${r.n}</b></div>`}).join("")+'</div>';
   }
   const R=$("result");R.classList.remove("hidden");R.style.setProperty("--tint",tint);
@@ -1224,6 +1238,7 @@ function submit(auto){
       <div class="stat part"><b>${cnt.part}</b>Một phần</div>
       <div class="stat no"><b>${cnt.no}</b>Câu sai</div>
       <div class="stat blank"><b>${cnt.blank}</b>Bỏ trống</div>
+      ${cnt.essay?`<div class="stat"><b>${cnt.essay}</b>Tự luận</div>`:""}
     </div>
     ${secHTML}
     ${notOk?`<div class="wrongs"><b>Câu chưa đúng · chạm để xem</b><div class="chips">${Q.map((_,i)=>gr[i].s!=="ok"?`<button class="${gr[i].s}" onclick="goto(${i})">${i+1}</button>`:"").join("")}</div></div>`:""}
@@ -1381,7 +1396,7 @@ addEventListener("keydown",e=>{
   if(e.target&&(e.target.tagName==="TEXTAREA"||(e.target.tagName==="INPUT"&&e.target.type==="text")))return;
   if(e.key==="ArrowRight")return goto(cur+1);
   if(e.key==="ArrowLeft")return goto(cur-1);
-  const q=Q[cur];if(!q||q.type==="tf"||q.type==="fill")return;
+  const q=Q[cur];if(!q||q.type==="tf"||q.type==="fill"||q.type==="essay")return;
   const k=e.key.toLowerCase();let j=L.toLowerCase().indexOf(k);
   if(k.length!==1)return;
   if(j<0&&/^[1-8]$/.test(k))j=+k-1;
@@ -1401,7 +1416,7 @@ const stripV=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/�
 function studyMode(){
   student=$("name").value.trim()||student||"Thí sinh";
   const ord=selOrd(),qs=ord.map(i=>EXAM.questions[i]);
-  const ans=qs.map(q=>q.type==="single"?q.correct:q.type==="multi"?q.correct.slice():q.type==="fill"?q.ans[0]:q.items.map(x=>x.correct));
+  const ans=qs.map(q=>q.type==="single"?q.correct:q.type==="multi"?q.correct.slice():q.type==="fill"?(q.ans||[])[0]||"":q.type==="essay"?q.sample||"":q.items.map(x=>x.correct));
   begin({order:ord,perms:ord.map(()=>null),limit:60,deadline:0,one:false,retry:false,ans,flags:ord.map(()=>false),cur:0,
     view:{name:student,date:Date.now(),spent:0,score:10,study:true}});
   submit(false);
